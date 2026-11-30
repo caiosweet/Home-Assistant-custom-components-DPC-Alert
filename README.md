@@ -445,12 +445,6 @@ The phenomena must be on in the options. `zone.around_home` is a zone you create
 
 </details>
 
-## Community
-
-Help and news in Italian in the [HassioHelp](https://hassiohelp.eu/) community: its [forum](https://forum.hassiohelp.eu/), [Telegram](https://t.me/HassioHelp) and [Facebook](https://www.facebook.com/groups/2062381507393179/) group.
-
-[![Don't buy me a coffee](https://img.shields.io/static/v1.svg?label=Don't%20buy%20me%20a%20coffee&message=🔔&color=black&logo=buy%20me%20a%20coffee&logoColor=white&labelColor=6f4e37)](https://paypal.me/hassiohelp)
-
 ## Contributing
 
 Reports, translations and fixes are welcome: see the [contributing guide](https://github.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/blob/main/CONTRIBUTING.md).

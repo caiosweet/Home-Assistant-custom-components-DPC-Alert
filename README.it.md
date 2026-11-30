@@ -446,12 +446,6 @@ I fenomeni devono essere attivati nelle opzioni. `zone.around_home` è una zona 
 
 </details>
 
-## Comunità
-
-Aiuto e novità nella comunità [HassioHelp](https://hassiohelp.eu/): il suo [forum](https://forum.hassiohelp.eu/), il gruppo [Telegram](https://t.me/HassioHelp) e quello [Facebook](https://www.facebook.com/groups/2062381507393179/).
-
-[![Don't buy me a coffee](https://img.shields.io/static/v1.svg?label=Don't%20buy%20me%20a%20coffee&message=🔔&color=black&logo=buy%20me%20a%20coffee&logoColor=white&labelColor=6f4e37)](https://paypal.me/hassiohelp)
-
 ## Contribuire
 
 Segnalazioni, traduzioni e correzioni sono benvenute: vedi la [guida per contribuire](https://github.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/blob/main/CONTRIBUTING.md) (in inglese).

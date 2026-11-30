@@ -445,12 +445,6 @@ Die Phänomene müssen in den Optionen eingeschaltet sein. `zone.around_home` is
 
 </details>
 
-## Community
-
-Hilfe und Neuigkeiten auf Italienisch in der Community [HassioHelp](https://hassiohelp.eu/): ihr [Forum](https://forum.hassiohelp.eu/), ihre [Telegram](https://t.me/HassioHelp)- und ihre [Facebook](https://www.facebook.com/groups/2062381507393179/)-Gruppe.
-
-[![Don't buy me a coffee](https://img.shields.io/static/v1.svg?label=Don't%20buy%20me%20a%20coffee&message=🔔&color=black&logo=buy%20me%20a%20coffee&logoColor=white&labelColor=6f4e37)](https://paypal.me/hassiohelp)
-
 ## Mitwirken
 
 Fehlerberichte, Übersetzungen und Korrekturen sind willkommen: siehe die [Anleitung zum Mitwirken](https://github.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/blob/main/CONTRIBUTING.md) (auf Englisch).
