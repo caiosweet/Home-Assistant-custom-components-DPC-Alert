@@ -7,7 +7,9 @@ the entities of the whole bulletin.
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
+from functools import partial
+from typing import Any
 
 from aiodpc import ATTRIBUTION, CRITICALITY_PAGE_URL, VIGILANCE_PAGE_URL
 from homeassistant.config_entries import ConfigEntry
@@ -63,18 +65,20 @@ def place_name(entry: ConfigEntry) -> str:
     return name
 
 
+def place_device_identifier(entry: ConfigEntry) -> tuple[str, float, float]:
+    """Return the identifier of the device of a place.
+
+    The identifier the device has always had: changing it would create a new
+    device, so it keeps its three parts.
+    """
+    return DOMAIN, entry.data[CONF_LATITUDE], entry.data[CONF_LONGITUDE]
+
+
 def place_device_info(entry: ConfigEntry) -> DeviceInfo:
     """Return the device of a place: a service."""
     return DeviceInfo(
-        # The identifier the device has always had: changing it would create a
-        # new device, so it keeps its three parts
-        identifiers={
-            (  # type: ignore[arg-type]
-                DOMAIN,
-                entry.data[CONF_LATITUDE],
-                entry.data[CONF_LONGITUDE],
-            )
-        },
+        # Home Assistant expects identifiers of two parts; this one has three
+        identifiers={place_device_identifier(entry)},  # type: ignore[arg-type]
         name=place_name(entry),
         model=MODEL,
         manufacturer=MANUFACTURER,
@@ -92,8 +96,14 @@ def day_device_identifier(entry: ConfigEntry, day: PlaceDay) -> tuple[str, str]:
 def day_device_info(
     entry: ConfigEntry, day: PlaceDay, place: PlaceDevice
 ) -> DeviceInfo:
-    """Return the device of a day of a place, e.g. "Milano Today"."""
-    return DeviceInfo(
+    """Return the device of a day of a place, e.g. "Milano Today".
+
+    It links to the device of its place by the field of the running version of
+    Home Assistant, given as a keyword argument: since 2026.11 a device info is
+    a dataclass, and 2026.12 deprecates unpacking it.
+    """
+    device_of_the_day = partial(
+        DeviceInfo,
         identifiers={day_device_identifier(entry, day)},
         translation_key=day,
         translation_placeholders={"place": place.name},
@@ -102,18 +112,26 @@ def day_device_info(
         sw_version=VERSION,
         entry_type=DeviceEntryType.SERVICE,
         configuration_url=DAY_PAGES[day],
-        **_part_of_the_place(entry, place),
     )
-
-
-def _part_of_the_place(entry: ConfigEntry, place: PlaceDevice) -> DeviceInfo:
-    """Return the link from the device of a day to the device of its place."""
     if (MAJOR_VERSION, MINOR_VERSION) >= VIA_DEVICE_ID_VERSION:
-        return DeviceInfo(via_device_id=place.id)
+        return device_of_the_day(via_device_id=place.id)
     else:  # pragma: no cover - Home Assistant before 2026.8, not tested
-        (identifier,) = place_device_info(entry)["identifiers"]
         # The device info of 2026.10 no longer declares the deprecated via_device
-        return DeviceInfo(via_device=identifier)  # type: ignore[typeddict-unknown-key]
+        return device_of_the_day(  # type: ignore[call-arg]
+            via_device=place_device_identifier(entry)
+        )
+
+
+def device_registry_fields(device: DeviceInfo) -> dict[str, Any]:
+    """Return the fields of a device info, as the device registry takes them.
+
+    A device info is a TypedDict before Home Assistant 2026.11 and a dataclass
+    since, whose use as a mapping 2026.12 deprecates in favor of as_dict().
+    """
+    as_dict: Callable[[], dict[str, Any]] | None = getattr(device, "as_dict", None)
+    if as_dict is None:
+        return dict(device)
+    return as_dict()  # pragma: no cover - Home Assistant 2026.11 and newer, not tested
 
 
 def async_set_up_the_devices(
@@ -126,7 +144,8 @@ def async_set_up_the_devices(
     """
     registry = dr.async_get(hass)
     device = registry.async_get_or_create(
-        config_entry_id=entry.entry_id, **place_device_info(entry)
+        config_entry_id=entry.entry_id,
+        **device_registry_fields(place_device_info(entry)),
     )
     gone = {day_device_identifier(entry, day) for day in set(PlaceDay) - set(days)}
     # Identifiers are unique only within a config entry

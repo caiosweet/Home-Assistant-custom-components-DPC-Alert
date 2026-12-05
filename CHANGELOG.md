@@ -8,6 +8,11 @@ that followed them.
 
 ## [Unreleased]
 
+### Fixed
+
+- Home Assistant 2026.12 no longer logs that DPC Alert uses the device info as
+  a mapping, which would stop working in Home Assistant 2027.12.
+
 ## [2026.11.2] - 2026-11-17
 
 ### Added
