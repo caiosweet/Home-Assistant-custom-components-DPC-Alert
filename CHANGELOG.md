@@ -22,7 +22,7 @@ that followed them.
 ### Fixed
 
 - Home Assistant 2026.12 no longer logs that DPC Alert uses the device info as
-  a mapping, which would stop working in Home Assistant 2027.12.
+  a mapping, which would stop working in Home Assistant 2027.12 ([#95]).
 
 ## [2026.11.2] - 2026-11-17
 
@@ -643,3 +643,4 @@ chosen alert level.
 [#85]: https://github.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/issues/85
 [#87]: https://github.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/pull/87
 [#90]: https://github.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/pull/90
+[#95]: https://github.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/issues/95
