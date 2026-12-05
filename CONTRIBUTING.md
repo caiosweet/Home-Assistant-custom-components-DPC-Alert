@@ -97,7 +97,7 @@ pin) and Node.js for the tests of the dashboard.
 git clone https://github.com/caiosweet/Home-Assistant-custom-components-DPC-Alert.git
 cd Home-Assistant-custom-components-DPC-Alert
 python3.14 -m venv .venv && . .venv/bin/activate
-pip install -r requirements_test.txt ruff
+pip install -r requirements_test.txt
 ```
 
 ### Run the checks

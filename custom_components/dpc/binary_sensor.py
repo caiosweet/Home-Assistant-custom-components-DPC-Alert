@@ -5,14 +5,13 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from aiodpc import CriticalityDay, RiskType
-from homeassistant.components.binary_sensor import (
-    BinarySensorEntity,
-    BinarySensorEntityDescription,
-)
 
-# Re-exported without being declared: binary_sensor.const only exists since 2026.9
+# For BinarySensorDeviceClass, re-exported without being declared:
+# binary_sensor.const, which declares it, only exists since 2026.9
 from homeassistant.components.binary_sensor import (  # type: ignore[attr-defined]
     BinarySensorDeviceClass,
+    BinarySensorEntity,
+    BinarySensorEntityDescription,
 )
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform

@@ -27,6 +27,12 @@ jobs:
       - name: Install the test requirements
         run: pip install -r requirements_test.txt
 
+      - name: Check the formatting
+        run: ruff format --check custom_components tests scripts
+
+      - name: Lint
+        run: ruff check --output-format github custom_components tests scripts
+
       - name: Check the types
         run: mypy
 

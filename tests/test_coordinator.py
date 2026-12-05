@@ -9,6 +9,7 @@ from aiodpc import CRITICALITY_PAGE_URL, VIGILANCE_PAGE_URL, CriticalityMap
 from aiodpc.urls import criticality_geojson_url
 import aiohttp
 from freezegun.api import FrozenDateTimeFactory
+from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import (
     CONF_LATITUDE,
     CONF_LONGITUDE,
@@ -17,7 +18,6 @@ from homeassistant.const import (
     STATE_UNKNOWN,
     Platform,
 )
-from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant, State
 from homeassistant.setup import async_setup_component
 import pytest
@@ -46,7 +46,6 @@ from . import (
     rome,
     setup_integration,
 )
-
 
 # Past the minute during which the places share the latest bulletin IDs
 LATER = timedelta(seconds=LATEST_ID_CHECK_INTERVAL + 1)

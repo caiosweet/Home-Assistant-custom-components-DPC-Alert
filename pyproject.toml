@@ -49,3 +49,9 @@ source = ["custom_components/dpc"]
 
 [tool.coverage.report]
 show_missing = true
+
+[tool.ruff.lint.isort]
+# The import order of Home Assistant: plain and from imports sorted together,
+# and the names imported from one module on one line
+force-sort-within-sections = true
+combine-as-imports = true

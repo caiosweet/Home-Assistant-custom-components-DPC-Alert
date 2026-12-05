@@ -77,7 +77,7 @@ Python 3.14, as required by the pinned `pytest-homeassistant-custom-component`
 
 ```bash
 python3.14 -m venv .venv && . .venv/bin/activate
-pip install -r requirements_test.txt ruff
+pip install -r requirements_test.txt
 ruff format custom_components tests scripts
 ruff check custom_components tests scripts
 mypy                                   # strict, configured in pyproject.toml
@@ -91,7 +91,7 @@ indentation, the JSON with 4 spaces or tabs), `.prettierrc` (Prettier for the
 JavaScript and the YAML, `printWidth` 100; `.prettierignore` leaves out the
 Markdown and the JSON), `.gitattributes` (LF) and `.python-version` (3.14).
 
-CI runs mypy, pytest and the tests of the frontend (`tests.yaml`),
+CI runs ruff, mypy, pytest and the tests of the frontend (`tests.yaml`),
 hassfest and the HACS action (`validate.yaml`). Keep the coverage of `custom_components/dpc` at 100%.
 
 ## Compatibility

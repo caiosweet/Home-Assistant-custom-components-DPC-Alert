@@ -8,6 +8,17 @@ that followed them.
 
 ## [Unreleased]
 
+### Added
+
+- The CI workflow checks the formatting and the lint of the code with ruff,
+  pinned in `requirements_test.txt` so that every contributor runs the same
+  rules.
+
+### Changed
+
+- The imports of the code are sorted in the order of Home Assistant, and the
+  files of the integration are no longer executable.
+
 ### Fixed
 
 - Home Assistant 2026.12 no longer logs that DPC Alert uses the device info as
