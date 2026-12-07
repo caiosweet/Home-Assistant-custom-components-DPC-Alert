@@ -8,6 +8,13 @@ that followed them.
 
 ## [Unreleased]
 
+### Fixed
+
+- In the DPC Alert dashboard, while a day shows only one of its maps, as when
+  DPC publishes the other blank, the levels of the risks, the precipitation
+  and the nearby phenomena of the day are all beside the map, instead of one
+  beside it and the others below.
+
 ## [2026.12.0] - 2026-12-05
 
 ### Added

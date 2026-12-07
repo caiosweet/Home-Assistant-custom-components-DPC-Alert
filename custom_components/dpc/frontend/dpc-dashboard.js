@@ -660,6 +660,89 @@ function mapPicture(hass, entity) {
 }
 
 /**
+ * Return the condition that is met while exactly one of the maps has data.
+ *
+ * @param {string[]} maps One or two image entities.
+ */
+function oneMapShown(maps) {
+  return {
+    condition: "or",
+    conditions: maps.map((map) => ({
+      condition: "and",
+      conditions: maps.map((other) => (other === map ? withData(other) : withoutData(other))),
+    })),
+  };
+}
+
+/**
+ * Return the condition that is met while none or all of the maps have data.
+ *
+ * @param {string[]} maps One or two image entities.
+ */
+function notOneMapShown(maps) {
+  return {
+    condition: "or",
+    conditions: [
+      ...(maps.length > 1 ? [{ condition: "and", conditions: maps.map(withData) }] : []),
+      { condition: "and", conditions: maps.map(withoutData) },
+    ],
+  };
+}
+
+/**
+ * Return the condition that is met while an entity has no data: unknown or unavailable.
+ *
+ * @param {string} entity
+ */
+function withoutData(entity) {
+  return { condition: "state", entity, state: NO_DATA_STATES };
+}
+
+/**
+ * Return the cards that follow the maps of a day stacked, shown beside the
+ * map while only one map shows; none without maps.
+ *
+ * A map is as tall as its picture, so it takes a single row of the section,
+ * as tall as the map: a card beside it would take the rest of that row and
+ * leave the others below the map. Stacked, they all go beside it.
+ *
+ * @param {string[]} maps The image entities of the maps of the day.
+ * @param {Card[]} cards
+ * @returns {Card[]}
+ */
+function stackedBesideOneMap(maps, cards) {
+  if (!maps.length || !cards.length) {
+    return [];
+  }
+  return [
+    {
+      type: "vertical-stack",
+      cards: cards.map(({ grid_options, ...card }) => card),
+      grid_options: { columns: 6 },
+      visibility: [oneMapShown(maps)],
+    },
+  ];
+}
+
+/**
+ * Return the cards that follow the maps of a day, shown in the grid of the
+ * section unless they are stacked beside the only map shown.
+ *
+ * @param {string[]} maps The image entities of the maps of the day.
+ * @param {Card[]} cards
+ * @returns {Card[]}
+ */
+function inGridUnlessOneMap(maps, cards) {
+  if (!maps.length) {
+    return cards;
+  }
+  return cards.map((card) => ({
+    ...card,
+    visibility: [...(card.visibility ?? []), notOneMapShown(maps)],
+  }));
+}
+
+/**
  * Return the tile of an entity in the color of its state; none without the entity.
  *
  * @param {Hass} hass
@@ -725,7 +808,8 @@ export function placeSection(hass, place) {
  *
  * The maps come right after cards as wide as the section, so that the two maps
  * of the bulletins start a row together, rather than one of them filling the
- * room a smaller card left.
+ * room a smaller card left. While only one map shows, the cards that follow
+ * the maps are stacked beside it.
  *
  * @param {Hass} hass
  * @param {Place} place
@@ -736,6 +820,23 @@ export function daySection(hass, place, day) {
   /** @param {string} domain @param {string} key */
   const entity = (domain, key) => place.entity(domain, key, day);
   const phenomena = place.entitiesOf("geo_location", day);
+  // DPC publishes no vigilance map for the day after tomorrow
+  const maps = /** @type {string[]} */ (
+    ["criticality_map", "vigilance_map"]
+      .map((key) => entity("image", key))
+      .filter((map) => map !== undefined)
+  );
+  const afterMaps = [
+    ...RISK_SENSORS.flatMap((key) =>
+      coloredTile(hass, entity("sensor", `${key}_level`), ALERT_COLORS, {
+        grid_options: { columns: 4 },
+      }),
+    ),
+    ...coloredTile(hass, entity("sensor", "precipitation"), PRECIPITATION_COLORS, {
+      grid_options: { columns: 6 },
+    }),
+    ...tiles(hass, [entity("sensor", "nearby_phenomena")], { grid_options: { columns: 6 } }),
+  ];
   return {
     type: "grid",
     cards: [
@@ -751,11 +852,8 @@ export function daySection(hass, place, day) {
       ...coloredTile(hass, entity("sensor", "criticality"), CRITICALITY_COLORS, {
         grid_options: { columns: 12 },
       }),
-      // DPC publishes no vigilance map for the day after tomorrow
-      ...["criticality_map", "vigilance_map"]
-        .map((key) => entity("image", key))
-        .filter((map) => map !== undefined)
-        .map((map) => mapPicture(hass, map)),
+      ...maps.map((map) => mapPicture(hass, map)),
+      ...stackedBesideOneMap(maps, afterMaps),
       ...(phenomena.length
         ? [
             {
@@ -766,15 +864,7 @@ export function daySection(hass, place, day) {
             },
           ]
         : []),
-      ...RISK_SENSORS.flatMap((key) =>
-        coloredTile(hass, entity("sensor", `${key}_level`), ALERT_COLORS, {
-          grid_options: { columns: 4 },
-        }),
-      ),
-      ...coloredTile(hass, entity("sensor", "precipitation"), PRECIPITATION_COLORS, {
-        grid_options: { columns: 6 },
-      }),
-      ...tiles(hass, [entity("sensor", "nearby_phenomena")], { grid_options: { columns: 6 } }),
+      ...inGridUnlessOneMap(maps, afterMaps),
     ],
   };
 }

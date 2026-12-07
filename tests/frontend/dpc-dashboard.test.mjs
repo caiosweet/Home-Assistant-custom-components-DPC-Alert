@@ -388,9 +388,11 @@ describe("view of a place", () => {
 
     // While they have data, as the number of phenomena of each day
     for (const entity of ["sensor.dpc_roma_alert_zone", "sensor.dpc_roma_today_nearby_phenomena"]) {
-      assert.deepEqual(cardsFor(view, entity)[0].visibility, [
-        { condition: "state", entity, state_not: ["unknown", "unavailable"] },
-      ]);
+      assert.deepEqual(cardsFor(view, entity)[0].visibility[0], {
+        condition: "state",
+        entity,
+        state_not: ["unknown", "unavailable"],
+      });
     }
 
     assert.deepEqual(
@@ -462,6 +464,7 @@ describe("view of a place", () => {
       "sensor.dpc_roma_today_criticality",
       "image.dpc_roma_today_criticality_map",
       "image.dpc_roma_today_vigilance_map",
+      "vertical-stack",
       "map",
       "sensor.dpc_roma_today_hydraulic_risk_level",
       "sensor.dpc_roma_today_thunderstorm_risk_level",
@@ -469,6 +472,105 @@ describe("view of a place", () => {
       "sensor.dpc_roma_today_precipitation",
       "sensor.dpc_roma_today_nearby_phenomena",
     ]);
+  });
+
+  it("stacks the cards after the maps beside the only map shown", () => {
+    const view = generateView({ device_id: "roma" }, homeAssistant());
+    const [, today, , afterTomorrow] = view.sections;
+    const criticality = "image.dpc_roma_today_criticality_map";
+    const vigilance = "image.dpc_roma_today_vigilance_map";
+    const withData = (entity) => ({
+      condition: "state",
+      entity,
+      state_not: ["unknown", "unavailable"],
+    });
+    const withoutData = (entity) => ({
+      condition: "state",
+      entity,
+      state: ["unknown", "unavailable"],
+    });
+    const [stack] = today.cards.filter((card) => card.type === "vertical-stack");
+    const inGrid = today.cards.slice(
+      today.cards.indexOf(today.cards.find((c) => c.type === "map")) + 1,
+    );
+
+    // A map takes a single row as tall as its picture: the stack goes beside it
+    assert.deepEqual(stack.grid_options, { columns: 6 });
+    assert.deepEqual(stack.visibility, [
+      {
+        condition: "or",
+        conditions: [
+          { condition: "and", conditions: [withData(criticality), withoutData(vigilance)] },
+          { condition: "and", conditions: [withoutData(criticality), withData(vigilance)] },
+        ],
+      },
+    ]);
+    assert.deepEqual(
+      [...new Set(stack.cards.map((card) => card.entity))],
+      [
+        "sensor.dpc_roma_today_hydraulic_risk_level",
+        "sensor.dpc_roma_today_thunderstorm_risk_level",
+        "sensor.dpc_roma_today_hydrogeological_risk_level",
+        "sensor.dpc_roma_today_precipitation",
+        "sensor.dpc_roma_today_nearby_phenomena",
+      ],
+    );
+    // In the stack, the cards keep their colors and take its whole width
+    assert.deepEqual(
+      stack.cards,
+      inGrid.map(({ grid_options, visibility, ...card }) => ({
+        ...card,
+        visibility: visibility.slice(0, -1),
+      })),
+    );
+    // In the grid, the same cards show while both maps or none show
+    for (const card of inGrid) {
+      assert.equal(card.visibility[0].entity, card.entity);
+      assert.deepEqual(card.visibility[1], {
+        condition: "or",
+        conditions: [
+          { condition: "and", conditions: [withData(criticality), withData(vigilance)] },
+          { condition: "and", conditions: [withoutData(criticality), withoutData(vigilance)] },
+        ],
+      });
+    }
+    // Without maps, nothing to stack
+    assert.equal(afterTomorrow.cards.filter((card) => card.type === "vertical-stack").length, 0);
+    assert.equal(
+      cardsFor(view, "sensor.dpc_roma_after_tomorrow_precipitation")[0].visibility.length,
+      1,
+    );
+  });
+
+  it("stacks the cards beside the map of a day with only one", () => {
+    const hass = homeAssistant();
+    delete hass.entities["image.dpc_roma_today_vigilance_map"];
+    const view = generateView({ device_id: "roma" }, hass);
+    const [, today] = view.sections;
+    const criticality = "image.dpc_roma_today_criticality_map";
+    const noData = ["unknown", "unavailable"];
+
+    const [stack] = today.cards.filter((card) => card.type === "vertical-stack");
+    assert.deepEqual(stack.visibility, [
+      {
+        condition: "or",
+        conditions: [
+          {
+            condition: "and",
+            conditions: [{ condition: "state", entity: criticality, state_not: noData }],
+          },
+        ],
+      },
+    ]);
+    assert.deepEqual(cardsFor(view, "sensor.dpc_roma_today_nearby_phenomena")[0].visibility[1], {
+      condition: "or",
+      conditions: [
+        {
+          condition: "and",
+          conditions: [{ condition: "state", entity: criticality, state: noData }],
+        },
+      ],
+    });
   });
 
   it("names the days and the entities in the language of the user", async () => {
