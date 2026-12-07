@@ -17,7 +17,7 @@
 #
 # The version is in the tag only: manifest.json and version.py stay as they
 # are in the repository. The Tests and Validate workflows must have passed on
-# the commit being released.
+# the commit being released: while they run, the release waits for them.
 set -euo pipefail
 
 readonly REPO=caiosweet/Home-Assistant-custom-components-DPC-Alert
@@ -25,6 +25,11 @@ readonly CHANGELOG=CHANGELOG.md
 readonly BRANCH=main
 readonly ASSET=dpc.zip
 readonly REQUIRED_WORKFLOWS=(Tests Validate)
+# How often to ask GitHub about the running workflows, how long to wait for
+# them, and how long one may take to start after a push (seconds)
+readonly WORKFLOW_POLL=10
+readonly WORKFLOW_WAIT=1800
+readonly WORKFLOW_START=120
 
 usage() {
   awk 'NR == 1 { next } /^#/ { sub(/^# ?/, ""); print; next } { exit }' "$0"
@@ -181,18 +186,58 @@ git ls-remote --exit-code --tags "$remote" "refs/tags/$tag" >/dev/null &&
   check "the tag $tag already exists on GitHub"
 
 step "Checking the workflows of $(git rev-parse --short HEAD)"
-runs=$(gh run list --repo "$REPO" --commit "$(git rev-parse HEAD)" \
-  --json workflowName,status,conclusion \
-  --jq '.[] | "\(.workflowName)\t\(.status)\t\(.conclusion)"')
-for workflow in "${REQUIRED_WORKFLOWS[@]}"; do
-  result=$(awk -F '\t' -v name="$workflow" '$1 == name { print $2 "/" $3; exit }' <<<"$runs")
-  case $result in
-    completed/success) echo "$workflow: passed" ;;
-    "") check "the $workflow workflow did not run on this commit" ;;
-    completed/*) check "the $workflow workflow failed (${result#*/}): fix it first" ;;
-    *) check "the $workflow workflow is still running: wait for it" ;;
-  esac
+# The state of each required workflow on HEAD: passed, failed (conclusion),
+# running, or missing (not started yet: it can take a while after a push).
+workflow_states() {
+  local runs
+  runs=$(gh run list --repo "$REPO" --commit "$(git rev-parse HEAD)" \
+    --json workflowName,status,conclusion \
+    --jq '.[] | "\(.workflowName)\t\(.status)\t\(.conclusion)"')
+  for workflow in "${REQUIRED_WORKFLOWS[@]}"; do
+    awk -F '\t' -v name="$workflow" '
+      $1 == name { print name "\t" ($2 == "completed" ? ($3 == "success" ? "passed" : "failed " $3) : "running"); found = 1; exit }
+      END { if (!found) print name "\tmissing" }
+    ' <<<"$runs"
+  done
+}
+# A real release waits for the running workflows, asking again every
+# WORKFLOW_POLL seconds; a dry run only reports them.
+started=$SECONDS
+last=""
+while :; do
+  states=$(workflow_states)
+  pending=$(awk -F '\t' '$2 == "running" || $2 == "missing"' <<<"$states")
+  waited=$((SECONDS - started))
+  if [[ -z $pending ]] || $dry_run || ((waited >= WORKFLOW_WAIT)); then
+    break
+  fi
+  # One failed already: the release would stop anyway
+  grep -q $'\tfailed' <<<"$states" && break
+  # A workflow that has not started after WORKFLOW_START seconds will not
+  if ! grep -q $'\trunning$' <<<"$pending" && ((waited >= WORKFLOW_START)); then
+    break
+  fi
+  waiting=$(cut -f1 <<<"$pending" | paste -sd, - | sed 's/,/, /g')
+  if [[ $waiting != "$last" ]]; then
+    echo "Waiting for $waiting (asking every ${WORKFLOW_POLL} s, Ctrl-C to stop)"
+    last=$waiting
+  fi
+  sleep "$WORKFLOW_POLL"
 done
+while IFS=$'\t' read -r workflow state; do
+  case $state in
+    passed) echo "$workflow: passed" ;;
+    missing) check "the $workflow workflow did not run on this commit" ;;
+    failed*) check "the $workflow workflow failed (${state#failed }): fix it first" ;;
+    running)
+      if $dry_run; then
+        check "the $workflow workflow is still running (a release waits for it)"
+      else
+        check "the $workflow workflow is still running after $((WORKFLOW_WAIT / 60)) min: try again later"
+      fi
+      ;;
+  esac
+done <<<"$states"
 
 if ((problems)); then
   echo >&2
