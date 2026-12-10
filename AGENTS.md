@@ -64,6 +64,8 @@ custom_components/dpc/
   manifest.json, version.py
 tests/               pytest-homeassistant-custom-component, DPC mocked with fixtures
 tests/frontend/      node:test tests of the dashboard strategy and the cards
+tests/visual/        the dashboard and the cards on the frontend of the tests, in
+                     Chromium, compared with the screenshots of screenshots/
 scripts/translations.py  writes the texts of aiodpc into the translations
 release.sh           releases, run by the maintainer
 CONTRIBUTING.md      the guide for contributors: keep its checks and rules in
@@ -84,6 +86,9 @@ mypy                                   # strict, configured in pyproject.toml
 pytest --cov --cov-report=term-missing
 node --test "tests/frontend/*.test.mjs"   # the dashboard strategy and the cards
 npx prettier --check .                    # the JavaScript and the YAML
+playwright install chromium               # once, for the visual tests
+pytest -m visual                          # the dashboard and the cards in Chromium
+UPDATE_SCREENSHOTS=1 pytest -m visual     # write the references again
 ```
 
 The dotfiles say how each file is written: `.editorconfig` (LF, UTF-8,
@@ -92,7 +97,8 @@ JavaScript and the YAML, `printWidth` 100; `.prettierignore` leaves out the
 Markdown and the JSON), `.gitattributes` (LF) and `.python-version` (3.14).
 
 CI runs ruff, mypy, pytest and the tests of the frontend (`tests.yaml`),
-hassfest and the HACS action (`validate.yaml`). Keep the coverage of `custom_components/dpc` at 100%.
+the visual tests (`visual.yaml`, which keeps the screenshots that differ for 3
+days), hassfest and the HACS action (`validate.yaml`). Keep the coverage of `custom_components/dpc` at 100%.
 
 ## Compatibility
 
@@ -122,7 +128,8 @@ Users' automations and dashboards depend on what the integration exposes.
   bumps `VERSION`: since Home Assistant 2026.7, an entry of a higher major
   version fails to load, so going back to an older release would break it.
 - Supported Home Assistant: from the `homeassistant` version in `hacs.json`
-  (2025.2.0) to the latest. Use APIs available in that whole range, or import
+  (2026.10.0, the version of the tests and of the visual tests, the
+  maintainer's choice) to the latest. Use APIs available in that whole range, or import
   both ways with a comment, like the validation library:
   `try: import probatio as vol` / `except ImportError: import voluptuous as vol`
   (Home Assistant 2026.9 and newer validate with probatio).
@@ -225,6 +232,14 @@ Users' automations and dashboards depend on what the integration exposes.
   `DpcClient` methods.
 - Never depend on the clock: freeze it (`freezer`). Bulletin days end at
   midnight in Europe/Rome.
+- The visual tests (`tests/visual/`, `pytest -m visual`, left out of the
+  plain run) serve the frontend of the tests (`home-assistant-frontend`,
+  pinned to the one of its `frontend/manifest.json`) to Chromium, in the dark
+  theme, at the time of the fixtures, with Roma as municipality. A change of
+  the dashboard or of the cards changes their screenshots: write them again
+  with `UPDATE_SCREENSHOTS=1`, look at each, and commit them with the change.
+  The ones that differ are written to `tests/visual/results/` (ignored), with
+  the difference.
 
 ## aiodpc
 

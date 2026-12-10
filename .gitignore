@@ -29,3 +29,6 @@ node_modules/
 # Operating systems
 .DS_Store
 Thumbs.db
+
+# The screenshots of the visual tests that differ from their reference
+tests/visual/results/

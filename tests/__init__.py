@@ -85,6 +85,11 @@ def load_fixture(filename: str) -> str:
     return (FIXTURES / filename).read_text(encoding="utf-8")
 
 
+def load_map(filename: str) -> bytes:
+    """Load a map of a bulletin, as DPC published it, from tests/fixtures."""
+    return (FIXTURES / filename).read_bytes()
+
+
 def bulletin_page(bulletin_id: str) -> str:
     """Return a minimal DPC map page that links the given bulletin."""
     return (
@@ -97,8 +102,14 @@ def mock_dpc_responses(
     aioclient_mock: AiohttpClientMocker,
     crit_id: str = CRIT_ID,
     vigi_id: str = VIGI_ID,
+    published_maps: bool = False,
 ) -> None:
-    """Serve the DPC pages, GeoJSON files and maps of the given bulletins."""
+    """Serve the DPC pages, GeoJSON files and maps of the given bulletins.
+
+    The maps are the smallest a test needs, or with ``published_maps`` those
+    DPC published on 2026-11-14 (criticality 20261114_1424), for the visual
+    tests.
+    """
     aioclient_mock.get(CRITICALITY_PAGE_URL, text=bulletin_page(crit_id))
     aioclient_mock.get(VIGILANCE_PAGE_URL, text=bulletin_page(vigi_id))
     for offset, day in enumerate(("today", "tomorrow")):
@@ -116,9 +127,15 @@ def mock_dpc_responses(
             text=load_fixture(f"phenomena_{day}.json"),
         )
     # DPC publishes no vigilance map for the day after tomorrow
-    for offset in (0, 1):
-        aioclient_mock.get(criticality_preview_url(crit_id, offset), content=MAP)
-        aioclient_mock.get(vigilance_preview_url(vigi_id, offset), content=MAP)
+    for offset, (day, giorno) in enumerate((("today", "oggi"), ("tomorrow", "domani"))):
+        aioclient_mock.get(
+            criticality_preview_url(crit_id, offset),
+            content=load_map(f"criticality_{day}.png") if published_maps else MAP,
+        )
+        aioclient_mock.get(
+            vigilance_preview_url(vigi_id, offset),
+            content=load_map(f"vigilance_{giorno}.png") if published_maps else MAP,
+        )
 
 
 def geojson_requests(aioclient_mock: AiohttpClientMocker) -> list[str]:

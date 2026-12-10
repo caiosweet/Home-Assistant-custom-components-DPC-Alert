@@ -32,7 +32,7 @@ Fonctionnement du système d'alerte : [_Civil Protection Department_](https://ri
 - **Treize langues** : anglais, italien, français, allemand, espagnol et portugais du Brésil, ainsi que celles de quelques-unes des plus grandes communautés étrangères d'Italie : roumain, albanais, arabe, chinois simplifié, ukrainien, bengali et hindi. Les textes des niveaux, des risques, des phénomènes et des directions sont ceux de la bibliothèque [aiodpc](https://github.com/webysther/aiodpc) ; en italien, les niveaux, les risques et les phénomènes sont ceux qu'écrit le DPC.
 - **Données officielles** : les bulletins de criticité et de vigilance météorologique que le DPC publie chaque jour.
 
-Nécessite Home Assistant 2025.2 ou plus récent. Consultez le [journal des modifications](https://github.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/blob/main/CHANGELOG.md) (en anglais) pour les nouveautés de chaque version.
+Nécessite Home Assistant 2026.10 ou plus récent. Consultez le [journal des modifications](https://github.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/blob/main/CHANGELOG.md) (en anglais) pour les nouveautés de chaque version.
 
 ## Cas d'utilisation
 
@@ -53,7 +53,7 @@ DPC Alert figure dans le catalogue communautaire, à partir duquel le Marketplac
 2. Ouvrez **DPC Alert (Protezione Civile)** et choisissez **Installer**.
 3. Redémarrez Home Assistant.
 
-### Avec [HACS](https://hacs.xyz/) (de Home Assistant 2025.2 à 2026.10)
+### Avec [HACS](https://hacs.xyz/) (Home Assistant 2026.10)
 
 1. Ouvrez **HACS** dans le menu de Home Assistant et recherchez `DPC Alert`.
 2. Ouvrez **DPC Alert (Protezione Civile)** et choisissez **Télécharger**.
@@ -121,7 +121,7 @@ Il a un onglet pour chaque lieu, avec les niveaux aux couleurs de la carte d'ale
 
 <img src="https://raw.githubusercontent.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/main/assets/images/dashboard.png" alt="Le tableau de bord DPC Alert de Torino : le lieu, aujourd'hui et demain" width="100%">
 
-Le tableau de bord suit vos lieux : il change de lui-même quand vous en ajoutez un, cochez ou décochez un jour, et quand un bulletin apporte d'autres phénomènes. Ce qui n'a pas de données est masqué, comme l'alerte, les risques et les cartes de demain après minuit, jusqu'à ce que le DPC publie le bulletin suivant ; un jour sans aucune donnée est masqué en entier. Les bannières colorées des risques nécessitent Home Assistant 2026.9 ou plus récent ; avant, les risques sont affichés sous forme de tuiles.
+Le tableau de bord suit vos lieux : il change de lui-même quand vous en ajoutez un, cochez ou décochez un jour, et quand un bulletin apporte d'autres phénomènes. Ce qui n'a pas de données est masqué, comme l'alerte, les risques et les cartes de demain après minuit, jusqu'à ce que le DPC publie le bulletin suivant ; un jour sans aucune donnée est masqué en entier.
 
 Pour montrer un lieu dans un autre tableau de bord, ajoutez une vue avec la stratégie du tableau de bord et l'identifiant de l'appareil du lieu, la fin de l'adresse de la page de son appareil :
 
@@ -204,7 +204,7 @@ visibility:
 
 ```yaml
 # Une bannière tant que le risque hydrogéologique de demain est au niveau d'alerte
-# minimal ou au-dessus, et orange (Home Assistant 2026.9 ou plus récent)
+# minimal ou au-dessus, et orange (Home Assistant 2026.11 ou plus récent)
 type: alert
 entity: binary_sensor.dpc_torino_tomorrow_hydrogeological_risk
 alert_color: "#f0bf01"

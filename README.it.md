@@ -32,7 +32,7 @@ Come funziona il sistema di allertamento: [_Dipartimento Protezione Civile_](htt
 - **Tredici lingue**: inglese, italiano, francese, tedesco, spagnolo e portoghese brasiliano, e quelle di alcune delle maggiori comunità straniere in Italia: rumeno, albanese, arabo, cinese semplificato, ucraino, bengalese e hindi. I testi dei livelli, dei rischi, dei fenomeni e delle direzioni sono quelli della libreria [aiodpc](https://github.com/webysther/aiodpc); in italiano, i livelli, i rischi e i fenomeni sono quelli che scrive il DPC.
 - **Dati ufficiali**: i bollettini di criticità e di vigilanza meteorologica che il DPC pubblica ogni giorno.
 
-Richiede Home Assistant 2025.2 o successivo. Vedi il [changelog](https://github.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/blob/main/CHANGELOG.md) (in inglese) per le novità di ogni versione.
+Richiede Home Assistant 2026.10 o successivo. Vedi il [changelog](https://github.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/blob/main/CHANGELOG.md) (in inglese) per le novità di ogni versione.
 
 ## Casi d'uso
 
@@ -53,7 +53,7 @@ DPC Alert è nel catalogo della comunità, da cui installano sia il Marketplace 
 2. Apri **DPC Alert (Protezione Civile)** e scegli **Installa**.
 3. Riavvia Home Assistant.
 
-### Con [HACS](https://hacs.xyz/) (da Home Assistant 2025.2 a 2026.10)
+### Con [HACS](https://hacs.xyz/) (Home Assistant 2026.10)
 
 1. Apri **HACS** nel menu di Home Assistant e cerca `DPC Alert`.
 2. Apri **DPC Alert (Protezione Civile)** e scegli **Scarica**.
@@ -121,7 +121,7 @@ Ha una scheda per ogni luogo, con i livelli nei colori della mappa di allerta de
 
 <img src="https://raw.githubusercontent.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/main/assets/images/dashboard.png" alt="La plancia DPC Alert di Torino: il luogo, oggi e domani" width="100%">
 
-La plancia segue i tuoi luoghi: cambia da sola quando ne aggiungi uno, scegli o togli un giorno, e quando un bollettino porta altri fenomeni. Ciò che non ha dati resta nascosto, come l'allerta, i rischi e le mappe di domani dopo mezzanotte, finché il DPC non pubblica il bollettino successivo; un giorno senza alcun dato resta nascosto per intero. Gli avvisi colorati dei rischi richiedono Home Assistant 2026.9 o successivo; prima, i rischi sono mostrati come riquadri.
+La plancia segue i tuoi luoghi: cambia da sola quando ne aggiungi uno, scegli o togli un giorno, e quando un bollettino porta altri fenomeni. Ciò che non ha dati resta nascosto, come l'allerta, i rischi e le mappe di domani dopo mezzanotte, finché il DPC non pubblica il bollettino successivo; un giorno senza alcun dato resta nascosto per intero.
 
 Per mostrare un luogo in un'altra plancia, aggiungi una vista con la strategia della plancia e l'ID del dispositivo del luogo, la parte finale dell'indirizzo della pagina del suo dispositivo:
 
@@ -204,7 +204,7 @@ visibility:
 
 ```yaml
 # Un avviso finché il rischio idrogeologico di domani è al livello minimo di allerta
-# o oltre, ed è arancione (Home Assistant 2026.9 o successivo)
+# o oltre, ed è arancione (Home Assistant 2026.11 o successivo)
 type: alert
 entity: binary_sensor.dpc_torino_tomorrow_hydrogeological_risk
 alert_color: "#f0bf01"

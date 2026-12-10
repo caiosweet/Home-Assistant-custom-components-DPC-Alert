@@ -315,17 +315,24 @@ describe("view of a place", () => {
     );
   });
 
-  it("shows tiles of the risks on before Home Assistant has the alert card", () => {
-    const hass = homeAssistant({ version: "2025.2.4" });
+  it("shows tiles of the risks on before the alert card has its options", () => {
+    // The alert card of 2026.10 ignores the name, alert_color and hide_state
+    const hass = homeAssistant({ version: "2026.10.4" });
     const view = generateView({ device_id: "roma" }, hass);
-    const risks = cardsOf(view).filter((card) => card.entity?.startsWith("binary_sensor."));
+    const banners = cardsFor(view, "binary_sensor.dpc_roma_tomorrow_hydrogeological_risk");
 
-    assert.equal(risks.length, 6);
-    for (const card of risks) {
-      assert.equal(card.type, "tile");
-      // Before 2025.11 tiles show the whole name of the entity
-      assert.equal(card.name, undefined);
-      assert.deepEqual(card.visibility, [{ condition: "state", entity: card.entity, state: "on" }]);
+    assert.deepEqual(
+      banners.map((card) => [card.type, card.color, card.visibility[1].state]),
+      Object.entries(ALERT_COLORS).map(([state, color]) => ["tile", color, state]),
+    );
+    for (const banner of banners) {
+      assert.deepEqual(banner.name, { type: "entity" });
+      assert.equal(banner.hide_state, true);
+      assert.deepEqual(banner.visibility[0], {
+        condition: "state",
+        entity: "binary_sensor.dpc_roma_tomorrow_hydrogeological_risk",
+        state: "on",
+      });
     }
   });
 

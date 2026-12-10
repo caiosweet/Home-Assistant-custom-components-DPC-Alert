@@ -109,7 +109,14 @@ mypy                                       # strict
 pytest --cov --cov-report=term-missing     # keep custom_components/dpc at 100%
 node --test "tests/frontend/*.test.mjs"    # the dashboard and the cards
 npx prettier --check .                     # the JavaScript and the YAML
+playwright install chromium                # once, for the visual tests
+pytest -m visual                           # the dashboard and the cards in Chromium
 ```
+
+A change to the dashboard or the cards changes their screenshots
+(`tests/visual/screenshots/`): write them again with
+`UPDATE_SCREENSHOTS=1 pytest -m visual`, look at each, and commit them with
+the change.
 
 Your editor follows `.editorconfig` for the rest: LF, UTF-8 and the
 indentation of each kind of file.

@@ -32,7 +32,7 @@ How the alert system works: [_Civil Protection Department_](https://rischi.prote
 - **Thirteen languages**: English, Italian, French, German, Spanish and Brazilian Portuguese, and those of some of the largest foreign communities in Italy: Romanian, Albanian, Arabic, Simplified Chinese, Ukrainian, Bengali and Hindi. The texts of the levels, risks, phenomena and directions are those of the [aiodpc](https://github.com/webysther/aiodpc) library; in Italian, the levels, risks and phenomena are those DPC writes.
 - **Official data**: the criticality and weather vigilance bulletins that DPC publishes every day.
 
-Requires Home Assistant 2025.2 or newer. See the [changelog](https://github.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/blob/main/CHANGELOG.md) for what changed in each version.
+Requires Home Assistant 2026.10 or newer. See the [changelog](https://github.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/blob/main/CHANGELOG.md) for what changed in each version.
 
 ## Use cases
 
@@ -53,7 +53,7 @@ DPC Alert is in the community catalog, which both the Marketplace of Home Assist
 2. Open **DPC Alert (Protezione Civile)** and choose **Install**.
 3. Restart Home Assistant.
 
-### With [HACS](https://hacs.xyz/) (Home Assistant 2025.2 to 2026.10)
+### With [HACS](https://hacs.xyz/) (Home Assistant 2026.10)
 
 1. Open **HACS** in the Home Assistant menu and search for `DPC Alert`.
 2. Open **DPC Alert (Protezione Civile)** and choose **Download**.
@@ -121,7 +121,7 @@ It has a tab for each place, with the levels in the colors of the DPC alert map,
 
 <img src="https://raw.githubusercontent.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/main/assets/images/dashboard.png" alt="The DPC Alert dashboard of Torino: the place, today and tomorrow" width="100%">
 
-The dashboard follows your places: it changes by itself when you add one, check or uncheck a day, and when a bulletin brings other phenomena. What has no data is hidden, such as the alert, the risks and the maps of tomorrow after midnight, until DPC publishes the next bulletin; a day with no data at all is hidden whole. The colored banners of the risks need Home Assistant 2026.9 or newer; before, the risks are shown as tiles.
+The dashboard follows your places: it changes by itself when you add one, check or uncheck a day, and when a bulletin brings other phenomena. What has no data is hidden, such as the alert, the risks and the maps of tomorrow after midnight, until DPC publishes the next bulletin; a day with no data at all is hidden whole.
 
 To show a place in another dashboard, add a view with the strategy of the dashboard and the ID of the device of the place, the end of the address of its device page:
 
@@ -203,7 +203,7 @@ visibility:
 
 ```yaml
 # A banner while the hydrogeological risk of tomorrow is at or above the warning
-# level and orange (Home Assistant 2026.9 or newer)
+# level and orange (Home Assistant 2026.11 or newer)
 type: alert
 entity: binary_sensor.dpc_torino_tomorrow_hydrogeological_risk
 alert_color: "#f0bf01"

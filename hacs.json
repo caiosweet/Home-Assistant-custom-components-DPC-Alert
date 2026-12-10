@@ -3,7 +3,7 @@
   "country": [
     "IT"
   ],
-  "homeassistant": "2025.2.0",
+  "homeassistant": "2026.10.0",
   "zip_release": true,
   "filename": "dpc.zip",
   "hacs": "2.0.0"

@@ -43,6 +43,11 @@ asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
 pythonpath = ["."]
+# The visual tests need Chromium (playwright install chromium): pytest -m visual
+addopts = "-m 'not visual'"
+markers = [
+  "visual: the dashboard and the cards in a browser, compared with their screenshots",
+]
 
 [tool.coverage.run]
 source = ["custom_components/dpc"]

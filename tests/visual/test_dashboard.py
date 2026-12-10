@@ -1,0 +1,50 @@
+"""The DPC Alert dashboard, in a browser."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from homeassistant.core import HomeAssistant
+from playwright.async_api import Browser
+import pytest
+from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant_custom_component.test_util.aiohttp import (
+    AiohttpClientMocker,
+)
+
+from custom_components.dpc.const import CONF_MUNICIPALITY
+from tests import setup_integration
+from tests.visual import LAPTOP, PHONE, UHD, differs, screenshot
+
+pytestmark = pytest.mark.visual
+
+ROMA: dict[str, Any] = {CONF_MUNICIPALITY: "Roma"}
+"""The municipality of the place of the fixtures, which names its view."""
+
+
+@pytest.mark.parametrize("entry_options", [ROMA])
+async def test_place(
+    hass: HomeAssistant,
+    frontend_url: str,
+    browser: Browser,
+    token: str,
+    mock_config_entry: MockConfigEntry,
+    mock_dpc: AiohttpClientMocker,
+) -> None:
+    """Roma, with every day, its maps and the phenomena nearby.
+
+    On a phone, one column, the place and then each day; on a laptop and on
+    4K, the place, today and tomorrow side by side, the day after tomorrow
+    below the place.
+    """
+    await setup_integration(hass, mock_config_entry)
+
+    problems = [
+        differs(
+            f"dashboard-{width}",
+            await screenshot(browser, frontend_url, "/lovelace/roma", token, width),
+        )
+        for width in (PHONE, LAPTOP, UHD)
+    ]
+
+    assert not [problem for problem in problems if problem]

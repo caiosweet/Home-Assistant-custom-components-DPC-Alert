@@ -32,7 +32,7 @@ Cómo funciona el sistema de alerta: [_Civil Protection Department_](https://ris
 - **Trece idiomas**: inglés, italiano, francés, alemán, español y portugués de Brasil, y los de algunas de las mayores comunidades extranjeras de Italia: rumano, albanés, árabe, chino simplificado, ucraniano, bengalí e hindi. Los textos de los niveles, riesgos, fenómenos y direcciones son los de la biblioteca [aiodpc](https://github.com/webysther/aiodpc); en italiano, los niveles, riesgos y fenómenos son los que escribe el DPC.
 - **Datos oficiales**: los boletines de criticidad y de vigilancia meteorológica que el DPC publica cada día.
 
-Requiere Home Assistant 2025.2 o posterior. Consulta el [registro de cambios](https://github.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/blob/main/CHANGELOG.md) (en inglés) para ver qué cambió en cada versión.
+Requiere Home Assistant 2026.10 o posterior. Consulta el [registro de cambios](https://github.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/blob/main/CHANGELOG.md) (en inglés) para ver qué cambió en cada versión.
 
 ## Casos de uso
 
@@ -53,7 +53,7 @@ DPC Alert está en el catálogo de la comunidad, desde el que instalan tanto el 
 2. Abre **DPC Alert (Protezione Civile)** y elige **Instalar**.
 3. Reinicia Home Assistant.
 
-### Con [HACS](https://hacs.xyz/) (de Home Assistant 2025.2 a 2026.10)
+### Con [HACS](https://hacs.xyz/) (Home Assistant 2026.10)
 
 1. Abre **HACS** en el menú de Home Assistant y busca `DPC Alert`.
 2. Abre **DPC Alert (Protezione Civile)** y elige **Descargar**.
@@ -121,7 +121,7 @@ Tiene una pestaña por cada lugar, con los niveles en los colores del mapa de al
 
 <img src="https://raw.githubusercontent.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/main/assets/images/dashboard.png" alt="El panel de control DPC Alert de Torino: el lugar, hoy y mañana" width="100%">
 
-El panel de control sigue a tus lugares: cambia por sí solo cuando añades uno, marcas o desmarcas un día, y cuando un boletín trae otros fenómenos. Lo que no tiene datos se oculta, como la alerta, los riesgos y los mapas de mañana después de medianoche, hasta que el DPC publica el siguiente boletín; un día sin ningún dato se oculta entero. Los avisos de color de los riesgos requieren Home Assistant 2026.9 o posterior; antes, los riesgos se muestran como mosaicos.
+El panel de control sigue a tus lugares: cambia por sí solo cuando añades uno, marcas o desmarcas un día, y cuando un boletín trae otros fenómenos. Lo que no tiene datos se oculta, como la alerta, los riesgos y los mapas de mañana después de medianoche, hasta que el DPC publica el siguiente boletín; un día sin ningún dato se oculta entero.
 
 Para mostrar un lugar en otro panel de control, añade una vista con la estrategia del panel y el ID del dispositivo del lugar, la parte final de la dirección de la página de su dispositivo:
 
@@ -203,7 +203,7 @@ visibility:
 
 ```yaml
 # Un aviso mientras el riesgo hidrogeológico de mañana está en el nivel mínimo de alerta
-# o superior y es naranja (Home Assistant 2026.9 o posterior)
+# o superior y es naranja (Home Assistant 2026.11 o posterior)
 type: alert
 entity: binary_sensor.dpc_torino_tomorrow_hydrogeological_risk
 alert_color: "#f0bf01"

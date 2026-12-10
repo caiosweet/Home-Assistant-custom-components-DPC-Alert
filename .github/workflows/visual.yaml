@@ -1,0 +1,64 @@
+name: Visual
+
+on:
+  pull_request:
+    branches:
+      - main
+    # What the dashboard and the cards show: the frontend, the entities and the tests
+    paths:
+      - "custom_components/dpc/**"
+      - "tests/**"
+      - "requirements_test.txt"
+      - ".github/workflows/visual.yaml"
+  push:
+    branches:
+      - main
+    paths:
+      - "custom_components/dpc/**"
+      - "tests/**"
+      - "requirements_test.txt"
+      - ".github/workflows/visual.yaml"
+
+# A newer push to the same branch or pull request cancels the older run
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  visual:
+    runs-on: "ubuntu-26.04"
+    name: Dashboard and cards in Chromium
+    steps:
+      - name: Checkout the repository
+        uses: "actions/checkout@v7"
+
+      - name: Set up Python
+        uses: "actions/setup-python@v7"
+        with:
+          # pytest-homeassistant-custom-component requires the Python of its Home Assistant
+          python-version: "3.14"
+          cache: "pip"
+          cache-dependency-path: "requirements_test.txt"
+
+      - name: Install the test requirements
+        run: pip install -r requirements_test.txt
+
+      - name: Install Chromium
+        run: playwright install --with-deps chromium
+
+      - name: Compare the screenshots
+        run: pytest -m visual
+
+      # The screenshots that differ, with the difference: to look at them, or
+      # to take them as the new references
+      - name: Keep the screenshots that differ
+        if: failure()
+        uses: "actions/upload-artifact@v7"
+        with:
+          name: screenshots
+          path: tests/visual/results/
+          retention-days: 3
+          if-no-files-found: ignore

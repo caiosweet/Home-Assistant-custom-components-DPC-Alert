@@ -149,8 +149,13 @@ const BULLETIN_SENSORS = [
   "vigilance_valid_until",
 ];
 
-/** The first versions of Home Assistant with the features the dashboard uses. */
-const ALERT_CARD_VERSION = [2026, 9];
+/**
+ * The first versions of Home Assistant with the features the dashboard uses.
+ * The alert card came in 2026.9, but its name, `alert_color` and `hide_state`
+ * only in 2026.11: before, it shows the whole name of the entity, its state,
+ * and the color of the `color` option.
+ */
+const ALERT_CARD_VERSION = [2026, 11];
 const ENTITY_NAME_VERSION = [2025, 11];
 /** States of an entity without data, such as the map of tomorrow after midnight. */
 export const NO_DATA_STATES = ["unknown", "unavailable"];
@@ -616,10 +621,11 @@ export function withData(entity) {
 /**
  * Return the banners of a risk, shown while it is on, in the color of its level.
  *
- * Before the alert card, a tile shown while it is on. Without the level of the
- * risk, as when the place shows no sensors, the risk is all the dashboard has
- * of it: its tile, shown whether it is on or off, while it has data, as the
- * levels are.
+ * An alert card, or a tile before Home Assistant has the options of the alert
+ * card, in the color of the level, with the name of the risk alone. Without
+ * the level of the risk, as when the place shows no sensors, the risk is all
+ * the dashboard has of it: its tile, shown whether it is on or off, while it
+ * has data, as the levels are.
  *
  * @param {Hass} hass
  * @param {string} entity A binary sensor of a risk.
@@ -633,14 +639,16 @@ export function riskBanners(hass, entity, level) {
     ];
   }
   const isOn = { condition: "state", entity, state: "on" };
-  if (!isAtLeast(hass, ALERT_CARD_VERSION)) {
-    return [{ ...tile(hass, entity), visibility: [isOn] }];
-  }
+  const hasAlertCard = isAtLeast(hass, ALERT_CARD_VERSION);
   return Object.entries(ALERT_COLORS).map(([state, color]) => ({
-    type: "alert",
-    entity,
-    name: entityName(hass, entity) ?? { type: "entity" },
-    alert_color: color,
+    ...(hasAlertCard
+      ? {
+          type: "alert",
+          entity,
+          name: entityName(hass, entity) ?? { type: "entity" },
+          alert_color: color,
+        }
+      : { ...tile(hass, entity), color }),
     hide_state: true,
     visibility: [isOn, { condition: "state", entity: level, state }],
   }));

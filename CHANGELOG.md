@@ -8,6 +8,21 @@ that followed them.
 
 ## [Unreleased]
 
+### Breaking changes
+
+- **Home Assistant 2026.10 or newer is required**, the version the
+  integration is tested on, now also in a browser with the screenshots of the
+  DPC Alert dashboard and cards. Update Home Assistant before updating DPC
+  Alert; older versions stay on 2026.12.2.
+
+### Fixed
+
+- In the DPC Alert dashboard, on Home Assistant 2026.9 and 2026.10, the
+  banners of the risks on are in the color of their level and show only the
+  name of the risk, instead of gray with the names of the place and the day
+  and the state: the options of the alert card they use came in 2026.11.
+  Before 2026.11 they are tiles.
+
 ## [2026.12.2] - 2026-12-10
 
 ### Changed
