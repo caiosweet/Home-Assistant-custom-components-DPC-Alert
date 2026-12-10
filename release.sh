@@ -3,12 +3,14 @@
 # Publishing it runs .github/workflows/release.yml, which writes the version in
 # the integration and attaches dpc.zip, the file HACS installs.
 #
-# Usage: ./release.sh VERSION [--dry-run]
+# Usage: ./release.sh VERSION [--dry-run] | list | next
 #
 #   ./release.sh 2026.11.0b1            beta: a GitHub pre-release
 #   ./release.sh 2026.11.0              release
 #   ./release.sh 2026.11.0 --dry-run    show the notes and run the checks, change nothing
 #   ./release.sh 2026.2.0               the release exists: only update its notes
+#   ./release.sh list                   the releases on GitHub, from the newest
+#   ./release.sh next                   the next release and the next beta
 #
 # A beta (bN) is published as a pre-release with the notes of "## [Unreleased]":
 # HACS offers it only to those who turn on pre-releases for DPC. A release
@@ -25,6 +27,8 @@ readonly CHANGELOG=CHANGELOG.md
 readonly BRANCH=main
 readonly ASSET=dpc.zip
 readonly REQUIRED_WORKFLOWS=(Tests Validate)
+# How many releases "list" shows
+readonly LIST_LIMIT=20
 # How often to ask GitHub about the running workflows, how long to wait for
 # them, and how long one may take to start after a push (seconds)
 readonly WORKFLOW_POLL=10
@@ -77,8 +81,15 @@ for arg in "$@"; do
   esac
 done
 [[ -n $version ]] || usage 2
-[[ $version =~ ^[0-9]{4}\.(1[0-2]|[1-9])\.[0-9]+(b[0-9]+)?$ ]] ||
-  die "invalid version '$version', expected YEAR.MONTH.PATCH, optionally with bN (e.g. 2026.11.0 or 2026.11.0b1)"
+command=release
+case $version in
+  list | next) command=$version ;;
+  *)
+    [[ $version =~ ^[0-9]{4}\.(1[0-2]|[1-9])\.[0-9]+(b[0-9]+)?$ ]] ||
+      die "invalid version '$version', expected YEAR.MONTH.PATCH, optionally with bN (e.g. 2026.11.0 or 2026.11.0b1)"
+    ;;
+esac
+readonly command
 readonly tag="v$version"
 beta=false
 [[ $version == *b* ]] && beta=true
@@ -90,6 +101,52 @@ gh auth status >/dev/null 2>&1 || die "gh is not logged in: run 'gh auth login'"
 remote=$(git remote -v | awk -v repo="$REPO" 'index($2, repo) && / \(push\)$/ { print $1; exit }')
 [[ -n $remote ]] || die "no git remote points to $REPO: add it with 'git remote add upstream https://github.com/$REPO'"
 readonly remote
+
+# The versions of the tags on GitHub, from the newest; a beta before its
+# release, which comes after all its betas.
+published_versions() {
+  git ls-remote --tags --refs "$remote" 'v*' |
+    awk '{ sub(/^refs\/tags\/v/, "", $2); print $2 }' |
+    { grep -E '^[0-9]{4}\.[0-9]+\.[0-9]+(b[0-9]+)?$' || true; } |
+    awk -F '[.b]' '{ printf "%04d%02d%06d%06d\t%s\n", $1, $2, $3, (NF > 3 ? $4 : 999999), $0 }' |
+    sort -r | cut -f2
+}
+
+# The next release and the next beta. A beta newer than the last release is
+# a release to come: the next release is its version, the next beta its next
+# beta. Otherwise the next release is the next patch of this month, or its
+# first.
+next_versions() {
+  local versions latest last_release month base
+  versions=$(published_versions)
+  latest=$(head -n 1 <<<"$versions")
+  if [[ $latest == *b* ]]; then
+    base=${latest%b*}
+    echo "release: $base"
+    echo "beta:    ${base}b$((${latest##*b} + 1))"
+    return
+  fi
+  last_release=$latest
+  month=$(date +%Y.%-m)
+  if [[ -n $last_release && ${last_release%.*} == "$month" ]]; then
+    base=$month.$((${last_release##*.} + 1))
+  else
+    base=$month.0
+  fi
+  echo "release: $base"
+  echo "beta:    ${base}b1"
+}
+
+case $command in
+  list)
+    gh release list --repo "$REPO" --limit "$LIST_LIMIT"
+    exit 0
+    ;;
+  next)
+    next_versions
+    exit 0
+    ;;
+esac
 
 # The section of a changelog under "## [TITLE]", without its heading.
 section() {
