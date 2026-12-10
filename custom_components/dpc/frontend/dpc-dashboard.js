@@ -75,11 +75,10 @@ const DPC_ALERT_COLORS = ["#90c985", "#f8f865", "#f0bf01", "#fd6767"];
  *
  * Light to very heavy have the scale of the alerts, green to red, so that a
  * level reads the same whatever it measures: the vigilance map draws them in
- * blues and purples. No precipitation has the color Home Assistant gives the
- * icons of sensors, a blue: the map draws it white, which a light theme does
- * not show.
+ * blues and purples. No precipitation is green too, as nothing to worry
+ * about: the map draws it white, which a light theme does not show.
  */
-const DPC_PRECIPITATION_COLORS = ["var(--state-icon-color)", ...DPC_ALERT_COLORS];
+const DPC_PRECIPITATION_COLORS = [DPC_ALERT_COLORS[0], ...DPC_ALERT_COLORS];
 
 /** Color of each state of the alert of a day, and of the level of each risk. */
 export const ALERT_COLORS = Object.fromEntries(
@@ -111,6 +110,12 @@ export const PRECIPITATION_COLORS = Object.fromEntries(
 export const HIGHEST_PRECIPITATION_COLORS = Object.fromEntries(
   DPC_PRECIPITATION_COLORS.map((color, index) => [String(index + 1), color]),
 );
+
+/**
+ * Color of the number of phenomena near a place on a day: green without any,
+ * as no alert; any other number keeps the color of the icons of the theme.
+ */
+export const NEARBY_PHENOMENA_COLORS = { 0: DPC_ALERT_COLORS[0] };
 
 /** The diagnostic sensors of a place, by translation key. */
 const BULLETIN_SENSORS = [
@@ -835,7 +840,9 @@ export function daySection(hass, place, day) {
     ...coloredTile(hass, entity("sensor", "precipitation"), PRECIPITATION_COLORS, {
       grid_options: { columns: 6 },
     }),
-    ...tiles(hass, [entity("sensor", "nearby_phenomena")], { grid_options: { columns: 6 } }),
+    ...coloredTile(hass, entity("sensor", "nearby_phenomena"), NEARBY_PHENOMENA_COLORS, {
+      grid_options: { columns: 6 },
+    }),
   ];
   return {
     type: "grid",

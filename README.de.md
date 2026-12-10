@@ -113,7 +113,7 @@ Die Integration bringt ein Dashboard mit, aufgebaut aus den Karten von Home Assi
 1. Gehe zu **Einstellungen → Dashboards → Dashboard hinzufügen**.
 2. Wähle unter **Community-Dashboards** den Eintrag **DPC Alert**. Falls er nicht aufgeführt ist, lade die Seite neu.
 
-Es hat einen Tab für jeden Ort, mit den Stufen in den Farben der Warnkarte des DPC, von Grün bis Rot, und dem Niederschlag in derselben Skala, von schwach bis sehr stark (kein Niederschlag im Blau der Symbole des Designs):
+Es hat einen Tab für jeden Ort, mit den Stufen in den Farben der Warnkarte des DPC, von Grün bis Rot, und dem Niederschlag in derselben Skala, von schwach bis sehr stark (kein Niederschlag in Grün, wie keine Warnung); ohne Phänomene in der Nähe des Ortes ist auch ihre Anzahl grün:
 
 - **Der Ort**: seine höchste Warnung und sein höchster Niederschlag, seine Gebiete, wann jedes Bulletin veröffentlicht wurde und bis wann es gilt.
 - **Jeder Tag**, den er anzeigt: ein Banner für jedes Risiko ab der Mindestwarnstufe, in der Farbe seiner Stufe (ohne die Sensoren eine Kachel für jedes Risiko, an oder aus); die Warnung mit den Risiken auf dieser Stufe; das Gefährdungspotenzial; die Karten der Bulletins; die Phänomene des Tages auf einer Karte; die Stufe jedes Risikos; der erwartete Niederschlag und die Anzahl der Phänomene.

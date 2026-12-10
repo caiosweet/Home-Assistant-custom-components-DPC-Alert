@@ -180,12 +180,12 @@ Users' automations and dashboards depend on what the integration exposes.
   `tests/test_icons.py` checks it.
 - The dashboard and the cards color the levels by state with the colors of the
   DPC alert map (`ALERT_COLORS` in `frontend/dpc-dashboard.js`), and the
-  precipitation in the same scale, light to very heavy, none in the blue of
-  the icons of the theme (`PRECIPITATION_COLORS`). They find the entities by
-  translation key and the day of their device, never by entity ID, and name
-  them and the days in the language of the user with the texts of the
-  integration (`withTexts`): Home Assistant names them in the language of the
-  server.
+  precipitation in the same scale, light to very heavy, none in green
+  (`PRECIPITATION_COLORS`); no nearby phenomena are green too
+  (`NEARBY_PHENOMENA_COLORS`). They find the entities by translation key and
+  the day of their device, never by entity ID, and name them and the days in
+  the language of the user with the texts of the integration (`withTexts`):
+  Home Assistant names them in the language of the server.
 - The cards draw nothing of their own: an `ha-card` with native cards inside,
   created with `loadCardHelpers`, without their own background. Their visual
   editor is an `ha-form`, which the frontend defines only with the editor of

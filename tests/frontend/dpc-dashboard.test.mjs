@@ -6,6 +6,7 @@ import {
   ALERT_COLORS,
   CRITICALITY_COLORS,
   HIGHEST_ALERT_COLORS,
+  NEARBY_PHENOMENA_COLORS,
   PRECIPITATION_COLORS,
   colorByState,
   dashboardSuggestion,
@@ -182,9 +183,9 @@ describe("view of a place", () => {
       4: "#fd6767",
     });
     assert.deepEqual(colorsOf(view, "sensor.dpc_roma_highest_precipitation"), {
-      // No precipitation in the color of the icons of the theme, rather than
-      // white; the others in the scale of the alerts
-      1: "var(--state-icon-color)",
+      // No precipitation green, as no alert, rather than white; the others in
+      // the scale of the alerts
+      1: "#90c985",
       2: "#90c985",
       3: "#f8f865",
       4: "#f0bf01",
@@ -335,10 +336,17 @@ describe("view of a place", () => {
       colorsOf(view, "sensor.dpc_roma_after_tomorrow_precipitation"),
       PRECIPITATION_COLORS,
     );
-    // The number of phenomena has no color
+    // Green without phenomena, as no alert; any other number without a color
+    assert.deepEqual(colorsOf(view, "sensor.dpc_roma_today_nearby_phenomena"), {
+      0: "#90c985",
+    });
     assert.deepEqual(
-      cardsFor(view, "sensor.dpc_roma_today_nearby_phenomena").map((card) => card.color),
-      [undefined],
+      cardsFor(view, "sensor.dpc_roma_today_nearby_phenomena").at(-1)?.visibility[0],
+      {
+        condition: "state",
+        entity: "sensor.dpc_roma_today_nearby_phenomena",
+        state_not: [...Object.keys(NEARBY_PHENOMENA_COLORS), "unknown", "unavailable"],
+      },
     );
     // The phenomena of each day on the map of the day
     assert.deepEqual(today.cards.find((card) => card.type === "map").entities, [
@@ -386,14 +394,12 @@ describe("view of a place", () => {
     const view = generateView({ device_id: "roma" }, homeAssistant());
     const [place] = view.sections;
 
-    // While they have data, as the number of phenomena of each day
-    for (const entity of ["sensor.dpc_roma_alert_zone", "sensor.dpc_roma_today_nearby_phenomena"]) {
-      assert.deepEqual(cardsFor(view, entity)[0].visibility[0], {
-        condition: "state",
-        entity,
-        state_not: ["unknown", "unavailable"],
-      });
-    }
+    // While they have data
+    assert.deepEqual(cardsFor(view, "sensor.dpc_roma_alert_zone")[0].visibility[0], {
+      condition: "state",
+      entity: "sensor.dpc_roma_alert_zone",
+      state_not: ["unknown", "unavailable"],
+    });
 
     assert.deepEqual(
       place.cards

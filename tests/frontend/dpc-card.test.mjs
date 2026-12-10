@@ -113,7 +113,7 @@ describe("card", () => {
     assert.equal(days[2].alert, undefined);
   });
 
-  it("shows no precipitation in the color of the icons of the theme, rather than white", () => {
+  it("shows no precipitation green, as no alert, rather than white", () => {
     const hass = withStates(
       {},
       statesOf({
@@ -122,8 +122,8 @@ describe("card", () => {
       }),
     );
     const model = cardModel(hass, milano(hass));
-    assert.equal(model.highestPrecipitation?.color, "var(--state-icon-color)");
-    assert.equal(model.days[0].precipitation?.color, "var(--state-icon-color)");
+    assert.equal(model.highestPrecipitation?.color, "#90c985");
+    assert.equal(model.days[0].precipitation?.color, "#90c985");
   });
 
   it("leaves out what has no data", () => {
@@ -415,6 +415,16 @@ describe("map card", () => {
         column: "end",
       },
     ]);
+  });
+
+  it("shows the phenomena of the day green without any, as no alert", () => {
+    const hass = withStates(
+      {},
+      { ...MAPS, ...statesOf({ "sensor.dpc_milano_today_nearby_phenomena": "0" }) },
+    );
+    const phenomena = mapLayout(hass, milano(hass), {}).at(-1);
+    assert.equal(phenomena?.card.entity, "sensor.dpc_milano_today_nearby_phenomena");
+    assert.equal(phenomena?.card.color, "#90c985");
   });
 
   it("shows the map of the day selected", () => {

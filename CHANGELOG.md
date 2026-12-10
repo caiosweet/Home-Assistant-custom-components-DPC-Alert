@@ -8,6 +8,12 @@ that followed them.
 
 ## [Unreleased]
 
+### Changed
+
+- In the DPC Alert dashboard and the DPC Alert cards, no precipitation is
+  green, as no alert, rather than in the blue of the icons of the theme, and
+  so is the number of nearby phenomena of a day when there are none.
+
 ## [2026.12.1] - 2026-12-07
 
 ### Fixed

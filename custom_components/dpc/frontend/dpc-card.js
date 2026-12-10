@@ -31,6 +31,7 @@ import {
   HIGHEST_ALERT_COLORS,
   HIGHEST_PRECIPITATION_COLORS,
   ICON,
+  NEARBY_PHENOMENA_COLORS,
   NO_DATA_STATES,
   PRECIPITATION_COLORS,
   dayName,
@@ -473,14 +474,18 @@ function mapList(hass, place, config, days, { shown, switches, column }) {
       : [{ card: { type: "tile", entity: block.entity, name, ...colorOf(block) }, column }];
   });
   const details = [
-    (config.show_zone ?? true) && place.entity("sensor", kind.zone),
+    (config.show_zone ?? true) && swatch(hass.states, place.entity("sensor", kind.zone), {}),
     (config.show_nearby_phenomena ?? true) &&
       shown !== undefined &&
-      place.entity("sensor", "nearby_phenomena", shown),
+      swatch(
+        hass.states,
+        place.entity("sensor", "nearby_phenomena", shown),
+        NEARBY_PHENOMENA_COLORS,
+      ),
   ];
-  for (const entity of details) {
-    if (entity) {
-      list.push({ card: tile(hass, entity), column });
+  for (const detail of details) {
+    if (detail) {
+      list.push({ card: { ...tile(hass, detail.entity), ...colorOf(detail) }, column });
     }
   }
   return list;
