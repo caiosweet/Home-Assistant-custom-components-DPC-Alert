@@ -180,8 +180,8 @@ Users' automations and dashboards depend on what the integration exposes.
   `tests/test_icons.py` checks it.
 - The dashboard and the cards color the levels by state with the colors of the
   DPC alert map (`ALERT_COLORS` in `frontend/dpc-dashboard.js`), and the
-  precipitation in the same scale, light to very heavy, none in green
-  (`PRECIPITATION_COLORS`); no nearby phenomena are green too
+  precipitation in the same scale, none to very heavy, heavy and very heavy
+  both red (`PRECIPITATION_COLORS`); no nearby phenomena are green
   (`NEARBY_PHENOMENA_COLORS`). They find the entities by translation key and
   the day of their device, never by entity ID, and name them and the days in
   the language of the user with the texts of the integration (`withTexts`):

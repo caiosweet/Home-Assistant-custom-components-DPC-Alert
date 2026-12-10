@@ -10,9 +10,13 @@ that followed them.
 
 ### Changed
 
-- In the DPC Alert dashboard and the DPC Alert cards, no precipitation is
-  green, as no alert, rather than in the blue of the icons of the theme, and
-  so is the number of nearby phenomena of a day when there are none.
+- In the DPC Alert dashboard and the DPC Alert cards, the precipitation is
+  colored from none in green, as no alert, rather than in the blue of the
+  icons of the theme: light is yellow, moderate orange, heavy and very heavy
+  red. The number of nearby phenomena of a day is green when there are none.
+- In the DPC Alert dashboard, on a wide screen, the day after tomorrow, which
+  has no maps, is below the place, instead of alone below the tallest of today
+  and tomorrow. On a narrower screen it stays after tomorrow.
 
 ## [2026.12.1] - 2026-12-07
 

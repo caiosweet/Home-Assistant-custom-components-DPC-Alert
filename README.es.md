@@ -113,10 +113,11 @@ La integración incluye un panel de control hecho con las tarjetas de Home Assis
 1. Ve a **Configuración → Paneles de control → Añadir panel de control**.
 2. En **Paneles de control de la comunidad**, elige **DPC Alert**. Si no aparece, recarga la página.
 
-Tiene una pestaña por cada lugar, con los niveles en los colores del mapa de alertas del DPC, del verde al rojo, y la precipitación en la misma escala, de débil a muy fuerte (la ausente, en verde, como sin alerta); sin fenómenos cerca del lugar, su número también es verde:
+Tiene una pestaña por cada lugar, con los niveles en los colores del mapa de alertas del DPC, del verde al rojo, y la precipitación en la misma escala, de ausente a muy fuerte (fuerte y muy fuerte, ambas en rojo); sin fenómenos cerca del lugar, su número es verde, como sin alerta:
 
 - **El lugar**: su alerta máxima y su precipitación máxima, sus zonas, cuándo se publicó cada boletín y hasta cuándo es válido.
 - **Cada día** que muestra: un aviso por cada riesgo en el nivel mínimo de alerta o superior, en el color de su nivel (sin los sensores, un mosaico por cada riesgo, activado o desactivado); la alerta, con los riesgos de ese nivel; la criticidad; los mapas de los boletines; los fenómenos del día en un mapa; el nivel de cada riesgo; la precipitación prevista y el número de fenómenos.
+- **Pasado mañana**, que no tiene mapas: debajo del lugar en una pantalla ancha, después de mañana en una más estrecha.
 
 <img src="https://raw.githubusercontent.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/main/assets/images/dashboard.png" alt="El panel de control DPC Alert de Torino: el lugar, hoy y mañana" width="100%">
 

@@ -113,10 +113,11 @@ L'intégration inclut un tableau de bord fait des cartes de Home Assistant, dans
 1. Allez dans **Paramètres → Tableaux de bord → Ajouter un tableau de bord**.
 2. Sous **Tableaux de bord communautaires**, choisissez **DPC Alert**. S'il n'apparaît pas, rechargez la page.
 
-Il a un onglet pour chaque lieu, avec les niveaux aux couleurs de la carte d'alerte du DPC, du vert au rouge, et les précipitations sur la même échelle, de faibles à très fortes (nulles en vert, comme pas d'alerte) ; sans phénomène près du lieu, leur nombre est vert aussi :
+Il a un onglet pour chaque lieu, avec les niveaux aux couleurs de la carte d'alerte du DPC, du vert au rouge, et les précipitations sur la même échelle, de nulles à très fortes (fortes et très fortes toutes deux en rouge) ; sans phénomène près du lieu, leur nombre est vert, comme pas d'alerte :
 
 - **Le lieu** : son alerte maximale et ses précipitations maximales, ses zones, quand chaque bulletin a été publié et jusqu'à quand il est valable.
 - **Chaque jour** qu'il montre : une bannière pour chaque risque au niveau d'alerte minimal ou au-dessus, dans la couleur de son niveau (sans les capteurs, une tuile pour chaque risque, activé ou désactivé) ; l'alerte, avec les risques à ce niveau ; la criticité ; les cartes des bulletins ; les phénomènes du jour sur une carte ; le niveau de chaque risque ; les précipitations prévues et le nombre de phénomènes.
+- **Après-demain**, qui n'a pas de cartes : sous le lieu sur un écran large, après demain sur un écran plus étroit.
 
 <img src="https://raw.githubusercontent.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/main/assets/images/dashboard.png" alt="Le tableau de bord DPC Alert de Torino : le lieu, aujourd'hui et demain" width="100%">
 

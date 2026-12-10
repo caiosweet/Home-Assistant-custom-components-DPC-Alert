@@ -89,7 +89,7 @@ describe("card", () => {
     });
     assert.deepEqual(model.highestPrecipitation, {
       entity: "sensor.dpc_milano_highest_precipitation",
-      color: "#f0bf01",
+      color: "#fd6767",
     });
   });
 
@@ -104,10 +104,10 @@ describe("card", () => {
         precipitation?.color,
       ]),
       [
-        ["today", "Today", "#f0bf01", "#90c985"],
-        ["tomorrow", "Tomorrow", "#90c985", "#f8f865"],
+        ["today", "Today", "#f0bf01", "#f8f865"],
+        ["tomorrow", "Tomorrow", "#90c985", "#f0bf01"],
         // Only the vigilance bulletin covers the day after tomorrow
-        ["aftertomorrow", "Day after tomorrow", undefined, "#f0bf01"],
+        ["aftertomorrow", "Day after tomorrow", undefined, "#fd6767"],
       ],
     );
     assert.equal(days[2].alert, undefined);
@@ -181,7 +181,7 @@ describe("card", () => {
             {
               type: "entity",
               entity: "sensor.dpc_milano_highest_precipitation",
-              color: "#f0bf01",
+              color: "#fd6767",
             },
           ],
         },
@@ -201,7 +201,7 @@ describe("card", () => {
           type: "tile",
           entity: "sensor.dpc_milano_today_precipitation",
           name: { type: "entity" },
-          color: "#90c985",
+          color: "#f8f865",
         },
         column: "end",
       },
@@ -219,7 +219,7 @@ describe("card", () => {
           type: "tile",
           entity: "sensor.dpc_milano_tomorrow_precipitation",
           name: { type: "entity" },
-          color: "#f8f865",
+          color: "#f0bf01",
         },
         column: "end",
       },
@@ -229,7 +229,7 @@ describe("card", () => {
           type: "tile",
           entity: "sensor.dpc_milano_after_tomorrow_precipitation",
           name: "Day after tomorrow",
-          color: "#f0bf01",
+          color: "#fd6767",
         },
         column: "end",
       },
@@ -440,14 +440,14 @@ describe("map card", () => {
     // Tomorrow selected, but without its map: the first day with one instead
     const [title, map, ...blocks] = mapLayout(hass, milano(hass), { map: "vigilance" }, "tomorrow");
     assert.deepEqual(title.card.badges, [
-      { type: "entity", entity: "sensor.dpc_milano_highest_precipitation", color: "#f0bf01" },
+      { type: "entity", entity: "sensor.dpc_milano_highest_precipitation", color: "#fd6767" },
     ]);
     assert.equal(map.card.entity, "image.dpc_milano_today_vigilance_map");
     assert.equal(map.rows, 3);
     assert.deepEqual(
       blocks.map(({ card }) => [card.entity, card.color]),
       [
-        ["sensor.dpc_milano_today_precipitation", "#90c985"],
+        ["sensor.dpc_milano_today_precipitation", "#f8f865"],
         // The zone of the vigilance map
         ["sensor.dpc_milano_vigilance_zone", undefined],
         ["sensor.dpc_milano_today_nearby_phenomena", undefined],

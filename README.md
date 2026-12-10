@@ -113,10 +113,11 @@ The integration comes with a dashboard made of the cards of Home Assistant, in t
 1. Go to **Settings → Dashboards → Add dashboard**.
 2. Under **Community dashboards**, choose **DPC Alert**. If it is not listed, reload the page.
 
-It has a tab for each place, with the levels in the colors of the DPC alert map, green to red, and the precipitation in the same scale, light to very heavy (none in green, as no alert); without phenomena near the place, their number is green too:
+It has a tab for each place, with the levels in the colors of the DPC alert map, green to red, and the precipitation in the same scale, none to very heavy (heavy and very heavy both in red); without phenomena near the place, their number is green, as no alert:
 
 - **The place**: its highest alert and highest precipitation, its zones, when each bulletin was published and until when it covers.
 - **Each day** it shows: a banner for each risk at or above the warning level, in the color of its level (without the sensors, a tile of each risk, on or off); the alert, with the risks at that level; the criticality; the maps of the bulletins; the phenomena of the day on a map; the level of each risk; the expected precipitation and the number of phenomena.
+- **The day after tomorrow**, which has no maps: below the place on a wide screen, after tomorrow on a narrower one.
 
 <img src="https://raw.githubusercontent.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/main/assets/images/dashboard.png" alt="The DPC Alert dashboard of Torino: the place, today and tomorrow" width="100%">
 

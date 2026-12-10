@@ -16,6 +16,7 @@ import {
   generateDashboard,
   generateView,
   isAtLeast,
+  lastDayBelowPlace,
   shownWithData,
   slugify,
   textsIn,
@@ -183,12 +184,12 @@ describe("view of a place", () => {
       4: "#fd6767",
     });
     assert.deepEqual(colorsOf(view, "sensor.dpc_roma_highest_precipitation"), {
-      // No precipitation green, as no alert, rather than white; the others in
-      // the scale of the alerts
+      // In the scale of the alerts: none green, as no alert, rather than
+      // white; heavy and very heavy both red
       1: "#90c985",
-      2: "#90c985",
-      3: "#f8f865",
-      4: "#f0bf01",
+      2: "#f8f865",
+      3: "#f0bf01",
+      4: "#fd6767",
       5: "#fd6767",
     });
   });
@@ -404,7 +405,8 @@ describe("view of a place", () => {
     assert.deepEqual(
       place.cards
         .filter((card) => card.type === "tile" && !card.entity.includes("highest"))
-        .map((card) => card.entity),
+        .map((card) => card.entity)
+        .filter((entity) => !entity.includes("after_tomorrow")),
       [
         "sensor.dpc_roma_alert_zone",
         "sensor.dpc_roma_vigilance_zone",
@@ -439,21 +441,70 @@ describe("view of a place", () => {
       entity,
       state_not: ["unknown", "unavailable"],
     });
-    assert.deepEqual(afterTomorrow.visibility, [
-      {
-        condition: "or",
-        conditions: [
-          noData("sensor.dpc_roma_after_tomorrow_precipitation"),
-          noData("sensor.dpc_roma_after_tomorrow_nearby_phenomena"),
-        ],
-      },
-    ]);
+    assert.deepEqual(afterTomorrow.visibility[0], {
+      condition: "or",
+      conditions: [
+        noData("sensor.dpc_roma_after_tomorrow_precipitation"),
+        noData("sensor.dpc_roma_after_tomorrow_nearby_phenomena"),
+      ],
+    });
     // Each entity once, those of the cards of the map too
     const conditions = today.visibility[0].conditions.map((condition) => condition.entity);
     assert.equal(conditions.length, new Set(conditions).size);
     assert.ok(conditions.includes("sensor.dpc_roma_today_alert"));
     assert.ok(conditions.includes("geo_location.dpc_roma_today_isolated_thunderstorms_sse"));
     assert.ok(view.sections.every((section) => section.visibility));
+  });
+
+  it("shows the day after tomorrow below the place in a wide window", () => {
+    const view = generateView({ device_id: "roma" }, homeAssistant());
+    const [place, today, tomorrow, afterTomorrow] = view.sections;
+    const wide = { condition: "screen", media_query: "(width >= 1088px)" };
+    const narrow = { condition: "screen", media_query: "(width < 1088px)" };
+    const ownCards = place.cards.slice(
+      0,
+      place.cards.findIndex((card) => card.heading !== "Roma" && card.type === "heading"),
+    );
+    const below = place.cards.slice(ownCards.length);
+
+    // In a wide window, the sections of the place and of the first two days
+    // stand in a row: the day after tomorrow, without maps, follows the place
+    // rather than standing alone below the tallest day
+    assert.equal(view.max_columns, 3);
+    assert.deepEqual(
+      [today, tomorrow].map((section) => section.cards[0].heading),
+      ["Today", "Tomorrow"],
+    );
+    assert.deepEqual(
+      below,
+      afterTomorrow.cards.map((card, index) => ({
+        ...card,
+        visibility: [
+          // Its heading, while the day has data, as its section
+          ...(index === 0 ? afterTomorrow.visibility.slice(0, -1) : []),
+          ...(card.visibility ?? []),
+          wide,
+        ],
+      })),
+    );
+    assert.ok(ownCards.every((card) => !card.visibility?.includes(wide)));
+    // In a narrower window, its own section, after the other days
+    assert.deepEqual(afterTomorrow.visibility.at(-1), narrow);
+    assert.ok([place, today, tomorrow].every((section) => !section.visibility.includes(narrow)));
+    // The section of the place shows while any of its days has data too
+    assert.ok(
+      place.visibility[0].conditions.some(
+        (condition) => condition.entity === "sensor.dpc_roma_after_tomorrow_precipitation",
+      ),
+    );
+  });
+
+  it("leaves the sections that fit in a row as they are", () => {
+    const sections = [1, 2, 3].map((index) => ({
+      type: "grid",
+      cards: [{ type: "heading", heading: String(index) }],
+    }));
+    assert.equal(lastDayBelowPlace(sections), sections);
   });
 
   it("leaves a section without entities as it is", () => {
@@ -543,7 +594,9 @@ describe("view of a place", () => {
     // Without maps, nothing to stack
     assert.equal(afterTomorrow.cards.filter((card) => card.type === "vertical-stack").length, 0);
     assert.equal(
-      cardsFor(view, "sensor.dpc_roma_after_tomorrow_precipitation")[0].visibility.length,
+      afterTomorrow.cards.find(
+        (card) => card.entity === "sensor.dpc_roma_after_tomorrow_precipitation",
+      ).visibility.length,
       1,
     );
   });

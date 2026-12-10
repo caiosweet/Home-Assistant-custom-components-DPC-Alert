@@ -73,12 +73,12 @@ const DPC_ALERT_COLORS = ["#90c985", "#f8f865", "#f0bf01", "#fd6767"];
 /**
  * The colors of the precipitation, none to very heavy.
  *
- * Light to very heavy have the scale of the alerts, green to red, so that a
- * level reads the same whatever it measures: the vigilance map draws them in
- * blues and purples. No precipitation is green too, as nothing to worry
- * about: the map draws it white, which a light theme does not show.
+ * The scale of the alerts, green to red, so that a level reads the same
+ * whatever it measures: the vigilance map draws them in blues and purples, and
+ * no precipitation in a white that a light theme does not show. None is green,
+ * as no alert; heavy and very heavy are both red, the last color of the scale.
  */
-const DPC_PRECIPITATION_COLORS = [DPC_ALERT_COLORS[0], ...DPC_ALERT_COLORS];
+const DPC_PRECIPITATION_COLORS = [...DPC_ALERT_COLORS, DPC_ALERT_COLORS[3]];
 
 /** Color of each state of the alert of a day, and of the level of each risk. */
 export const ALERT_COLORS = Object.fromEntries(
@@ -116,6 +116,28 @@ export const HIGHEST_PRECIPITATION_COLORS = Object.fromEntries(
  * as no alert; any other number keeps the color of the icons of the theme.
  */
 export const NEARBY_PHENOMENA_COLORS = { 0: DPC_ALERT_COLORS[0] };
+
+/** The most sections of a place in a row: the place and two of its days. */
+const MAX_COLUMNS = 3;
+
+/**
+ * The narrowest column of a sections view, and the room between its columns
+ * and at its sides, in pixels: the defaults of Home Assistant
+ * (`--ha-view-sections-column-min-width` and `--ha-view-sections-column-gap`).
+ */
+const SECTION_MIN_WIDTH = 320;
+const SECTION_GAP = 32;
+
+/**
+ * The narrowest window in which the sections of a place stand in a row, in
+ * pixels. Beside the sidebar of Home Assistant they may stand in two columns
+ * instead, never in one.
+ */
+const ROW_MIN_WIDTH = MAX_COLUMNS * SECTION_MIN_WIDTH + (MAX_COLUMNS + 1) * SECTION_GAP;
+
+/** The conditions of a window as wide as the row of the sections, and of a narrower one. */
+const WIDE_WINDOW = { condition: "screen", media_query: `(width >= ${ROW_MIN_WIDTH}px)` };
+const NARROW_WINDOW = { condition: "screen", media_query: `(width < ${ROW_MIN_WIDTH}px)` };
 
 /** The diagnostic sensors of a place, by translation key. */
 const BULLETIN_SENSORS = [
@@ -903,6 +925,47 @@ export function shownWithData(section) {
 }
 
 /**
+ * Return the sections of a place, with its last day below the place when they
+ * do not fit in a row.
+ *
+ * The last day, the day after tomorrow, has no maps: in its own section, it
+ * would stand alone in a second row, below the tallest of the other days. In a
+ * wide window it follows the place, in its section; in a narrower one, where
+ * the sections may stand in a single column, it keeps its own section, after
+ * the other days.
+ *
+ * @param {Section[]} sections The section of the place, then those of its days,
+ *   each shown while it has data.
+ * @returns {Section[]}
+ */
+export function lastDayBelowPlace(sections) {
+  if (sections.length <= MAX_COLUMNS) {
+    return sections;
+  }
+  const [placeOnly, ...days] = sections;
+  const lastDay = /** @type {Section} */ (days.pop());
+  const [heading, ...cards] = lastDay.cards;
+  /** @param {Card} card @param {Card[]} conditions */
+  const inWideWindow = (card, conditions = []) => ({
+    ...card,
+    visibility: [...conditions, ...(card.visibility ?? []), WIDE_WINDOW],
+  });
+  return [
+    shownWithData({
+      ...placeOnly,
+      cards: [
+        ...placeOnly.cards,
+        // The heading, as the section of the day, only while the day has data
+        inWideWindow(heading, lastDay.visibility),
+        ...cards.map((card) => inWideWindow(card)),
+      ],
+    }),
+    ...days,
+    { ...lastDay, visibility: [...(lastDay.visibility ?? []), NARROW_WINDOW] },
+  ];
+}
+
+/**
  * Return the view of a place: the sections of the place and of its days that
  * have more than their heading, as when the place shows no sensors, each shown
  * while it has data.
@@ -913,13 +976,15 @@ export function shownWithData(section) {
 export function placeView(hass, place) {
   return {
     type: "sections",
-    max_columns: 3,
-    sections: [
-      placeSection(hass, place),
-      ...DAYS.filter((day) => place.days.has(day)).map((day) => daySection(hass, place, day)),
-    ]
-      .filter((section) => section.cards.length > 1)
-      .map(shownWithData),
+    max_columns: MAX_COLUMNS,
+    sections: lastDayBelowPlace(
+      [
+        placeSection(hass, place),
+        ...DAYS.filter((day) => place.days.has(day)).map((day) => daySection(hass, place, day)),
+      ]
+        .filter((section) => section.cards.length > 1)
+        .map(shownWithData),
+    ),
   };
 }
 
