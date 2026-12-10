@@ -25,7 +25,7 @@ Cómo funciona el sistema de alerta: [_Civil Protection Department_](https://ris
 - **Un dispositivo por cada día**: Torino · Hoy, Torino · Mañana y Torino · Pasado mañana, que forman parte del dispositivo del lugar. Los días se eligen en la configuración y en las opciones.
 - **Cada día**: la alerta (sin alerta, amarilla, naranja o roja) con los riesgos de ese nivel; la criticidad que el DPC indica para la zona, como "Criticidad moderada por riesgo hidrogeológico"; el nivel del riesgo hidráulico, hidrogeológico y de tormentas, y un sensor binario de cada uno, que se activa cuando alcanza el nivel de alerta que elijas; la precipitación prevista; y los fenómenos meteorológicos dentro del radio que elijas, en un mapa, una vez activados en las opciones. El boletín de criticidad cubre hoy y mañana; el de vigilancia, también pasado mañana.
 - **El lugar**: su alerta máxima y su precipitación máxima, sus zonas del DPC y sus boletines.
-- **Mapas** de los boletines de criticidad y de vigilancia, de hoy y mañana, como imágenes.
+- **Mapas** de los boletines de criticidad y de vigilancia, como imágenes: los mapas nacionales que publica el DPC, de hoy y mañana, y mapas dibujados para cada lugar, de su región (o de Italia, de su zona de alerta o de su provincia), con su marcador y una leyenda en el idioma de Home Assistant. También se dibuja el mapa de vigilancia de pasado mañana, que el DPC no publica.
 - **Un panel de control** de todos los lugares, hecho con las tarjetas de Home Assistant, en los colores de las alertas del DPC: consulta [Panel de control](#panel-de-control).
 - **Tres tarjetas** para tus propios paneles de control, con un editor visual: la alerta y la precipitación de cada día, los boletines y los mapas: consulta [Tarjetas](#tarjetas).
 - **Varios lugares**, elegidos en un mapa o a partir de una zona, cada uno con su municipio. Cada boletín se descarga una sola vez para todos.
@@ -94,7 +94,9 @@ Un lugar toma el nombre de su zona de alerta, y su dispositivo, el de su municip
 1. **Municipio**: entre los de la zona de alerta del lugar; mientras no se pueda acceder al DPC, se puede escribir cualquier nombre.
 2. **Qué mostrar**:
    - **Días**: hoy, mañana y pasado mañana, cada uno un dispositivo con sus entidades. Al desmarcar un día se eliminan su dispositivo y sus entidades; el lugar conserva su alerta y su precipitación máximas y sus boletines.
-   - **Entidades**: los sensores binarios de los riesgos, los sensores, los mapas y los fenómenos en el mapa (desactivados por defecto). Al desmarcar un tipo se eliminan sus entidades del lugar y de cada día. El lugar tiene que mostrar algo: sin días, solo los sensores le dan entidades, y pasado mañana no tiene riesgos ni mapas.
+   - **Entidades**: los sensores binarios de los riesgos, los sensores, los mapas y los fenómenos en el mapa (desactivados por defecto). Al desmarcar un tipo se eliminan sus entidades del lugar y de cada día. El lugar tiene que mostrar algo: sin días, solo los sensores le dan entidades, y pasado mañana no tiene riesgos.
+   - **Área de los mapas dibujados**: la región del lugar (por defecto), Italia, su zona de alerta o su provincia, con su límite.
+   - **Radio en los mapas dibujados**: el círculo del radio de los fenómenos en los mapas de vigilancia dibujados (desactivado por defecto).
 3. **Alertas**:
    - **Nivel mínimo de alerta**: alerta amarilla (por defecto), naranja o roja. El sensor binario de cada riesgo se activa a partir de este nivel.
    - **Radio de los fenómenos** (km, 50 por defecto).
@@ -116,8 +118,8 @@ La integración incluye un panel de control hecho con las tarjetas de Home Assis
 Tiene una pestaña por cada lugar, con los niveles en los colores del mapa de alertas del DPC, del verde al rojo, y la precipitación en la misma escala, de ausente a muy fuerte (fuerte y muy fuerte, ambas en rojo); sin fenómenos cerca del lugar, su número es verde, como sin alerta:
 
 - **El lugar**: su alerta máxima y su precipitación máxima, sus zonas, cuándo se publicó cada boletín y hasta cuándo es válido.
-- **Cada día** que muestra: un aviso por cada riesgo en el nivel mínimo de alerta o superior, en el color de su nivel (sin los sensores, un mosaico por cada riesgo, activado o desactivado); la alerta, con los riesgos de ese nivel; la criticidad; los mapas de los boletines; los fenómenos del día en un mapa; el nivel de cada riesgo; la precipitación prevista y el número de fenómenos.
-- **Pasado mañana**, que no tiene mapas: debajo del lugar en una pantalla ancha, después de mañana en una más estrecha.
+- **Cada día** que muestra: un aviso por cada riesgo en el nivel mínimo de alerta o superior, en el color de su nivel (sin los sensores, un mosaico por cada riesgo, activado o desactivado); la alerta, con los riesgos de ese nivel; la criticidad; los mapas de los boletines, o los dibujados para el lugar mientras el DPC los publica en blanco; los fenómenos del día en un mapa; el nivel de cada riesgo; la precipitación prevista y el número de fenómenos.
+- **Pasado mañana**, con su mapa de vigilancia dibujado para el lugar: debajo del lugar en una pantalla ancha, después de mañana en una más estrecha.
 
 <img src="https://raw.githubusercontent.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/main/assets/images/dashboard.png" alt="El panel de control DPC Alert de Torino: el lugar, hoy y mañana" width="100%">
 
@@ -141,7 +143,7 @@ La integración incluye tres tarjetas para tus propios paneles de control, en el
 
 - **DPC Alert** (`custom:dpc-card`): la alerta y la precipitación máximas del lugar, y después la alerta y la precipitación de cada día; pasado mañana solo tiene su precipitación.
 - **DPC Alert · Boletines** (`custom:dpc-bulletin-card`): el boletín de criticidad y, a su lado, el boletín de vigilancia: sus zonas, cuándo se publicaron y hasta cuándo son válidos.
-- **DPC Alert · Mapas** (`custom:dpc-map-card`): el mapa de un día y, a su lado, una lista tan alta como el mapa: un bloque por cada día con mapa, la zona del mapa y el número de fenómenos cercanos al lugar. Con dos días, un clic en un bloque muestra su mapa. Sin mapa, como cuando el DPC lo publica en blanco o después de medianoche hasta el siguiente boletín, la lista ocupa toda la tarjeta.
+- **DPC Alert · Mapas** (`custom:dpc-map-card`): el mapa de un día y, a su lado, una lista tan alta como el mapa: un bloque por cada día con mapa, la zona del mapa y el número de fenómenos cercanos al lugar. Con más de un día, un clic en un bloque muestra su mapa. El mapa del DPC tiene debajo su leyenda, en el idioma del usuario; cuando el DPC lo publica en blanco, y para el mapa de vigilancia de pasado mañana, la tarjeta muestra el mapa dibujado para el lugar, que tiene la suya. Sin ninguno de los dos, como después de medianoche hasta el siguiente boletín, la lista ocupa toda la tarjeta.
 
 <p>
   <img src="https://raw.githubusercontent.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/main/assets/images/card-alert.png" alt="La tarjeta DPC Alert: la alerta y la precipitación de cada día" width="49%">
@@ -159,7 +161,7 @@ El editor visual elige lo que muestra cada tarjeta. En YAML, si omites una opci�
 | `show_title: false` | todas | El nombre del lugar, encima del resto. Sin él, los niveles máximos pasan al principio. |
 | `show_highest_alert: false` | DPC Alert, Mapas (criticidad) | La alerta máxima del lugar, junto a su nombre. |
 | `show_highest_precipitation: false` | DPC Alert, Mapas (vigilancia) | La precipitación máxima del lugar, junto a su nombre. |
-| `days` | DPC Alert, Mapas | Todos los días del lugar: `today`, `tomorrow`, `aftertomorrow`; en los mapas, hoy y mañana. |
+| `days` | DPC Alert, Mapas | Todos los días del lugar: `today`, `tomorrow`, `aftertomorrow`; en el mapa de criticidad, hoy y mañana. |
 | `items` | Boletines | Los seis: `alert_zone`, `criticality_bulletin`, `criticality_valid_until`, `vigilance_zone`, `vigilance_bulletin`, `vigilance_valid_until`. |
 | `columns: 1` | DPC Alert, Boletines | Dos columnas: la alerta junto a la precipitación, el boletín de criticidad junto al de vigilancia. |
 | `map: vigilance` | Mapas | El mapa de criticidad. |
@@ -236,13 +238,14 @@ geo_location_sources:
 - Cada 30 minutos (la opción **Intervalo de actualización**), cada lugar comprueba si el DPC ha publicado boletines nuevos. Los lugares que se actualizan al mismo tiempo comparten la comprobación.
 - Un boletín nuevo se descarga una sola vez para todos los lugares y se lee en cada lugar: unos 11 MB para un boletín de criticidad y 8 MB para uno de vigilancia.
 - Los mapas de los días se descargan con el boletín, una sola vez para todos los lugares, unos 100 kB cada uno. El DPC publica a menudo un mapa en blanco y a veces lo sustituye más tarde en la misma dirección: un mapa en blanco no se muestra, y se vuelve a descargar en cada actualización hasta que el DPC publica el mapa.
+- Los mapas de un lugar se dibujan cuando se lee en él un nuevo boletín, uno o dos segundos para todos sus días, y se guardan hasta el siguiente boletín, unos 100 kB cada uno.
 - Hoy y mañana siguen la fecha italiana: después de medianoche, el segundo día del boletín pasa a ser hoy, hasta que el DPC publica el siguiente boletín.
 - Cuando no se puede acceder al DPC, los lugares conservan sus boletines, cuyos días siguen siendo válidos, y vuelven a comprobar al cabo de 10 minutos, o antes con un intervalo de actualización más corto.
 
 ## Limitaciones conocidas
 
 - El DPC solo cubre Italia. San Marino y la Ciudad del Vaticano no están en ninguna zona de alerta del DPC.
-- El DPC publica a menudo en blanco el mapa de un día: de agosto a noviembre de 2026, el 40 % de los mapas de criticidad y el 5 % de los de vigilancia, y solo sustituyó más tarde alrededor de un tercio de ellos. El mapa queda entonces no disponible, y los paneles de control lo omiten, a veces durante todo el día.
+- El DPC publica a menudo en blanco el mapa de un día: de agosto a noviembre de 2026, el 40 % de los mapas de criticidad y el 5 % de los de vigilancia, y solo sustituyó más tarde alrededor de un tercio de ellos. El mapa queda entonces no disponible, a veces durante todo el día, y los paneles de control muestran en su lugar el mapa dibujado para el lugar.
 - El boletín de criticidad cubre hoy y mañana; el de vigilancia, tres días. La alerta máxima de un lugar es la de hoy y mañana, aunque solo muestre hoy.
 - Cada municipio solo se puede añadir una vez: dos lugares en él recibirían los mismos boletines. Los municipios con el mismo nombre alejados entre sí, como Peglio, en Lombardía y en las Marcas, son municipios distintos: los IDs de entidad del segundo terminan en `_2`, por ejemplo `sensor.dpc_peglio_highest_alert_2`.
 - Los textos de los niveles, riesgos, criticidades, fenómenos y direcciones proceden de la biblioteca aiodpc; en italiano, los niveles, riesgos, criticidades y fenómenos son los que escribe el DPC, mientras que las direcciones las calcula aiodpc. Los lugares, zonas y municipios conservan los nombres que les da el DPC, en italiano; en el Tirol del Sur, también funcionan los nombres alemanes de los municipios.
@@ -288,9 +291,10 @@ Los dispositivos de los días, **Torino · Hoy** y **Torino · Mañana** (`today
 | `sensor.dpc_torino_today_precipitation` | La precipitación prevista del día: de ausente o no significativa a muy fuerte |
 | `sensor.dpc_torino_today_nearby_phenomena` | El número de fenómenos meteorológicos dentro del radio |
 | `image.dpc_torino_today_criticality_map`, `…_vigilance_map` | El mapa nacional del boletín, tal como el DPC lo muestra en su vista previa; no disponible mientras el DPC lo publica en blanco |
+| `image.dpc_torino_today_criticality_drawn_map`, `…_vigilance_drawn_map` | El mapa del boletín dibujado para el lugar, en SVG: el área de las opciones, el marcador del lugar y una leyenda en el idioma de Home Assistant |
 | `geo_location.dpc_torino_today_gale_nw` y así sucesivamente | Un fenómeno meteorológico dentro del radio, una vez activados los fenómenos en las opciones, con el nombre de su tipo, distancia y dirección ("Temporal, 12,4 km NO"): su distancia, en km |
 
-El dispositivo de pasado mañana, **Torino · Pasado mañana** (`after_tomorrow` en los IDs), tiene la precipitación, el número de fenómenos y los fenómenos: el boletín de criticidad cubre dos días.
+El dispositivo de pasado mañana, **Torino · Pasado mañana** (`after_tomorrow` en los IDs), tiene la precipitación, el número de fenómenos, los fenómenos y el mapa de vigilancia dibujado: el boletín de criticidad cubre dos días.
 
 La alerta y los niveles de un día son los del boletín, sea cual sea el nivel mínimo de alerta de las opciones. Después de medianoche, hasta que el DPC publica los siguientes boletines, la alerta, la criticidad, los riesgos y sus niveles de mañana son desconocidos, y sus mapas no están disponibles; la precipitación y el número de fenómenos de pasado mañana son desconocidos, y sus fenómenos se eliminan.
 

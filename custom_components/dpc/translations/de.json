@@ -46,11 +46,15 @@
                 "description": "Sie können es später in den Optionen ändern.",
                 "data": {
                     "days": "Tage",
-                    "entities": "Entitäten"
+                    "entities": "Entitäten",
+                    "map_frame": "Ausschnitt der gezeichneten Karten",
+                    "map_radius": "Radius auf den gezeichneten Karten"
                 },
                 "data_description": {
                     "days": "Jeder gewählte Tag erhält ein Gerät mit seinen Warnungen, Niederschlägen, Karten und Phänomenen.",
-                    "entities": "Wird eine Art abgewählt, werden ihre Entitäten vom Ort und von jedem Tag entfernt."
+                    "entities": "Wird eine Art abgewählt, werden ihre Entitäten vom Ort und von jedem Tag entfernt.",
+                    "map_frame": "Die für den Ort gezeichneten Karten zeigen Italien, sein Warngebiet oder seine Provinz oder Region mit ihrer Grenze.",
+                    "map_radius": "Die gezeichneten Wetterlagekarten zeigen den Kreis des Radius der Phänomene."
                 }
             },
             "alerts": {
@@ -74,7 +78,7 @@
             "zone_not_found": "Zone nicht gefunden.",
             "municipality_in_use": "{municipality} ist bereits eingerichtet: Jede Gemeinde kann nur einmal hinzugefügt werden.",
             "municipality_not_listed": "Wähle eine Gemeinde aus der Liste.",
-            "nothing_shown": "Es würde nichts angezeigt: Wähle einen Tag und seine Entitäten oder die Sensoren, die der Ort auch ohne Tage hat. Übermorgen hat weder Risiken noch Karten."
+            "nothing_shown": "Es würde nichts angezeigt: Wähle einen Tag und seine Entitäten oder die Sensoren, die der Ort auch ohne Tage hat. Übermorgen hat keine Risiken."
         },
         "abort": {
             "single_instance_allowed": "Mehrere Instanzen werden unterstützt. Jeder Standort kann nur einmal hinzugefügt werden.",
@@ -107,11 +111,15 @@
                 "title": "Was anzeigen",
                 "data": {
                     "days": "Tage",
-                    "entities": "Entitäten"
+                    "entities": "Entitäten",
+                    "map_frame": "Ausschnitt der gezeichneten Karten",
+                    "map_radius": "Radius auf den gezeichneten Karten"
                 },
                 "data_description": {
                     "days": "Jeder gewählte Tag erhält ein Gerät mit seinen Warnungen, Niederschlägen, Karten und Phänomenen.",
-                    "entities": "Wird eine Art abgewählt, werden ihre Entitäten vom Ort und von jedem Tag entfernt."
+                    "entities": "Wird eine Art abgewählt, werden ihre Entitäten vom Ort und von jedem Tag entfernt.",
+                    "map_frame": "Die für den Ort gezeichneten Karten zeigen Italien, sein Warngebiet oder seine Provinz oder Region mit ihrer Grenze.",
+                    "map_radius": "Die gezeichneten Wetterlagekarten zeigen den Kreis des Radius der Phänomene."
                 }
             },
             "alerts": {
@@ -131,7 +139,7 @@
         "error": {
             "municipality_not_listed": "Wähle eine Gemeinde aus der Liste.",
             "municipality_in_use": "{municipality} ist bereits eingerichtet: Jede Gemeinde kann nur einmal hinzugefügt werden.",
-            "nothing_shown": "Es würde nichts angezeigt: Wähle einen Tag und seine Entitäten oder die Sensoren, die der Ort auch ohne Tage hat. Übermorgen hat weder Risiken noch Karten."
+            "nothing_shown": "Es würde nichts angezeigt: Wähle einen Tag und seine Entitäten oder die Sensoren, die der Ort auch ohne Tage hat. Übermorgen hat keine Risiken."
         }
     },
     "selector": {
@@ -155,6 +163,14 @@
                 "2": "Gelbe Warnung",
                 "3": "Orange Warnung",
                 "4": "Rote Warnung"
+            }
+        },
+        "map_frame": {
+            "options": {
+                "italy": "Italien",
+                "zone": "Warngebiet",
+                "province": "Provinz",
+                "region": "Region"
             }
         }
     },
@@ -342,6 +358,12 @@
                         "name": "Bild-URL"
                     }
                 }
+            },
+            "criticality_drawn_map": {
+                "name": "Gezeichnete Gefährdungskarte"
+            },
+            "vigilance_drawn_map": {
+                "name": "Gezeichnete Wetterlagekarte"
             }
         },
         "geo_location": {

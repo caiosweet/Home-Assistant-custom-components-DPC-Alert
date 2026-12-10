@@ -46,11 +46,15 @@
                 "description": "Mund t'i ndryshosh më vonë te opsionet.",
                 "data": {
                     "days": "Ditët",
-                    "entities": "Entitetet"
+                    "entities": "Entitetet",
+                    "map_frame": "Shtrirja e hartave të vizatuara",
+                    "map_radius": "Rrezja në hartat e vizatuara"
                 },
                 "data_description": {
                     "days": "Çdo ditë e zgjedhur merr një pajisje me paralajmërimet, reshjet, hartat dhe fenomenet e saj.",
-                    "entities": "Heqja e shenjës nga një lloj i heq entitetet e tij nga vendi dhe nga çdo ditë."
+                    "entities": "Heqja e shenjës nga një lloj i heq entitetet e tij nga vendi dhe nga çdo ditë.",
+                    "map_frame": "Hartat e vizatuara për vendin shfaqin Italinë, zonën e tij të paralajmërimit, ose provincën apo rajonin e tij me kufirin e tij.",
+                    "map_radius": "Hartat e vigjilencës të vizatuara shfaqin rrethin e rrezes së fenomeneve."
                 }
             },
             "alerts": {
@@ -74,7 +78,7 @@
             "zone_not_found": "Zona nuk u gjet.",
             "municipality_in_use": "{municipality} është konfiguruar tashmë: çdo komunë mund të shtohet vetëm një herë.",
             "municipality_not_listed": "Zgjidh një komunë nga lista.",
-            "nothing_shown": "Nuk do të shfaqej asgjë: zgjidh një ditë dhe entitetet e saj, ose sensorët, që vendi i ka edhe pa ditë. Pasnesër nuk ka as rreziqe, as harta."
+            "nothing_shown": "Nuk do të shfaqej asgjë: zgjidh një ditë dhe entitetet e saj, ose sensorët, që vendi i ka edhe pa ditë. Pasnesër nuk ka rreziqe."
         },
         "abort": {
             "single_instance_allowed": "Mbështeten disa instanca. Çdo vend mund të shtohet vetëm një herë.",
@@ -107,11 +111,15 @@
                 "title": "Çfarë të shfaqet",
                 "data": {
                     "days": "Ditët",
-                    "entities": "Entitetet"
+                    "entities": "Entitetet",
+                    "map_frame": "Shtrirja e hartave të vizatuara",
+                    "map_radius": "Rrezja në hartat e vizatuara"
                 },
                 "data_description": {
                     "days": "Çdo ditë e zgjedhur merr një pajisje me paralajmërimet, reshjet, hartat dhe fenomenet e saj.",
-                    "entities": "Heqja e shenjës nga një lloj i heq entitetet e tij nga vendi dhe nga çdo ditë."
+                    "entities": "Heqja e shenjës nga një lloj i heq entitetet e tij nga vendi dhe nga çdo ditë.",
+                    "map_frame": "Hartat e vizatuara për vendin shfaqin Italinë, zonën e tij të paralajmërimit, ose provincën apo rajonin e tij me kufirin e tij.",
+                    "map_radius": "Hartat e vigjilencës të vizatuara shfaqin rrethin e rrezes së fenomeneve."
                 }
             },
             "alerts": {
@@ -131,7 +139,7 @@
         "error": {
             "municipality_not_listed": "Zgjidh një komunë nga lista.",
             "municipality_in_use": "{municipality} është konfiguruar tashmë: çdo komunë mund të shtohet vetëm një herë.",
-            "nothing_shown": "Nuk do të shfaqej asgjë: zgjidh një ditë dhe entitetet e saj, ose sensorët, që vendi i ka edhe pa ditë. Pasnesër nuk ka as rreziqe, as harta."
+            "nothing_shown": "Nuk do të shfaqej asgjë: zgjidh një ditë dhe entitetet e saj, ose sensorët, që vendi i ka edhe pa ditë. Pasnesër nuk ka rreziqe."
         }
     },
     "selector": {
@@ -155,6 +163,14 @@
                 "2": "Paralajmërim i verdhë",
                 "3": "Paralajmërim portokalli",
                 "4": "Paralajmërim i kuq"
+            }
+        },
+        "map_frame": {
+            "options": {
+                "italy": "Italia",
+                "zone": "Zona e paralajmërimit",
+                "province": "Provinca",
+                "region": "Rajoni"
             }
         }
     },
@@ -342,6 +358,12 @@
                         "name": "URL e imazhit"
                     }
                 }
+            },
+            "criticality_drawn_map": {
+                "name": "Harta e kritikalitetit e vizatuar"
+            },
+            "vigilance_drawn_map": {
+                "name": "Harta e vigjilencës e vizatuar"
             }
         },
         "geo_location": {

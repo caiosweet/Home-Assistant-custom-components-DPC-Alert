@@ -367,35 +367,50 @@ describe("view of a place", () => {
       afterTomorrow.cards.find((card) => card.type === "map"),
       undefined,
     );
-    assert.deepEqual(
-      today.cards
+    const withData = (entity) => ({
+      condition: "state",
+      entity,
+      state_not: ["unknown", "unavailable"],
+    });
+    const withoutData = (entity) => ({
+      condition: "state",
+      entity,
+      state: ["unknown", "unavailable"],
+    });
+    const picturesOf = (section) =>
+      section.cards
         .filter((card) => card.type === "picture-entity")
-        .map((card) => [card.entity, card.visibility]),
+        .map((card) => [card.entity, card.visibility]);
+    // The preview of DPC while it has data, or else the map drawn
+    assert.deepEqual(picturesOf(today), [
+      ["image.dpc_roma_today_criticality_map", [withData("image.dpc_roma_today_criticality_map")]],
       [
+        "image.dpc_roma_today_criticality_drawn_map",
         [
-          "image.dpc_roma_today_criticality_map",
-          [
-            {
-              condition: "state",
-              entity: "image.dpc_roma_today_criticality_map",
-              state_not: ["unknown", "unavailable"],
-            },
-          ],
-        ],
-        [
-          "image.dpc_roma_today_vigilance_map",
-          [
-            {
-              condition: "state",
-              entity: "image.dpc_roma_today_vigilance_map",
-              state_not: ["unknown", "unavailable"],
-            },
-          ],
+          withoutData("image.dpc_roma_today_criticality_map"),
+          withData("image.dpc_roma_today_criticality_drawn_map"),
         ],
       ],
-    );
-    // DPC publishes no map for the day after tomorrow
-    assert.equal(afterTomorrow.cards.filter((card) => card.type === "picture-entity").length, 0);
+      ["image.dpc_roma_today_vigilance_map", [withData("image.dpc_roma_today_vigilance_map")]],
+      [
+        "image.dpc_roma_today_vigilance_drawn_map",
+        [
+          withoutData("image.dpc_roma_today_vigilance_map"),
+          withData("image.dpc_roma_today_vigilance_drawn_map"),
+        ],
+      ],
+    ]);
+    // DPC publishes no map for the day after tomorrow: only the vigilance map drawn
+    assert.deepEqual(picturesOf(afterTomorrow), [
+      [
+        "image.dpc_roma_after_tomorrow_vigilance_drawn_map",
+        [withData("image.dpc_roma_after_tomorrow_vigilance_drawn_map")],
+      ],
+    ]);
+    // Without a name over its legend
+    const [drawn] = cardsFor(view, "image.dpc_roma_after_tomorrow_vigilance_drawn_map");
+    assert.equal(drawn.show_name, false);
+    assert.equal(drawn.name, undefined);
   });
 
   it("shows the zones and bulletins in the section of the place", () => {
@@ -451,6 +466,7 @@ describe("view of a place", () => {
     assert.deepEqual(afterTomorrow.visibility[0], {
       condition: "or",
       conditions: [
+        noData("image.dpc_roma_after_tomorrow_vigilance_drawn_map"),
         noData("sensor.dpc_roma_after_tomorrow_precipitation"),
         noData("sensor.dpc_roma_after_tomorrow_nearby_phenomena"),
       ],
@@ -475,7 +491,7 @@ describe("view of a place", () => {
     const below = place.cards.slice(ownCards.length);
 
     // In a wide window, the sections of the place and of the first two days
-    // stand in a row: the day after tomorrow, without maps, follows the place
+    // stand in a row: the day after tomorrow, with a single map, follows the place
     // rather than standing alone below the tallest day
     assert.equal(view.max_columns, 3);
     assert.deepEqual(
@@ -527,7 +543,9 @@ describe("view of a place", () => {
     assert.deepEqual(order.slice(order.indexOf("sensor.dpc_roma_today_criticality")), [
       "sensor.dpc_roma_today_criticality",
       "image.dpc_roma_today_criticality_map",
+      "image.dpc_roma_today_criticality_drawn_map",
       "image.dpc_roma_today_vigilance_map",
+      "image.dpc_roma_today_vigilance_drawn_map",
       "vertical-stack",
       "map",
       "sensor.dpc_roma_today_hydraulic_risk_level",
@@ -541,8 +559,6 @@ describe("view of a place", () => {
   it("stacks the cards after the maps beside the only map shown", () => {
     const view = generateView({ device_id: "roma" }, homeAssistant());
     const [, today, , afterTomorrow] = view.sections;
-    const criticality = "image.dpc_roma_today_criticality_map";
-    const vigilance = "image.dpc_roma_today_vigilance_map";
     const withData = (entity) => ({
       condition: "state",
       entity,
@@ -552,6 +568,21 @@ describe("view of a place", () => {
       condition: "state",
       entity,
       state: ["unknown", "unavailable"],
+    });
+    // A map shows while its preview or its map drawn has data
+    const shown = (kind) => ({
+      condition: "or",
+      conditions: [
+        withData(`image.dpc_roma_today_${kind}_map`),
+        withData(`image.dpc_roma_today_${kind}_drawn_map`),
+      ],
+    });
+    const hidden = (kind) => ({
+      condition: "and",
+      conditions: [
+        withoutData(`image.dpc_roma_today_${kind}_map`),
+        withoutData(`image.dpc_roma_today_${kind}_drawn_map`),
+      ],
     });
     const [stack] = today.cards.filter((card) => card.type === "vertical-stack");
     const inGrid = today.cards.slice(
@@ -564,8 +595,8 @@ describe("view of a place", () => {
       {
         condition: "or",
         conditions: [
-          { condition: "and", conditions: [withData(criticality), withoutData(vigilance)] },
-          { condition: "and", conditions: [withoutData(criticality), withData(vigilance)] },
+          { condition: "and", conditions: [shown("criticality"), hidden("vigilance")] },
+          { condition: "and", conditions: [hidden("criticality"), shown("vigilance")] },
         ],
       },
     ]);
@@ -593,24 +624,24 @@ describe("view of a place", () => {
       assert.deepEqual(card.visibility[1], {
         condition: "or",
         conditions: [
-          { condition: "and", conditions: [withData(criticality), withData(vigilance)] },
-          { condition: "and", conditions: [withoutData(criticality), withoutData(vigilance)] },
+          { condition: "and", conditions: [shown("criticality"), shown("vigilance")] },
+          { condition: "and", conditions: [hidden("criticality"), hidden("vigilance")] },
         ],
       });
     }
-    // Without maps, nothing to stack
-    assert.equal(afterTomorrow.cards.filter((card) => card.type === "vertical-stack").length, 0);
-    assert.equal(
-      afterTomorrow.cards.find(
-        (card) => card.entity === "sensor.dpc_roma_after_tomorrow_precipitation",
-      ).visibility.length,
-      1,
-    );
+    // The day after tomorrow has a single map, the vigilance map drawn
+    const drawn = "image.dpc_roma_after_tomorrow_vigilance_drawn_map";
+    const [single] = afterTomorrow.cards.filter((card) => card.type === "vertical-stack");
+    assert.deepEqual(single.visibility, [
+      { condition: "or", conditions: [{ condition: "and", conditions: [withData(drawn)] }] },
+    ]);
   });
 
   it("stacks the cards beside the map of a day with only one", () => {
     const hass = homeAssistant();
     delete hass.entities["image.dpc_roma_today_vigilance_map"];
+    delete hass.entities["image.dpc_roma_today_vigilance_drawn_map"];
+    delete hass.entities["image.dpc_roma_today_criticality_drawn_map"];
     const view = generateView({ device_id: "roma" }, hass);
     const [, today] = view.sections;
     const criticality = "image.dpc_roma_today_criticality_map";

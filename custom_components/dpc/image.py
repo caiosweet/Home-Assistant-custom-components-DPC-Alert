@@ -1,4 +1,10 @@
-"""Image platform for Dpc: the national maps of the bulletins, day by day."""
+"""Image platform for Dpc: the maps of the bulletins, day by day.
+
+The previews DPC publishes, the national maps; and the maps aiodpc draws from
+the bulletins for each place, framed as its options choose, with its marker and
+a legend: they exist when DPC publishes the preview blank, and for the day
+after tomorrow, which has none.
+"""
 
 from __future__ import annotations
 
@@ -6,7 +12,7 @@ import asyncio
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from aiodpc import DpcError
+from aiodpc import BulletinKind, DpcError
 from homeassistant.components.image import Image, ImageEntity, ImageEntityDescription
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
@@ -76,6 +82,37 @@ MAP_DESCRIPTIONS = (
 )
 
 
+@dataclass(frozen=True, kw_only=True)
+class DpcDrawnMapEntityDescription(ImageEntityDescription):
+    """Description of the map of a bulletin on a day, drawn for the place."""
+
+    translation_key: str
+    day: PlaceDay
+    kind: BulletinKind
+
+
+DRAWN_MAP_DESCRIPTIONS = (
+    *(
+        DpcDrawnMapEntityDescription(
+            key=f"criticality_drawn_map_{day}",
+            translation_key="criticality_drawn_map",
+            day=day,
+            kind=BulletinKind.CRITICALITY,
+        )
+        for day in (PlaceDay.TODAY, PlaceDay.TOMORROW)
+    ),
+    *(
+        DpcDrawnMapEntityDescription(
+            key=f"vigilance_drawn_map_{day}",
+            translation_key="vigilance_drawn_map",
+            day=day,
+            kind=BulletinKind.VIGILANCE,
+        )
+        for day in PlaceDay
+    ),
+)
+
+
 async def async_setup_entry(
     hass: HomeAssistant, entry: DpcConfigEntry, async_add_entities: AddEntitiesCallback
 ) -> None:
@@ -84,6 +121,11 @@ async def async_setup_entry(
     async_add_entities(
         DpcMapImage(hass, coordinator, entry, description)
         for description in MAP_DESCRIPTIONS
+        if description.day in coordinator.days
+    )
+    async_add_entities(
+        DpcDrawnMapImage(hass, coordinator, entry, description)
+        for description in DRAWN_MAP_DESCRIPTIONS
         if description.day in coordinator.days
     )
 
@@ -187,3 +229,72 @@ class DpcMapImage(DpcEntity, ImageEntity):
         self._cached_image = Image(self.content_type, image)
         self._attr_image_last_updated = dt_util.utcnow()
         self.async_write_ha_state()
+
+
+class DpcDrawnMapImage(DpcEntity, ImageEntity):
+    """The map of a bulletin on a day, drawn for the place, as SVG.
+
+    Drawn once for each bulletin, with the reading of the place (see
+    :class:`DpcBulletins`): framed on Italy, the alert zone, the province or
+    the region of the place, with its marker, a legend in the language of
+    Home Assistant and, on the vigilance map, the radius of the phenomena if
+    the options choose it. Unavailable while the bulletin does not cover the
+    day.
+    """
+
+    entity_description: DpcDrawnMapEntityDescription
+    _attr_content_type = "image/svg+xml"
+
+    def __init__(
+        self,
+        hass: HomeAssistant,
+        coordinator: DpcDataUpdateCoordinator,
+        entry: ConfigEntry,
+        description: DpcDrawnMapEntityDescription,
+    ) -> None:
+        """Initialize the drawn map of a bulletin on a day."""
+        DpcEntity.__init__(self, coordinator, entry, description.day)
+        ImageEntity.__init__(self, hass)
+        self.entity_description = description
+        self._attr_unique_id = f"{entry.unique_id}-{description.key}"
+        self.suggest_entity_id(Platform.IMAGE, description.translation_key)
+        # Kept here: the entity has no hass until it is added
+        self._bulletins = async_get_bulletins(hass)
+        self._svg: str | None = None
+        self._show_the_map_of_the_day()
+
+    @callback
+    def _handle_coordinator_update(self) -> None:
+        """Show the map drawn from the latest bulletin."""
+        self._show_the_map_of_the_day()
+        super()._handle_coordinator_update()
+
+    @property
+    def available(self) -> bool:
+        """Return whether the bulletin covers the day, and its map is drawn."""
+        return super().available and self._svg is not None
+
+    async def async_image(self) -> bytes | None:
+        """Return the map of the day, as SVG; None without one."""
+        return self._svg.encode() if self._svg is not None else None
+
+    def _show_the_map_of_the_day(self) -> None:
+        """Take the map of the day drawn from the latest bulletin, if it changed."""
+        description = self.entity_description
+        data = self.coordinator.data
+        days = (
+            data.criticality_days
+            if description.kind is BulletinKind.CRITICALITY
+            else data.vigilance_days
+        )
+        covered = days.get(description.day)
+        svg = (
+            self._bulletins.drawn_map(
+                description.kind, self.coordinator.config_entry.entry_id, covered.date
+            )
+            if covered is not None
+            else None
+        )
+        if svg != self._svg:
+            self._svg = svg
+            self._attr_image_last_updated = dt_util.utcnow() if svg else None

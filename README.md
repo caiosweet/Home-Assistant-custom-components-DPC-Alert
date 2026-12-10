@@ -25,7 +25,7 @@ How the alert system works: [_Civil Protection Department_](https://rischi.prote
 - **A device for each day**: Torino · Today, Torino · Tomorrow and Torino · Day after tomorrow, part of the device of the place. The setup and the options choose the days.
 - **Each day**: the alert (no alert, yellow, orange or red) with the risks at that level; the criticality DPC states for the zone, such as "Moderate criticality for hydrogeological risk"; the level of the hydraulic, hydrogeological and thunderstorm risk, and a binary sensor of each, on when it reaches the alert level you choose; the expected precipitation; and the weather phenomena within the radius you choose, on a map, once the options turn them on. The criticality bulletin covers today and tomorrow, the vigilance bulletin the day after too.
 - **The place**: its highest alert and highest precipitation, its DPC zones and its bulletins.
-- **Maps** of the criticality and vigilance bulletins, today and tomorrow, as images.
+- **Maps** of the criticality and vigilance bulletins, as images: the national maps DPC publishes, today and tomorrow, and maps drawn for each place, of its region (or of Italy, its alert zone or its province), with its marker and a legend in the language of Home Assistant. The vigilance map of the day after tomorrow, which DPC does not publish, is drawn too.
 - **A dashboard** of every place, made of the cards of Home Assistant, in the colors of the DPC alerts: see [Dashboard](#dashboard).
 - **Three cards** for your own dashboards, with a visual editor: the alert and the precipitation of each day, the bulletins, and the maps: see [Cards](#cards).
 - **Several places**, picked on a map or from a zone, each with its municipality. Each bulletin is downloaded once for all of them.
@@ -94,7 +94,9 @@ A place is named after its alert zone, and its device after its municipality: fo
 1. **Municipality**: among those of the alert zone of the place; while DPC cannot be reached, any name can be typed.
 2. **What to show**:
    - **Days**: today, tomorrow and the day after tomorrow, each a device with its entities. Unchecking a day removes its device and entities; the place keeps its highest alert and precipitation and its bulletins.
-   - **Entities**: the binary sensors of the risks, the sensors, the maps, and the phenomena on the map (off by default). Unchecking a kind removes its entities from the place and from every day. The place has to show something: without days, only the sensors give it entities, and the day after tomorrow has no risks nor maps.
+   - **Entities**: the binary sensors of the risks, the sensors, the maps, and the phenomena on the map (off by default). Unchecking a kind removes its entities from the place and from every day. The place has to show something: without days, only the sensors give it entities, and the day after tomorrow has no risks.
+   - **Area of the drawn maps**: the region of the place (default), Italy, its alert zone or its province, with its border.
+   - **Radius on the drawn maps**: the circle of the radius of the phenomena on the drawn vigilance maps (off by default).
 3. **Alerts**:
    - **Minimum level of warning**: yellow (default), orange or red alert. The binary sensor of each risk turns on from this level up.
    - **Radius of the phenomena** (km, default 50).
@@ -116,8 +118,8 @@ The integration comes with a dashboard made of the cards of Home Assistant, in t
 It has a tab for each place, with the levels in the colors of the DPC alert map, green to red, and the precipitation in the same scale, none to very heavy (heavy and very heavy both in red); without phenomena near the place, their number is green, as no alert:
 
 - **The place**: its highest alert and highest precipitation, its zones, when each bulletin was published and until when it covers.
-- **Each day** it shows: a banner for each risk at or above the warning level, in the color of its level (without the sensors, a tile of each risk, on or off); the alert, with the risks at that level; the criticality; the maps of the bulletins; the phenomena of the day on a map; the level of each risk; the expected precipitation and the number of phenomena.
-- **The day after tomorrow**, which has no maps: below the place on a wide screen, after tomorrow on a narrower one.
+- **Each day** it shows: a banner for each risk at or above the warning level, in the color of its level (without the sensors, a tile of each risk, on or off); the alert, with the risks at that level; the criticality; the maps of the bulletins, or those drawn for the place while DPC publishes them blank; the phenomena of the day on a map; the level of each risk; the expected precipitation and the number of phenomena.
+- **The day after tomorrow**, with its vigilance map drawn for the place: below the place on a wide screen, after tomorrow on a narrower one.
 
 <img src="https://raw.githubusercontent.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/main/assets/images/dashboard.png" alt="The DPC Alert dashboard of Torino: the place, today and tomorrow" width="100%">
 
@@ -141,7 +143,7 @@ The integration comes with three cards for your own dashboards, in the card pick
 
 - **DPC Alert** (`custom:dpc-card`): the highest alert and precipitation of the place, then the alert and the precipitation of each day; the day after tomorrow has its precipitation only.
 - **DPC Alert · Bulletins** (`custom:dpc-bulletin-card`): the criticality bulletin and, beside it, the vigilance bulletin: their zones, when they were published and until when they cover.
-- **DPC Alert · Maps** (`custom:dpc-map-card`): the map of a day and, beside it, a list as high as the map: a block for each day with a map, the zone of the map and the number of phenomena near the place. With two days, a click on a block shows its map. Without a map, as when DPC publishes it blank or after midnight until the next bulletin, the list takes the whole card.
+- **DPC Alert · Maps** (`custom:dpc-map-card`): the map of a day and, beside it, a list as high as the map: a block for each day with a map, the zone of the map and the number of phenomena near the place. With more than one day, a click on a block shows its map. The map of DPC has its legend below it, in the language of the user; when DPC publishes it blank, and for the vigilance map of the day after tomorrow, the card shows the map drawn for the place, which has its own. Without either, as after midnight until the next bulletin, the list takes the whole card.
 
 <p>
   <img src="https://raw.githubusercontent.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/main/assets/images/card-alert.png" alt="The DPC Alert card: the alert and the precipitation of each day" width="49%">
@@ -159,7 +161,7 @@ The visual editor chooses what each card shows. In YAML, an option left out show
 | `show_title: false` | all | The name of the place, above the rest. Without it, the highest levels move to the start. |
 | `show_highest_alert: false` | DPC Alert, Maps (criticality) | The highest alert of the place, beside its name. |
 | `show_highest_precipitation: false` | DPC Alert, Maps (vigilance) | The highest precipitation of the place, beside its name. |
-| `days` | DPC Alert, Maps | All the days of the place: `today`, `tomorrow`, `aftertomorrow`; the maps, today and tomorrow. |
+| `days` | DPC Alert, Maps | All the days of the place: `today`, `tomorrow`, `aftertomorrow`; the criticality map, today and tomorrow. |
 | `items` | Bulletins | All six: `alert_zone`, `criticality_bulletin`, `criticality_valid_until`, `vigilance_zone`, `vigilance_bulletin`, `vigilance_valid_until`. |
 | `columns: 1` | DPC Alert, Bulletins | Two columns: the alert beside the precipitation, the criticality bulletin beside the vigilance bulletin. |
 | `map: vigilance` | Maps | The criticality map. |
@@ -236,13 +238,14 @@ geo_location_sources:
 - Every 30 minutes (the **Update interval** option), each place checks whether DPC has published new bulletins. The places that update at the same time share the check.
 - A new bulletin is downloaded once for all the places and read at each place: about 11 MB for a criticality bulletin, 8 MB for a vigilance bulletin.
 - The maps of the days are downloaded with the bulletin, once for all the places, about 100 kB each. DPC often publishes a map blank and sometimes replaces it later at the same address: a blank map is not shown, and it is downloaded again at every update until DPC publishes the map.
+- The maps of a place are drawn when a new bulletin is read there, one or two seconds for all its days, and kept until the next bulletin, about 100 kB each.
 - Today and tomorrow follow the Italian date: after midnight, the second day of the bulletin becomes today, until DPC publishes the next bulletin.
 - When DPC cannot be reached, the places keep their bulletins, whose days stay valid, and check again after 10 minutes, or sooner with a shorter update interval.
 
 ## Known limitations
 
 - DPC covers Italy only. San Marino and Vatican City are in no DPC alert zone.
-- DPC often publishes the map of a day blank: from August to November 2026, 40% of the criticality maps and 5% of the vigilance maps, and it replaced only about a third of them later. The map is then unavailable, and the dashboards leave it out, sometimes for the whole day.
+- DPC often publishes the map of a day blank: from August to November 2026, 40% of the criticality maps and 5% of the vigilance maps, and it replaced only about a third of them later. The map is then unavailable, sometimes for the whole day, and the dashboards show the map drawn for the place instead.
 - The criticality bulletin covers today and tomorrow; the vigilance bulletin, three days. The highest alert of a place is of today and tomorrow, even when it shows only today.
 - Each municipality can be added once: two places in it would get the same bulletins. Municipalities of the same name far apart, such as Peglio, in Lombardy and in the Marche, are different ones: the entity IDs of the second end in `_2`, e.g. `sensor.dpc_peglio_highest_alert_2`.
 - The texts of the levels, risks, criticalities, phenomena and directions come from the aiodpc library; in Italian, the levels, risks, criticalities and phenomena are those DPC writes, while the directions are computed by aiodpc. Places, zones and municipalities keep the names DPC gives them, in Italian; in South Tyrol, the German names of the municipalities work too.
@@ -288,9 +291,10 @@ The devices of the days, **Torino · Today** and **Torino · Tomorrow** (`today`
 | `sensor.dpc_torino_today_precipitation` | The expected precipitation of the day: none to very heavy |
 | `sensor.dpc_torino_today_nearby_phenomena` | The number of weather phenomena within the radius |
 | `image.dpc_torino_today_criticality_map`, `…_vigilance_map` | The national map of the bulletin, as DPC previews it; unavailable while DPC publishes it blank |
+| `image.dpc_torino_today_criticality_drawn_map`, `…_vigilance_drawn_map` | The map of the bulletin drawn for the place, in SVG: the area of the options, the marker of the place and a legend in the language of Home Assistant |
 | `geo_location.dpc_torino_today_gale_nw` and so on | A weather phenomenon within the radius, once the options turn the phenomena on, named after its type, distance and direction ("Gale, 12.4 km NW"): its distance, in km |
 
-The device of the day after tomorrow, **Torino · Day after tomorrow** (`after_tomorrow` in the IDs), has the precipitation, the number of phenomena and the phenomena: the criticality bulletin covers two days.
+The device of the day after tomorrow, **Torino · Day after tomorrow** (`after_tomorrow` in the IDs), has the precipitation, the number of phenomena, the phenomena and the drawn vigilance map: the criticality bulletin covers two days.
 
 The alert and the levels of a day are those of the bulletin, whatever the minimum level of warning of the options. After midnight, until DPC publishes the next bulletins, the alert, the criticality, the risks and their levels of tomorrow are unknown, and its maps unavailable; the precipitation and the number of phenomena of the day after tomorrow are unknown, and its phenomena removed.
 

@@ -34,6 +34,8 @@ from pytest_homeassistant_custom_component.test_util.aiohttp import (
 from custom_components.dpc.config_flow import CONF_ENTITIES
 from custom_components.dpc.const import (
     CONF_DAYS,
+    CONF_MAP_FRAME,
+    CONF_MAP_RADIUS,
     CONF_MUNICIPALITY,
     CONF_WARNING_LEVEL,
     DOMAIN,
@@ -65,6 +67,8 @@ NEW_PLACE_OPTIONS = {
     "sensor": True,
     "image": True,
     "geo_location": False,
+    CONF_MAP_FRAME: "region",
+    CONF_MAP_RADIUS: False,
     CONF_WARNING_LEVEL: 2,
     CONF_RADIUS: 50.0,
     CONF_SCAN_INTERVAL: 30,
@@ -479,11 +483,24 @@ async def test_options_what_to_show(
         "aftertomorrow",
     ]
     assert schema_key(result, CONF_ENTITIES).default() == ALL_ENTITIES
+    # The drawn maps show the region of the place, without the radius
+    assert selector_config(result, CONF_MAP_FRAME) == {
+        "options": ["italy", "zone", "province", "region"],
+        "multiple": False,
+        "translation_key": "map_frame",
+        "mode": "dropdown",
+        "custom_value": False,
+        "sort": False,
+    }
+    assert schema_key(result, CONF_MAP_FRAME).default() == "region"
+    assert schema_key(result, CONF_MAP_RADIUS).default() is False
     result = await hass.config_entries.options.async_configure(
         result["flow_id"],
         {
             CONF_DAYS: ["today", "aftertomorrow"],
             CONF_ENTITIES: ["geo_location", "image", "sensor"],
+            CONF_MAP_FRAME: "zone",
+            CONF_MAP_RADIUS: True,
         },
     )
 
@@ -496,6 +513,8 @@ async def test_options_what_to_show(
         "sensor": True,
         "image": True,
         "geo_location": True,
+        CONF_MAP_FRAME: "zone",
+        CONF_MAP_RADIUS: True,
     }
 
 
@@ -534,16 +553,16 @@ async def test_options_ask_for_something_to_show(
     options = dict(mock_config_entry.options)
     result = await open_options(hass, mock_config_entry, "display")
 
-    # The day after tomorrow has no risks nor maps
+    # The day after tomorrow has no risks
     result = await hass.config_entries.options.async_configure(
         result["flow_id"],
-        {CONF_DAYS: ["aftertomorrow"], CONF_ENTITIES: ["binary_sensor", "image"]},
+        {CONF_DAYS: ["aftertomorrow"], CONF_ENTITIES: ["binary_sensor"]},
     )
 
     assert result["step_id"] == "display"
     assert result["errors"] == {"base": "nothing_shown"}
     assert schema_key(result, CONF_DAYS).default() == ["aftertomorrow"]
-    assert schema_key(result, CONF_ENTITIES).default() == ["binary_sensor", "image"]
+    assert schema_key(result, CONF_ENTITIES).default() == ["binary_sensor"]
     assert mock_config_entry.options == options
 
     result = await hass.config_entries.options.async_configure(
@@ -567,7 +586,8 @@ async def test_options_ask_for_something_to_show(
         ([], ["sensor"], True),
         (["today"], [], False),
         (["today"], ["binary_sensor"], True),
-        (["aftertomorrow"], ["binary_sensor", "image"], False),
+        (["aftertomorrow"], ["binary_sensor"], False),
+        (["aftertomorrow"], ["image"], True),
         (["aftertomorrow"], ["geo_location"], True),
     ],
 )

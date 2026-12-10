@@ -46,11 +46,15 @@
                 "description": "Você pode mudar depois nas opções.",
                 "data": {
                     "days": "Dias",
-                    "entities": "Entidades"
+                    "entities": "Entidades",
+                    "map_frame": "Área dos mapas desenhados",
+                    "map_radius": "Raio nos mapas desenhados"
                 },
                 "data_description": {
                     "days": "Cada dia escolhido ganha um dispositivo com seus alertas, precipitação, mapas e fenômenos.",
-                    "entities": "Desmarcar um tipo remove as entidades dele do lugar e de todos os dias."
+                    "entities": "Desmarcar um tipo remove as entidades dele do lugar e de todos os dias.",
+                    "map_frame": "Os mapas desenhados para o lugar mostram a Itália, a zona de alerta dele, ou a província ou região dele com o seu limite.",
+                    "map_radius": "Os mapas de vigilância desenhados mostram o círculo do raio dos fenômenos."
                 }
             },
             "alerts": {
@@ -74,7 +78,7 @@
             "zone_not_found": "Zona não encontrada.",
             "municipality_in_use": "{municipality} já está configurado: cada município pode ser adicionado uma única vez.",
             "municipality_not_listed": "Escolha um município da lista.",
-            "nothing_shown": "Nada seria mostrado: escolha um dia e as entidades dele, ou os sensores, que o lugar tem mesmo sem dias. Depois de amanhã não tem riscos nem mapas."
+            "nothing_shown": "Nada seria mostrado: escolha um dia e as entidades dele, ou os sensores, que o lugar tem mesmo sem dias. Depois de amanhã não tem riscos."
         },
         "abort": {
             "single_instance_allowed": "Várias instâncias são suportadas. Cada local pode ser adicionado apenas uma vez.",
@@ -107,11 +111,15 @@
                 "title": "O que mostrar",
                 "data": {
                     "days": "Dias",
-                    "entities": "Entidades"
+                    "entities": "Entidades",
+                    "map_frame": "Área dos mapas desenhados",
+                    "map_radius": "Raio nos mapas desenhados"
                 },
                 "data_description": {
                     "days": "Cada dia escolhido ganha um dispositivo com seus alertas, precipitação, mapas e fenômenos.",
-                    "entities": "Desmarcar um tipo remove as entidades dele do lugar e de todos os dias."
+                    "entities": "Desmarcar um tipo remove as entidades dele do lugar e de todos os dias.",
+                    "map_frame": "Os mapas desenhados para o lugar mostram a Itália, a zona de alerta dele, ou a província ou região dele com o seu limite.",
+                    "map_radius": "Os mapas de vigilância desenhados mostram o círculo do raio dos fenômenos."
                 }
             },
             "alerts": {
@@ -131,7 +139,7 @@
         "error": {
             "municipality_not_listed": "Escolha um município da lista.",
             "municipality_in_use": "{municipality} já está configurado: cada município pode ser adicionado uma única vez.",
-            "nothing_shown": "Nada seria mostrado: escolha um dia e as entidades dele, ou os sensores, que o lugar tem mesmo sem dias. Depois de amanhã não tem riscos nem mapas."
+            "nothing_shown": "Nada seria mostrado: escolha um dia e as entidades dele, ou os sensores, que o lugar tem mesmo sem dias. Depois de amanhã não tem riscos."
         }
     },
     "selector": {
@@ -155,6 +163,14 @@
                 "2": "Alerta amarelo",
                 "3": "Alerta laranja",
                 "4": "Alerta vermelho"
+            }
+        },
+        "map_frame": {
+            "options": {
+                "italy": "Itália",
+                "zone": "Zona de alerta",
+                "province": "Província",
+                "region": "Região"
             }
         }
     },
@@ -342,6 +358,12 @@
                         "name": "URL da imagem"
                     }
                 }
+            },
+            "criticality_drawn_map": {
+                "name": "Mapa de criticidade desenhado"
+            },
+            "vigilance_drawn_map": {
+                "name": "Mapa de vigilância desenhado"
             }
         },
         "geo_location": {

@@ -25,7 +25,7 @@ So funktioniert das Warnsystem: [_Civil Protection Department_](https://rischi.p
 - **Ein Gerät für jeden Tag**: Torino · Heute, Torino · Morgen und Torino · Übermorgen, Teil des Geräts des Ortes. Die Einrichtung und die Optionen legen die Tage fest.
 - **Jeder Tag**: die Warnung (keine, gelb, orange oder rot) mit den Risiken auf dieser Stufe; das Gefährdungspotenzial, das das DPC für das Gebiet angibt, z. B. „Mäßiges Gefährdungspotenzial für hydrogeologisches Risiko“; die Stufe des Hochwasser-, des hydrogeologischen und des Gewitterrisikos und für jedes einen Binärsensor, der einschaltet, wenn es die von dir gewählte Warnstufe erreicht; der erwartete Niederschlag; und die Wetterphänomene innerhalb des von dir gewählten Radius, auf einer Karte, sobald du sie in den Optionen einschaltest. Das Bulletin zum Gefährdungspotenzial deckt heute und morgen ab, das Bulletin zur Wetterlage auch übermorgen.
 - **Der Ort**: seine höchste Warnung und sein höchster Niederschlag, seine DPC-Gebiete und seine Bulletins.
-- **Karten** der Bulletins zum Gefährdungspotenzial und zur Wetterlage, heute und morgen, als Bilder.
+- **Karten** der Bulletins zum Gefährdungspotenzial und zur Wetterlage, als Bilder: die nationalen Karten, die das DPC veröffentlicht, heute und morgen, und für jeden Ort gezeichnete Karten seiner Region (oder Italiens, seines Warngebiets oder seiner Provinz), mit seiner Markierung und einer Legende in der Sprache von Home Assistant. Auch die Wetterlagekarte von übermorgen, die das DPC nicht veröffentlicht, wird gezeichnet.
 - **Ein Dashboard** aller Orte, aufgebaut aus den Karten von Home Assistant, in den Farben der DPC-Warnungen: siehe [Dashboard](#dashboard).
 - **Drei Karten** für deine eigenen Dashboards, mit visuellem Editor: die Warnung und der Niederschlag jedes Tages, die Bulletins und die Karten der Bulletins: siehe [Karten](#karten).
 - **Mehrere Orte**, auf einer Karte oder aus einer Zone gewählt, jeder mit seiner Gemeinde. Jedes Bulletin wird für alle nur einmal heruntergeladen.
@@ -94,7 +94,9 @@ Ein Ort wird nach seinem Warngebiet benannt und sein Gerät nach seiner Gemeinde
 1. **Gemeinde**: unter denen des Warngebiets des Ortes; solange das DPC nicht erreichbar ist, kann jeder Name eingegeben werden.
 2. **Was anzeigen**:
    - **Tage**: heute, morgen und übermorgen, jeder ein Gerät mit seinen Entitäten. Wird ein Tag abgewählt, werden sein Gerät und seine Entitäten entfernt; der Ort behält seine höchste Warnung, seinen höchsten Niederschlag und seine Bulletins.
-   - **Entitäten**: die Binärsensoren der Risiken, die Sensoren, die Karten und die Phänomene auf der Karte (standardmäßig aus). Wird eine Art abgewählt, werden ihre Entitäten vom Ort und von jedem Tag entfernt. Der Ort muss etwas anzeigen: Ohne Tage geben ihm nur die Sensoren Entitäten, und übermorgen hat weder Risiken noch Karten.
+   - **Entitäten**: die Binärsensoren der Risiken, die Sensoren, die Karten und die Phänomene auf der Karte (standardmäßig aus). Wird eine Art abgewählt, werden ihre Entitäten vom Ort und von jedem Tag entfernt. Der Ort muss etwas anzeigen: Ohne Tage geben ihm nur die Sensoren Entitäten, und übermorgen hat keine Risiken.
+   - **Ausschnitt der gezeichneten Karten**: die Region des Ortes (Standard), Italien, sein Warngebiet oder seine Provinz, mit ihrer Grenze.
+   - **Radius auf den gezeichneten Karten**: der Kreis des Radius der Phänomene auf den gezeichneten Wetterlagekarten (standardmäßig aus).
 3. **Warnungen**:
    - **Mindestwarnstufe**: gelbe (Standard), orange oder rote Warnung. Der Binärsensor jedes Risikos schaltet ab dieser Stufe ein.
    - **Radius der Phänomene** (km, Standard 50).
@@ -116,8 +118,8 @@ Die Integration bringt ein Dashboard mit, aufgebaut aus den Karten von Home Assi
 Es hat einen Tab für jeden Ort, mit den Stufen in den Farben der Warnkarte des DPC, von Grün bis Rot, und dem Niederschlag in derselben Skala, von keinem bis sehr stark (stark und sehr stark beide in Rot); ohne Phänomene in der Nähe des Ortes ist ihre Anzahl grün, wie keine Warnung:
 
 - **Der Ort**: seine höchste Warnung und sein höchster Niederschlag, seine Gebiete, wann jedes Bulletin veröffentlicht wurde und bis wann es gilt.
-- **Jeder Tag**, den er anzeigt: ein Banner für jedes Risiko ab der Mindestwarnstufe, in der Farbe seiner Stufe (ohne die Sensoren eine Kachel für jedes Risiko, an oder aus); die Warnung mit den Risiken auf dieser Stufe; das Gefährdungspotenzial; die Karten der Bulletins; die Phänomene des Tages auf einer Karte; die Stufe jedes Risikos; der erwartete Niederschlag und die Anzahl der Phänomene.
-- **Übermorgen**, der keine Karten hat: unter dem Ort auf einem breiten Bildschirm, nach morgen auf einem schmaleren.
+- **Jeder Tag**, den er anzeigt: ein Banner für jedes Risiko ab der Mindestwarnstufe, in der Farbe seiner Stufe (ohne die Sensoren eine Kachel für jedes Risiko, an oder aus); die Warnung mit den Risiken auf dieser Stufe; das Gefährdungspotenzial; die Karten der Bulletins, oder die für den Ort gezeichneten, solange das DPC sie leer veröffentlicht; die Phänomene des Tages auf einer Karte; die Stufe jedes Risikos; der erwartete Niederschlag und die Anzahl der Phänomene.
+- **Übermorgen**, mit seiner für den Ort gezeichneten Wetterlagekarte: unter dem Ort auf einem breiten Bildschirm, nach morgen auf einem schmaleren.
 
 <img src="https://raw.githubusercontent.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/main/assets/images/dashboard.png" alt="Das Dashboard DPC Alert von Torino: der Ort, heute und morgen" width="100%">
 
@@ -141,7 +143,7 @@ Die Integration bringt drei Karten für deine eigenen Dashboards mit, die nach d
 
 - **DPC Alert** (`custom:dpc-card`): die höchste Warnung und der höchste Niederschlag des Ortes, dann die Warnung und der Niederschlag jedes Tages; übermorgen hat nur seinen Niederschlag.
 - **DPC Alert · Bulletins** (`custom:dpc-bulletin-card`): das Bulletin zum Gefährdungspotenzial und daneben das Bulletin zur Wetterlage: ihre Gebiete, wann sie veröffentlicht wurden und bis wann sie gelten.
-- **DPC Alert · Karten** (`custom:dpc-map-card`): die Karte eines Tages und daneben eine Liste, so hoch wie die Karte: ein Block für jeden Tag mit einer Karte, das Gebiet der Karte und die Anzahl der Phänomene in der Nähe des Ortes. Bei zwei Tagen zeigt ein Klick auf einen Block seine Karte. Ohne Karte, etwa wenn das DPC sie leer veröffentlicht oder nach Mitternacht bis zum nächsten Bulletin, nimmt die Liste die ganze Fläche ein.
+- **DPC Alert · Karten** (`custom:dpc-map-card`): die Karte eines Tages und daneben eine Liste, so hoch wie die Karte: ein Block für jeden Tag mit einer Karte, das Gebiet der Karte und die Anzahl der Phänomene in der Nähe des Ortes. Bei mehr als einem Tag zeigt ein Klick auf einen Block seine Karte. Die Karte des DPC hat ihre Legende darunter, in der Sprache des Benutzers; veröffentlicht das DPC sie leer, und für die Wetterlagekarte von übermorgen, zeigt die Karte die für den Ort gezeichnete, die ihre eigene hat. Ohne beide, etwa nach Mitternacht bis zum nächsten Bulletin, nimmt die Liste die ganze Fläche ein.
 
 <p>
   <img src="https://raw.githubusercontent.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/main/assets/images/card-alert.png" alt="Die Karte DPC Alert: die Warnung und der Niederschlag jedes Tages" width="49%">
@@ -159,7 +161,7 @@ Der visuelle Editor legt fest, was jede Karte anzeigt. In YAML zeigt eine weggel
 | `show_title: false` | alle | Der Name des Ortes, über dem Rest. Ohne ihn rücken die höchsten Stufen an den Anfang. |
 | `show_highest_alert: false` | DPC Alert, Karten (Gefährdungskarte) | Die höchste Warnung des Ortes, neben seinem Namen. |
 | `show_highest_precipitation: false` | DPC Alert, Karten (Wetterlagekarte) | Der höchste Niederschlag des Ortes, neben seinem Namen. |
-| `days` | DPC Alert, Karten | Alle Tage des Ortes: `today`, `tomorrow`, `aftertomorrow`; bei den Karten heute und morgen. |
+| `days` | DPC Alert, Karten | Alle Tage des Ortes: `today`, `tomorrow`, `aftertomorrow`; bei der Gefährdungskarte heute und morgen. |
 | `items` | Bulletins | Alle sechs: `alert_zone`, `criticality_bulletin`, `criticality_valid_until`, `vigilance_zone`, `vigilance_bulletin`, `vigilance_valid_until`. |
 | `columns: 1` | DPC Alert, Bulletins | Zwei Spalten: die Warnung neben dem Niederschlag, das Bulletin zum Gefährdungspotenzial neben dem Bulletin zur Wetterlage. |
 | `map: vigilance` | Karten | Die Gefährdungskarte. |
@@ -236,13 +238,14 @@ geo_location_sources:
 - Alle 30 Minuten (die Option **Aktualisierungsintervall**) prüft jeder Ort, ob das DPC neue Bulletins veröffentlicht hat. Orte, die sich zur selben Zeit aktualisieren, teilen sich die Prüfung.
 - Ein neues Bulletin wird für alle Orte nur einmal heruntergeladen und für jeden Ort gelesen: etwa 11 MB für ein Bulletin zum Gefährdungspotenzial, 8 MB für ein Bulletin zur Wetterlage.
 - Die Karten der Tage werden mit dem Bulletin heruntergeladen, für alle Orte nur einmal, jeweils etwa 100 kB. Das DPC veröffentlicht eine Karte oft leer und ersetzt sie manchmal später unter derselben Adresse: Eine leere Karte wird nicht angezeigt und bei jeder Aktualisierung erneut heruntergeladen, bis das DPC die Karte veröffentlicht.
+- Die Karten eines Ortes werden gezeichnet, wenn dort ein neues Bulletin gelesen wird, ein bis zwei Sekunden für alle seine Tage, und bis zum nächsten Bulletin behalten, jeweils etwa 100 kB.
 - Heute und morgen folgen dem italienischen Datum: Nach Mitternacht wird der zweite Tag des Bulletins zu heute, bis das DPC das nächste Bulletin veröffentlicht.
 - Wenn das DPC nicht erreichbar ist, behalten die Orte ihre Bulletins, deren Tage gültig bleiben, und prüfen nach 10 Minuten erneut, oder früher bei einem kürzeren Aktualisierungsintervall.
 
 ## Bekannte Einschränkungen
 
 - Das DPC deckt nur Italien ab. San Marino und die Vatikanstadt liegen in keinem Warngebiet des DPC.
-- Das DPC veröffentlicht die Karte eines Tages oft leer: von August bis November 2026 40 % der Gefährdungskarten und 5 % der Wetterlagekarten, und es hat nur etwa ein Drittel davon später ersetzt. Die Karte ist dann nicht verfügbar, und die Dashboards lassen sie weg, manchmal den ganzen Tag.
+- Das DPC veröffentlicht die Karte eines Tages oft leer: von August bis November 2026 40 % der Gefährdungskarten und 5 % der Wetterlagekarten, und es hat nur etwa ein Drittel davon später ersetzt. Die Karte ist dann nicht verfügbar, manchmal den ganzen Tag, und die Dashboards zeigen stattdessen die für den Ort gezeichnete Karte.
 - Das Bulletin zum Gefährdungspotenzial deckt heute und morgen ab, das Bulletin zur Wetterlage drei Tage. Die höchste Warnung eines Ortes ist die von heute und morgen, auch wenn er nur heute anzeigt.
 - Jede Gemeinde kann nur einmal hinzugefügt werden: Zwei Orte darin würden dieselben Bulletins erhalten. Weit voneinander entfernte Gemeinden gleichen Namens, wie Peglio in der Lombardei und in den Marken, sind verschiedene Gemeinden: Die Entitäts-IDs der zweiten enden auf `_2`, z. B. `sensor.dpc_peglio_highest_alert_2`.
 - Die Texte der Stufen, Risiken, Gefährdungspotenziale, Phänomene und Richtungen stammen aus der Bibliothek aiodpc; auf Italienisch sind die Stufen, Risiken, Gefährdungspotenziale und Phänomene die, die das DPC schreibt, während die Richtungen von aiodpc berechnet werden. Orte, Gebiete und Gemeinden behalten die Namen, die das DPC ihnen gibt, auf Italienisch; in Südtirol funktionieren auch die deutschen Namen der Gemeinden.
@@ -288,9 +291,10 @@ Die Geräte der Tage, **Torino · Heute** und **Torino · Morgen** (`today` und 
 | `sensor.dpc_torino_today_precipitation` | Der erwartete Niederschlag des Tages: von „Kein oder unbedeutend“ bis „Sehr stark“ |
 | `sensor.dpc_torino_today_nearby_phenomena` | Die Anzahl der Wetterphänomene innerhalb des Radius |
 | `image.dpc_torino_today_criticality_map`, `…_vigilance_map` | Die nationale Karte des Bulletins, wie das DPC sie als Vorschau zeigt; nicht verfügbar, solange das DPC sie leer veröffentlicht |
+| `image.dpc_torino_today_criticality_drawn_map`, `…_vigilance_drawn_map` | Die für den Ort gezeichnete Karte des Bulletins, als SVG: der Ausschnitt der Optionen, die Markierung des Ortes und eine Legende in der Sprache von Home Assistant |
 | `geo_location.dpc_torino_today_gale_nw` und so weiter | Ein Wetterphänomen innerhalb des Radius, sobald die Phänomene in den Optionen eingeschaltet sind, benannt nach Art, Entfernung und Richtung („Stürmischer Wind, 12,4 km NW“): seine Entfernung, in km |
 
-Das Gerät von übermorgen, **Torino · Übermorgen** (`after_tomorrow` in den IDs), hat den Niederschlag, die Anzahl der Phänomene und die Phänomene: Das Bulletin zum Gefährdungspotenzial deckt zwei Tage ab.
+Das Gerät von übermorgen, **Torino · Übermorgen** (`after_tomorrow` in den IDs), hat den Niederschlag, die Anzahl der Phänomene, die Phänomene und die gezeichnete Wetterlagekarte: Das Bulletin zum Gefährdungspotenzial deckt zwei Tage ab.
 
 Die Warnung und die Stufen eines Tages sind die des Bulletins, unabhängig von der Mindestwarnstufe der Optionen. Nach Mitternacht, bis das DPC die nächsten Bulletins veröffentlicht, sind die Warnung, das Gefährdungspotenzial, die Risiken und ihre Stufen von morgen unbekannt und seine Karten nicht verfügbar; der Niederschlag und die Anzahl der Phänomene von übermorgen sind unbekannt und seine Phänomene entfernt.
 

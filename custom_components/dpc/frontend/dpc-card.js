@@ -8,7 +8,9 @@
  *   vigilance side by side: their zones, when they were published, and until
  *   when they cover;
  * - `custom:dpc-map-card`: a map of the bulletins, and a block for each day
- *   that has one, which shows its map.
+ *   that has one, which shows its map: the preview of DPC, with its legend,
+ *   or the map the integration draws when DPC publishes it blank or not at
+ *   all, as for the day after tomorrow.
  *
  * Each has a visual editor: the place, the title, the highest levels, the days
  * or the data of the bulletins, and one or two columns.
@@ -114,17 +116,16 @@ export const BULLETIN_CARD = "dpc-bulletin-card";
 /** The name of the map card, `custom:dpc-map-card` in a dashboard. */
 export const MAP_CARD = "dpc-map-card";
 
-/** The days DPC publishes maps of: none of the day after tomorrow. */
-export const MAP_DAYS = ["today", "tomorrow"];
-
 /**
- * The maps of the map card: the image of each day, the zone of the place, the
- * sensor of the day its block shows, and the sensor of the place its heading
- * shows, with their colors and the option that shows it.
+ * The maps of the map card: the preview of DPC of each day and the map the
+ * integration draws, the zone of the place, the sensor of the day its block
+ * shows, and the sensor of the place its heading shows, with their colors and
+ * the option that shows it.
  */
 export const MAPS = {
   criticality: {
     image: "criticality_map",
+    drawn: "criticality_drawn_map",
     zone: "alert_zone",
     day: "alert",
     dayColors: ALERT_COLORS,
@@ -134,6 +135,7 @@ export const MAPS = {
   },
   vigilance: {
     image: "vigilance_map",
+    drawn: "vigilance_drawn_map",
     zone: "vigilance_zone",
     day: "precipitation",
     dayColors: PRECIPITATION_COLORS,
@@ -175,7 +177,7 @@ export function defaultsOf(type) {
     show_title: true,
     show_highest_alert: true,
     show_highest_precipitation: true,
-    days: type === MAP_CARD ? MAP_DAYS : DAYS,
+    days: DAYS,
     items: BULLETIN_ITEMS,
     columns: 2,
     map: "criticality",
@@ -433,6 +435,42 @@ function hasData(hass, entity) {
 }
 
 /**
+ * Return the map of a day: the preview of DPC while it has data, or else the
+ * map the integration draws, as DPC often publishes its previews blank, and
+ * none of the day after tomorrow; none without either.
+ *
+ * @param {CardHass} hass
+ * @param {Place} place
+ * @param {typeof MAPS[MapKind]} kind
+ * @param {string} day
+ * @returns {string | undefined}
+ */
+function mapOf(hass, place, kind, day) {
+  return [kind.image, kind.drawn]
+    .map((key) => place.entity("image", key, day))
+    .find((entity) => hasData(hass, entity));
+}
+
+/**
+ * Return the address of the legend of the maps of a bulletin, in a language.
+ *
+ * DPC draws no legend on its previews: the integration serves it beside the
+ * modules, with their version (`LEGEND_URL`), from
+ * `/dpc/frontend/<version>/` to `/dpc/legend/<version>/<map>/<language>.svg`.
+ *
+ * @param {MapKind} map
+ * @param {string} language A language of Home Assistant, such as "pt-BR";
+ *   the integration gives the legend in English in a language it lacks.
+ * @param {string} [moduleUrl] The address of this module.
+ */
+export function legendUrl(map, language, moduleUrl = import.meta.url) {
+  return new URL(moduleUrl).pathname.replace(
+    /\/frontend\/([^/]+)\/[^/]*$/,
+    `/legend/$1/${map}/${encodeURIComponent(language)}.svg`,
+  );
+}
+
+/**
  * Return the list of the map card: a block for each day, its alert, or its
  * precipitation for the vigilance map; the zone of the map; and the number of
  * phenomena near the place on a day.
@@ -496,7 +534,8 @@ function mapList(hass, place, config, days, { shown, switches, column }) {
  * highest level, the map of the selected day (the first without one), and
  * beside it, as high as the map, a list: a block for each day chosen with a
  * map, the zone of the map, and the number of phenomena near the place on the
- * day of the map.
+ * day of the map. Under them, the legend of the preview of DPC, in the
+ * language of the user; the maps the integration draws have their own.
  *
  * With more than one day, a click on a block shows its map, and the block of
  * the map shown stands out. A single day is a tile like the others, which
@@ -509,9 +548,10 @@ function mapList(hass, place, config, days, { shown, switches, column }) {
  * @type {PlaceLayout}
  */
 export function mapLayout(hass, place, config, selected) {
-  const kind = MAPS[config.map ?? "criticality"];
-  const chosen = MAP_DAYS.filter((day) => (config.days ?? MAP_DAYS).includes(day));
-  const days = chosen.filter((day) => hasData(hass, place.entity("image", kind.image, day)));
+  const map = config.map ?? "criticality";
+  const kind = MAPS[map];
+  const chosen = DAYS.filter((day) => (config.days ?? DAYS).includes(day));
+  const days = chosen.filter((day) => mapOf(hass, place, kind, day));
   const shown = selected && days.includes(selected) ? selected : days[0];
   const highest = swatch(hass.states, place.entity("sensor", kind.place), kind.placeColors);
   /** @type {Placed[]} */
@@ -534,19 +574,22 @@ export function mapLayout(hass, place, config, selected) {
     switches: days.length > 1,
     column: "end",
   });
+  const entity = /** @type {string} */ (mapOf(hass, place, kind, shown));
   layout.push(
     {
-      card: {
-        type: "picture-entity",
-        entity: /** @type {string} */ (place.entity("image", kind.image, shown)),
-        show_name: false,
-        show_state: false,
-      },
+      card: { type: "picture-entity", entity, show_name: false, show_state: false },
       column: "start",
       rows: Math.max(beside.length, 1),
     },
     ...beside,
   );
+  if (entity === place.entity("image", kind.image, shown)) {
+    const language = hass.locale?.language ?? hass.language;
+    layout.push({
+      card: { type: "picture", image: legendUrl(map, language), tap_action: { action: "none" } },
+      column: "all",
+    });
+  }
   return layout;
 }
 
@@ -819,7 +862,7 @@ export function editorSchema(type, hass, places, config) {
           },
         },
       },
-      daysField(MAP_DAYS),
+      daysField(DAYS),
     );
   } else if (type === BULLETIN_CARD) {
     fields.push(
@@ -1162,7 +1205,7 @@ if (globalThis.customElements && globalThis.HTMLElement) {
           if (config.type === "heading") {
             element.classList.add(config.heading ? "heading" : "badges");
           }
-          if (config.type === "picture-entity") {
+          if (config.type === "picture-entity" || config.type === "picture") {
             element.classList.add("picture");
           }
           if (rows) {

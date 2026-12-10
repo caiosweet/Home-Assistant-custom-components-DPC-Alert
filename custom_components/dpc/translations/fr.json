@@ -46,11 +46,15 @@
                 "description": "Vous pourrez les changer plus tard dans les options.",
                 "data": {
                     "days": "Jours",
-                    "entities": "Entités"
+                    "entities": "Entités",
+                    "map_frame": "Étendue des cartes dessinées",
+                    "map_radius": "Rayon sur les cartes dessinées"
                 },
                 "data_description": {
                     "days": "Chaque jour choisi a un appareil avec ses alertes, précipitations, cartes et phénomènes.",
-                    "entities": "Décocher un type supprime ses entités du lieu et de chaque jour."
+                    "entities": "Décocher un type supprime ses entités du lieu et de chaque jour.",
+                    "map_frame": "Les cartes dessinées pour le lieu montrent l'Italie, sa zone d'alerte, ou sa province ou sa région avec sa limite.",
+                    "map_radius": "Les cartes de vigilance dessinées montrent le cercle du rayon des phénomènes."
                 }
             },
             "alerts": {
@@ -74,7 +78,7 @@
             "zone_not_found": "Zone introuvable.",
             "municipality_in_use": "{municipality} est déjà configurée : chaque commune ne peut être ajoutée qu'une seule fois.",
             "municipality_not_listed": "Choisissez une commune de la liste.",
-            "nothing_shown": "Rien ne serait affiché : choisissez un jour et ses entités, ou les capteurs, que le lieu a même sans jours. Après-demain n'a ni risques ni cartes."
+            "nothing_shown": "Rien ne serait affiché : choisissez un jour et ses entités, ou les capteurs, que le lieu a même sans jours. Après-demain n'a pas de risques."
         },
         "abort": {
             "single_instance_allowed": "Plusieurs instances sont prises en charge. Chaque lieu ne peut être ajouté qu'une seule fois.",
@@ -107,11 +111,15 @@
                 "title": "Que montrer",
                 "data": {
                     "days": "Jours",
-                    "entities": "Entités"
+                    "entities": "Entités",
+                    "map_frame": "Étendue des cartes dessinées",
+                    "map_radius": "Rayon sur les cartes dessinées"
                 },
                 "data_description": {
                     "days": "Chaque jour choisi a un appareil avec ses alertes, précipitations, cartes et phénomènes.",
-                    "entities": "Décocher un type supprime ses entités du lieu et de chaque jour."
+                    "entities": "Décocher un type supprime ses entités du lieu et de chaque jour.",
+                    "map_frame": "Les cartes dessinées pour le lieu montrent l'Italie, sa zone d'alerte, ou sa province ou sa région avec sa limite.",
+                    "map_radius": "Les cartes de vigilance dessinées montrent le cercle du rayon des phénomènes."
                 }
             },
             "alerts": {
@@ -131,7 +139,7 @@
         "error": {
             "municipality_not_listed": "Choisissez une commune de la liste.",
             "municipality_in_use": "{municipality} est déjà configurée : chaque commune ne peut être ajoutée qu'une seule fois.",
-            "nothing_shown": "Rien ne serait affiché : choisissez un jour et ses entités, ou les capteurs, que le lieu a même sans jours. Après-demain n'a ni risques ni cartes."
+            "nothing_shown": "Rien ne serait affiché : choisissez un jour et ses entités, ou les capteurs, que le lieu a même sans jours. Après-demain n'a pas de risques."
         }
     },
     "selector": {
@@ -155,6 +163,14 @@
                 "2": "Alerte jaune",
                 "3": "Alerte orange",
                 "4": "Alerte rouge"
+            }
+        },
+        "map_frame": {
+            "options": {
+                "italy": "Italie",
+                "zone": "Zone d'alerte",
+                "province": "Province",
+                "region": "Région"
             }
         }
     },
@@ -342,6 +358,12 @@
                         "name": "URL de l'image"
                     }
                 }
+            },
+            "criticality_drawn_map": {
+                "name": "Carte de criticité dessinée"
+            },
+            "vigilance_drawn_map": {
+                "name": "Carte de vigilance dessinée"
             }
         },
         "geo_location": {

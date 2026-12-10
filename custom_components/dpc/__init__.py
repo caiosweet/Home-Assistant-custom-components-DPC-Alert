@@ -52,7 +52,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: DpcConfigEntry) -> bool:
     """
     # The places share the downloads: a bulletin is the same file for all of them
     bulletins = async_get_bulletins(hass)
-    bulletins.add_place(entry.entry_id, Place.of(entry))
+    bulletins.add_place(entry.entry_id, Place.of(entry, hass.config.language))
     entry.async_on_unload(partial(bulletins.remove_place, entry.entry_id))
 
     coordinator = DpcDataUpdateCoordinator(hass, entry, bulletins)

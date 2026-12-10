@@ -46,11 +46,15 @@
                 "description": "You can change them later in the options.",
                 "data": {
                     "days": "Days",
-                    "entities": "Entities"
+                    "entities": "Entities",
+                    "map_frame": "Area of the drawn maps",
+                    "map_radius": "Radius on the drawn maps"
                 },
                 "data_description": {
                     "days": "Each chosen day gets a device with its alerts, precipitation, maps and phenomena.",
-                    "entities": "Unchecking a kind removes its entities from the place and from every day."
+                    "entities": "Unchecking a kind removes its entities from the place and from every day.",
+                    "map_frame": "The maps drawn for the place show Italy, its alert zone, or its province or region with its border.",
+                    "map_radius": "The drawn vigilance maps show the circle of the radius of the phenomena."
                 }
             },
             "alerts": {
@@ -74,7 +78,7 @@
             "zone_not_found": "The zone was not found.",
             "municipality_in_use": "{municipality} is already configured: each municipality can be added once.",
             "municipality_not_listed": "Choose a municipality of the list.",
-            "nothing_shown": "Nothing would be shown: choose a day and its entities, or the sensors, which the place has even without days. The day after tomorrow has no risks nor maps."
+            "nothing_shown": "Nothing would be shown: choose a day and its entities, or the sensors, which the place has even without days. The day after tomorrow has no risks."
         },
         "abort": {
             "single_instance_allowed": "Multiple instances are supported. Each location can be added once.",
@@ -107,11 +111,15 @@
                 "title": "What to show",
                 "data": {
                     "days": "Days",
-                    "entities": "Entities"
+                    "entities": "Entities",
+                    "map_frame": "Area of the drawn maps",
+                    "map_radius": "Radius on the drawn maps"
                 },
                 "data_description": {
                     "days": "Each chosen day gets a device with its alerts, precipitation, maps and phenomena.",
-                    "entities": "Unchecking a kind removes its entities from the place and from every day."
+                    "entities": "Unchecking a kind removes its entities from the place and from every day.",
+                    "map_frame": "The maps drawn for the place show Italy, its alert zone, or its province or region with its border.",
+                    "map_radius": "The drawn vigilance maps show the circle of the radius of the phenomena."
                 }
             },
             "alerts": {
@@ -131,7 +139,7 @@
         "error": {
             "municipality_not_listed": "Choose a municipality of the list.",
             "municipality_in_use": "{municipality} is already configured: each municipality can be added once.",
-            "nothing_shown": "Nothing would be shown: choose a day and its entities, or the sensors, which the place has even without days. The day after tomorrow has no risks nor maps."
+            "nothing_shown": "Nothing would be shown: choose a day and its entities, or the sensors, which the place has even without days. The day after tomorrow has no risks."
         }
     },
     "selector": {
@@ -155,6 +163,14 @@
                 "2": "Yellow alert",
                 "3": "Orange alert",
                 "4": "Red alert"
+            }
+        },
+        "map_frame": {
+            "options": {
+                "italy": "Italy",
+                "zone": "Alert zone",
+                "province": "Province",
+                "region": "Region"
             }
         }
     },
@@ -342,6 +358,12 @@
                         "name": "Image URL"
                     }
                 }
+            },
+            "criticality_drawn_map": {
+                "name": "Drawn criticality map"
+            },
+            "vigilance_drawn_map": {
+                "name": "Drawn vigilance map"
             }
         },
         "geo_location": {

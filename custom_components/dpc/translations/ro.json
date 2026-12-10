@@ -46,11 +46,15 @@
                 "description": "Le poți schimba ulterior în opțiuni.",
                 "data": {
                     "days": "Zile",
-                    "entities": "Entități"
+                    "entities": "Entități",
+                    "map_frame": "Aria hărților desenate",
+                    "map_radius": "Raza pe hărțile desenate"
                 },
                 "data_description": {
                     "days": "Fiecare zi aleasă primește un dispozitiv cu alertele, precipitațiile, hărțile și fenomenele ei.",
-                    "entities": "Debifarea unui tip elimină entitățile lui din loc și din fiecare zi."
+                    "entities": "Debifarea unui tip elimină entitățile lui din loc și din fiecare zi.",
+                    "map_frame": "Hărțile desenate pentru loc arată Italia, zona sa de alertă sau provincia ori regiunea sa cu granița ei.",
+                    "map_radius": "Hărțile de vigilență desenate arată cercul razei fenomenelor."
                 }
             },
             "alerts": {
@@ -74,7 +78,7 @@
             "zone_not_found": "Zona nu a fost găsită.",
             "municipality_in_use": "{municipality} este deja configurată: fiecare comună poate fi adăugată o singură dată.",
             "municipality_not_listed": "Alege o comună din listă.",
-            "nothing_shown": "Nu s-ar afișa nimic: alege o zi și entitățile ei, sau senzorii, pe care locul îi are chiar și fără zile. Poimâine nu are riscuri și nici hărți."
+            "nothing_shown": "Nu s-ar afișa nimic: alege o zi și entitățile ei, sau senzorii, pe care locul îi are chiar și fără zile. Poimâine nu are riscuri."
         },
         "abort": {
             "single_instance_allowed": "Sunt acceptate mai multe instanțe. Fiecare loc poate fi adăugat o singură dată.",
@@ -107,11 +111,15 @@
                 "title": "Ce se afișează",
                 "data": {
                     "days": "Zile",
-                    "entities": "Entități"
+                    "entities": "Entități",
+                    "map_frame": "Aria hărților desenate",
+                    "map_radius": "Raza pe hărțile desenate"
                 },
                 "data_description": {
                     "days": "Fiecare zi aleasă primește un dispozitiv cu alertele, precipitațiile, hărțile și fenomenele ei.",
-                    "entities": "Debifarea unui tip elimină entitățile lui din loc și din fiecare zi."
+                    "entities": "Debifarea unui tip elimină entitățile lui din loc și din fiecare zi.",
+                    "map_frame": "Hărțile desenate pentru loc arată Italia, zona sa de alertă sau provincia ori regiunea sa cu granița ei.",
+                    "map_radius": "Hărțile de vigilență desenate arată cercul razei fenomenelor."
                 }
             },
             "alerts": {
@@ -131,7 +139,7 @@
         "error": {
             "municipality_not_listed": "Alege o comună din listă.",
             "municipality_in_use": "{municipality} este deja configurată: fiecare comună poate fi adăugată o singură dată.",
-            "nothing_shown": "Nu s-ar afișa nimic: alege o zi și entitățile ei, sau senzorii, pe care locul îi are chiar și fără zile. Poimâine nu are riscuri și nici hărți."
+            "nothing_shown": "Nu s-ar afișa nimic: alege o zi și entitățile ei, sau senzorii, pe care locul îi are chiar și fără zile. Poimâine nu are riscuri."
         }
     },
     "selector": {
@@ -155,6 +163,14 @@
                 "2": "Alertă galbenă",
                 "3": "Alertă portocalie",
                 "4": "Alertă roșie"
+            }
+        },
+        "map_frame": {
+            "options": {
+                "italy": "Italia",
+                "zone": "Zonă de alertă",
+                "province": "Provincie",
+                "region": "Regiune"
             }
         }
     },
@@ -342,6 +358,12 @@
                         "name": "URL imagine"
                     }
                 }
+            },
+            "criticality_drawn_map": {
+                "name": "Hartă de criticitate desenată"
+            },
+            "vigilance_drawn_map": {
+                "name": "Hartă de vigilență desenată"
             }
         },
         "geo_location": {

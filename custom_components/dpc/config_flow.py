@@ -30,6 +30,7 @@ from homeassistant.const import (
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (
+    BooleanSelector,
     EntitySelector,
     EntitySelectorConfig,
     LocationSelector,
@@ -41,14 +42,19 @@ from homeassistant.helpers.selector import (
 
 from .const import (
     CONF_DAYS,
+    CONF_MAP_FRAME,
+    CONF_MAP_RADIUS,
     CONF_MUNICIPALITY,
     CONF_WARNING_LEVEL,
     DEFAULT_DAYS,
+    DEFAULT_MAP_FRAME,
+    DEFAULT_MAP_RADIUS,
     DEFAULT_RADIUS,
     DEFAULT_SCAN_INTERVAL,
     DEFAULT_WARNING_LEVEL,
     DOMAIN,
     LOGGER,
+    MAP_FRAMES,
     PLATFORMS,
     SAME_MUNICIPALITY_KM,
     WARNING_LEVELS,
@@ -139,7 +145,7 @@ def place_with_municipality(
 
 
 def display_schema(options: Mapping[str, Any]) -> vol.Schema:
-    """Return the form of what a place shows: its days and kinds of entities."""
+    """Return the form of what a place shows: its days, kinds of entities and maps."""
     return vol.Schema(
         {
             # No day is a choice too: the place keeps its own entities
@@ -168,6 +174,20 @@ def display_schema(options: Mapping[str, Any]) -> vol.Schema:
                     mode=SelectSelectorMode.LIST,
                 )
             ),
+            vol.Required(
+                CONF_MAP_FRAME,
+                default=str(options.get(CONF_MAP_FRAME, DEFAULT_MAP_FRAME)),
+            ): SelectSelector(
+                SelectSelectorConfig(
+                    options=MAP_FRAMES,
+                    translation_key=CONF_MAP_FRAME,
+                    mode=SelectSelectorMode.DROPDOWN,
+                )
+            ),
+            vol.Required(
+                CONF_MAP_RADIUS,
+                default=options.get(CONF_MAP_RADIUS, DEFAULT_MAP_RADIUS),
+            ): BooleanSelector(),
         }
     )
 
@@ -185,6 +205,8 @@ def display_options(user_input: Mapping[str, Any]) -> dict[str, Any]:
     return {
         CONF_DAYS: user_input[CONF_DAYS],
         **{platform: platform in shown for platform in PLATFORMS},
+        CONF_MAP_FRAME: user_input[CONF_MAP_FRAME],
+        CONF_MAP_RADIUS: user_input[CONF_MAP_RADIUS],
     }
 
 
@@ -357,7 +379,7 @@ class DpcFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
     async def async_step_display(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Choose what the place shows: its days and kinds of entities."""
+        """Choose what the place shows: its days, kinds of entities and maps."""
         errors: dict[str, str] = {}
         if user_input is not None:
             errors = display_errors(user_input)
@@ -512,7 +534,7 @@ class DpcOptionsFlowHandler(config_entries.OptionsFlow):
     async def async_step_display(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Choose what the place shows: its days and kinds of entities."""
+        """Choose what the place shows: its days, kinds of entities and maps."""
         errors: dict[str, str] = {}
         if user_input is not None:
             errors = display_errors(user_input)

@@ -49,7 +49,8 @@ async def test_setup_and_unload(
     """Test that the entry sets up its entities, then unloads.
 
     With the three days: 6 binary sensors, 2 phenomena near Rome in the
-    bulletin, 4 maps, and 24 sensors: 8 of the place and 16 of the days.
+    bulletin, 9 maps (the 4 previews of DPC and the 5 drawn), and 24 sensors:
+    8 of the place and 16 of the days.
     """
     entry = init_integration
     assert entry.state is ConfigEntryState.LOADED
@@ -59,7 +60,7 @@ async def test_setup_and_unload(
     assert platforms == (
         [Platform.BINARY_SENSOR] * 6
         + [Platform.GEO_LOCATION] * 2
-        + [Platform.IMAGE] * 4
+        + [Platform.IMAGE] * 9
         + [Platform.SENSOR] * 24
     )
 
@@ -428,12 +429,16 @@ async def test_devices_of_the_days(
         "sensor.dpc_today_nearby_phenomena",
         "image.dpc_today_criticality_map",
         "image.dpc_today_vigilance_map",
+        "image.dpc_today_criticality_drawn_map",
+        "image.dpc_today_vigilance_drawn_map",
         "geo_location.dpc_today_isolated_thunderstorms_sse",
     }
-    # Only the vigilance bulletin covers the day after tomorrow
+    # Only the vigilance bulletin covers the day after tomorrow, which DPC
+    # publishes no map of: its map is drawn
     assert entity_ids(after_tomorrow) == {
         "sensor.dpc_after_tomorrow_precipitation",
         "sensor.dpc_after_tomorrow_nearby_phenomena",
+        "image.dpc_after_tomorrow_vigilance_drawn_map",
     }
 
 
@@ -573,6 +578,6 @@ async def test_places_with_the_same_name(
     ]
     # Today and tomorrow, the days of the places of 2026.11.0, without the
     # phenomena, off by default
-    assert [len(ids) for ids in entity_ids] == [32, 32]
+    assert [len(ids) for ids in entity_ids] == [36, 36]
     assert not entity_ids[0] & entity_ids[1]
     assert "sensor.dpc_today_alert_2" in entity_ids[1]

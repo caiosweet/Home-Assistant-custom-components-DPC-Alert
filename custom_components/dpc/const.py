@@ -6,7 +6,7 @@ from enum import StrEnum
 import logging
 from typing import Any, Final
 
-from aiodpc import AlertLevel, Criticality, Day, Precipitation, RiskType
+from aiodpc import AlertLevel, Criticality, Day, MapFrame, Precipitation, RiskType
 from homeassistant.const import Platform
 
 from .version import __version__
@@ -32,6 +32,8 @@ MANUFACTURER = "Italian Government"
 
 # Config
 CONF_DAYS: Final = "days"
+CONF_MAP_FRAME: Final = "map_frame"
+CONF_MAP_RADIUS: Final = "map_radius"
 CONF_MUNICIPALITY = "municipality"
 CONF_WARNING_LEVEL = "warning_level"
 
@@ -67,6 +69,17 @@ DEFAULT_SCAN_INTERVAL = 30  # min
 
 DEFAULT_DAYS: Final = [PlaceDay.TODAY]
 """Days a new place shows: today. The options add the others."""
+
+DEFAULT_MAP_FRAME: Final = MapFrame.REGION
+"""What the drawn maps of a place show: its region, with its border. The
+previews of DPC already show the whole of Italy."""
+
+DEFAULT_MAP_RADIUS: Final = False
+"""Whether the drawn vigilance maps show the radius of the phenomena: off, a
+choice of the options."""
+
+MAP_FRAMES: Final = [str(frame) for frame in MapFrame]
+"""What a drawn map can show: italy, zone, province, region."""
 
 DAYS_BEFORE_THE_OPTION: Final = [PlaceDay.TODAY, PlaceDay.TOMORROW]
 """Days of the places added before the days option.
@@ -122,13 +135,14 @@ def platform_shown(options: Mapping[str, Any], platform: str) -> bool:
 
 PLATFORM_DAYS: Final[Mapping[str, frozenset[PlaceDay]]] = {
     Platform.BINARY_SENSOR: frozenset({PlaceDay.TODAY, PlaceDay.TOMORROW}),
-    Platform.IMAGE: frozenset({PlaceDay.TODAY, PlaceDay.TOMORROW}),
+    Platform.IMAGE: frozenset(PlaceDay),
     Platform.GEO_LOCATION: frozenset(PlaceDay),
     Platform.SENSOR: frozenset(PlaceDay),
 }
-"""The days that have entities of each kind: the risks and the maps only today
-and tomorrow, as only the vigilance bulletin covers the day after tomorrow and
-DPC publishes no map of it; the phenomena and the sensors every day."""
+"""The days that have entities of each kind: the risks only today and
+tomorrow, as only the vigilance bulletin covers the day after tomorrow; the
+maps, the phenomena and the sensors every day (the day after tomorrow has the
+drawn vigilance map, as DPC publishes no preview of it)."""
 
 PLATFORMS_OF_THE_PLACE: Final = frozenset({Platform.SENSOR})
 """Kinds of entities the place has without days: its highest alert and
@@ -224,6 +238,23 @@ The browsers keep the modules in their cache: the version in the path makes
 them load the modules again when the integration is updated, and the card
 imports the dashboard strategy by a relative path, which keeps the version.
 """
+
+LEGEND_URL: Final = f"/{DOMAIN}/legend/{VERSION}"
+"""URL of the legends of the maps of DPC: ``<kind>/<language>.svg``.
+
+Beside the modules of the frontend, with the same version, as they change
+with aiodpc: the map card finds them from its own address.
+"""
+
+LEGEND_WIDTH: Final = 360
+"""Width the legends are drawn across, in pixels: about that of the map card
+in a column of a sections view, on a phone or a computer, so that their texts
+keep about their size, 13 pixels in aiodpc, rather than shrink with the
+700 pixels of its maps."""
+
+LEGEND_MAX_AGE: Final = 31_536_000
+"""How long browsers keep a legend, in seconds: a year, the most RFC 9111
+advises. Its address changes with the version of the integration."""
 
 FRONTEND_MODULES: Final = ("dpc-dashboard.js", "dpc-card.js")
 """The modules of the frontend: the dashboard strategy and the card."""

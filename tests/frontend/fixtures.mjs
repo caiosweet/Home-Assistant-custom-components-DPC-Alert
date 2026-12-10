@@ -51,10 +51,12 @@ export function placeEntities(device, prefix, phenomena = []) {
       ]),
       entity("image", "criticality_map", day),
       entity("image", "vigilance_map", day),
+      entity("image", "criticality_drawn_map", day),
     ]),
     ...Object.keys(DAYS).flatMap((day) => [
       entity("sensor", "precipitation", day),
       entity("sensor", "nearby_phenomena", day),
+      entity("image", "vigilance_drawn_map", day),
     ]),
     ...phenomena.map(([category, day]) => entity("geo_location", category, day)),
   ];

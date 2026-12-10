@@ -102,6 +102,12 @@
             },
             "vigilance_map": {
                 "default": "mdi:map-legend"
+            },
+            "criticality_drawn_map": {
+                "default": "mdi:map-marker-radius"
+            },
+            "vigilance_drawn_map": {
+                "default": "mdi:map-search"
             }
         },
         "geo_location": {

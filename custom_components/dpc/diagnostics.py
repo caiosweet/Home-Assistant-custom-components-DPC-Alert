@@ -27,6 +27,10 @@ TO_REDACT = {
     "distance_km",
     "direction",
     "degrees",
+    # The maps drawn for the place show it: their address, with its token,
+    # would show them to whoever reads the diagnostics
+    "access_token",
+    "entity_picture",
 }
 
 PHENOMENON_TO_REDACT = {

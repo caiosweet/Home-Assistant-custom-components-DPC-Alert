@@ -48,7 +48,7 @@ async def test_diagnostics(
     devices = diagnostics["devices"]
     assert len(devices) == 4
     assert all(device["device"]["identifiers"] == REDACTED for device in devices)
-    assert sum(len(device["entities"]) for device in devices) == 36
+    assert sum(len(device["entities"]) for device in devices) == 41
 
 
 async def test_diagnostics_hide_where_the_place_is(
@@ -103,3 +103,12 @@ async def test_diagnostics_hide_where_the_place_is(
         assert entity["state"]["attributes"]["friendly_name"] == REDACTED
         assert entity["entry"]["entity_id"] == REDACTED
         assert entity["entry"]["original_name"] == REDACTED
+    # The maps drawn for the place show it, and the token would open them
+    drawn = next(
+        entity
+        for device in diagnostics["devices"]
+        for entity in device["entities"]
+        if entity["entry"]["entity_id"] == "image.dpc_today_vigilance_drawn_map"
+    )
+    assert drawn["state"]["attributes"]["access_token"] == REDACTED
+    assert drawn["state"]["attributes"]["entity_picture"] == REDACTED

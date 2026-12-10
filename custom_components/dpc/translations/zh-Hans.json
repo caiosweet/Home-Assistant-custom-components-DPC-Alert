@@ -46,11 +46,15 @@
                 "description": "之后可以在选项中更改。",
                 "data": {
                     "days": "日期",
-                    "entities": "实体"
+                    "entities": "实体",
+                    "map_frame": "绘制地图的范围",
+                    "map_radius": "绘制地图上的半径"
                 },
                 "data_description": {
                     "days": "每个选中的日期都会有一个设备，包含其预警、降水、地图和现象。",
-                    "entities": "取消勾选某一类型会从该地点和每一天中删除其实体。"
+                    "entities": "取消勾选某一类型会从该地点和每一天中删除其实体。",
+                    "map_frame": "为该地点绘制的地图显示意大利、其预警区，或带边界的其所在省或大区。",
+                    "map_radius": "绘制的警戒地图显示现象半径的圆圈。"
                 }
             },
             "alerts": {
@@ -74,7 +78,7 @@
             "zone_not_found": "未找到该区域。",
             "municipality_in_use": "{municipality} 已配置：每个市镇只能添加一次。",
             "municipality_not_listed": "请从列表中选择一个市镇。",
-            "nothing_shown": "不会显示任何内容：请选择一天及其实体，或选择传感器，即使不选日期，地点也有传感器。后天没有风险和地图。"
+            "nothing_shown": "不会显示任何内容：请选择一天及其实体，或选择传感器，即使不选日期，地点也有传感器。后天没有风险。"
         },
         "abort": {
             "single_instance_allowed": "支持多个实例。每个位置只能添加一次。",
@@ -107,11 +111,15 @@
                 "title": "显示内容",
                 "data": {
                     "days": "日期",
-                    "entities": "实体"
+                    "entities": "实体",
+                    "map_frame": "绘制地图的范围",
+                    "map_radius": "绘制地图上的半径"
                 },
                 "data_description": {
                     "days": "每个选中的日期都会有一个设备，包含其预警、降水、地图和现象。",
-                    "entities": "取消勾选某一类型会从该地点和每一天中删除其实体。"
+                    "entities": "取消勾选某一类型会从该地点和每一天中删除其实体。",
+                    "map_frame": "为该地点绘制的地图显示意大利、其预警区，或带边界的其所在省或大区。",
+                    "map_radius": "绘制的警戒地图显示现象半径的圆圈。"
                 }
             },
             "alerts": {
@@ -131,7 +139,7 @@
         "error": {
             "municipality_not_listed": "请从列表中选择一个市镇。",
             "municipality_in_use": "{municipality} 已配置：每个市镇只能添加一次。",
-            "nothing_shown": "不会显示任何内容：请选择一天及其实体，或选择传感器，即使不选日期，地点也有传感器。后天没有风险和地图。"
+            "nothing_shown": "不会显示任何内容：请选择一天及其实体，或选择传感器，即使不选日期，地点也有传感器。后天没有风险。"
         }
     },
     "selector": {
@@ -155,6 +163,14 @@
                 "2": "黄色预警",
                 "3": "橙色预警",
                 "4": "红色预警"
+            }
+        },
+        "map_frame": {
+            "options": {
+                "italy": "意大利",
+                "zone": "预警区",
+                "province": "省",
+                "region": "大区"
             }
         }
     },
@@ -342,6 +358,12 @@
                         "name": "图片网址"
                     }
                 }
+            },
+            "criticality_drawn_map": {
+                "name": "绘制的危急程度地图"
+            },
+            "vigilance_drawn_map": {
+                "name": "绘制的警戒地图"
             }
         },
         "geo_location": {

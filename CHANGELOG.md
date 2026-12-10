@@ -20,6 +20,29 @@ that followed them.
   attribute no longer find it; its history shows as a timeline instead of a
   line chart.
 
+### Added
+
+- **Maps drawn for each place**: the criticality map of today and tomorrow and
+  the vigilance map of the three days, drawn from the bulletins for the place,
+  with its marker and a legend in the language of Home Assistant, such as
+  `image.dpc_torino_today_criticality_drawn_map`. They show even when DPC
+  publishes its maps blank, and the day after tomorrow, which DPC publishes no
+  map of. They come with the maps, under **What to show**, which has two new
+  options: **Area of the drawn maps**, the region of the place by default, or
+  Italy, its alert zone or its province; and **Radius on the drawn maps**, the
+  circle of the radius of the phenomena on the vigilance maps, off by default.
+- The DPC Alert dashboard and the maps card show the map drawn for the place
+  while DPC publishes its map blank, and the vigilance map of the day after
+  tomorrow. The maps card shows all three days by default.
+- The maps card shows the legend of the maps of DPC below them, in the
+  language of the user.
+
+### Changed
+
+- Requires aiodpc 0.11.0.
+- The diagnostics leave out the address and the token of the maps, as the
+  maps drawn for a place show where it is.
+
 ### Fixed
 
 - In the DPC Alert dashboard, on Home Assistant 2026.9 and 2026.10, the

@@ -14,6 +14,7 @@ import {
   editorData,
   editorSchema,
   headingOptions,
+  legendUrl,
   mapLayout,
   placeLayout,
   placeOf,
@@ -351,8 +352,14 @@ const MAPS = statesOf({
   "image.dpc_milano_tomorrow_vigilance_map": "unknown",
 });
 
+/** The legend of the previews of a bulletin, as the map card shows it. */
+const legend = (map, language = "en") => ({
+  card: { type: "picture", image: legendUrl(map, language), tap_action: { action: "none" } },
+  column: "all",
+});
+
 describe("map card", () => {
-  it("shows the map of today, and beside it the days with a map, the zone and the phenomena", () => {
+  it("shows the map of today, beside it the days with a map, the zone and the phenomena, and its legend", () => {
     const hass = withStates({}, MAPS);
     assert.deepEqual(mapLayout(hass, milano(hass), {}), [
       {
@@ -414,6 +421,8 @@ describe("map card", () => {
         },
         column: "end",
       },
+      // DPC draws none on its maps
+      legend("criticality"),
     ]);
   });
 
@@ -422,17 +431,23 @@ describe("map card", () => {
       {},
       { ...MAPS, ...statesOf({ "sensor.dpc_milano_today_nearby_phenomena": "0" }) },
     );
-    const phenomena = mapLayout(hass, milano(hass), {}).at(-1);
+    const phenomena = mapLayout(hass, milano(hass), {}).at(-2);
     assert.equal(phenomena?.card.entity, "sensor.dpc_milano_today_nearby_phenomena");
     assert.equal(phenomena?.card.color, "#90c985");
   });
 
   it("shows the map of the day selected", () => {
     const hass = withStates({}, MAPS);
-    const [, map, today, tomorrow, , phenomena] = mapLayout(hass, milano(hass), {}, "tomorrow");
+    const [, map, today, tomorrow, , phenomena, legendOfTomorrow] = mapLayout(
+      hass,
+      milano(hass),
+      {},
+      "tomorrow",
+    );
     assert.equal(map.card.entity, "image.dpc_milano_tomorrow_criticality_map");
     assert.deepEqual([today.selected, tomorrow.selected], [false, true]);
     assert.equal(phenomena.card.entity, "sensor.dpc_milano_tomorrow_nearby_phenomena");
+    assert.deepEqual(legendOfTomorrow, legend("criticality"));
   });
 
   it("shows the vigilance map, with the precipitation of the days that have one", () => {
@@ -451,7 +466,59 @@ describe("map card", () => {
         // The zone of the vigilance map
         ["sensor.dpc_milano_vigilance_zone", undefined],
         ["sensor.dpc_milano_today_nearby_phenomena", undefined],
+        // The legend of the vigilance map
+        [undefined, undefined],
       ],
+    );
+    assert.deepEqual(blocks.at(-1), legend("vigilance"));
+  });
+
+  it("shows the map the integration draws when DPC published none, without the legend", () => {
+    const hass = withStates(
+      { language: "it" },
+      {
+        ...MAPS,
+        // DPC published the map of tomorrow blank, and has none after tomorrow
+        "image.dpc_milano_tomorrow_vigilance_drawn_map": {
+          entity_id: "image.dpc_milano_tomorrow_vigilance_drawn_map",
+          state: "2026-11-16T13:00:00+00:00",
+        },
+        "image.dpc_milano_after_tomorrow_vigilance_drawn_map": {
+          entity_id: "image.dpc_milano_after_tomorrow_vigilance_drawn_map",
+          state: "2026-11-16T13:00:00+00:00",
+        },
+      },
+    );
+    const layout = mapLayout(hass, milano(hass), { map: "vigilance" }, "aftertomorrow");
+    const [, map, ...blocks] = layout;
+    assert.equal(map.card.entity, "image.dpc_milano_after_tomorrow_vigilance_drawn_map");
+    // Each day with a map, the preview of DPC or the map drawn
+    assert.deepEqual(
+      blocks.filter(({ select }) => select).map(({ select, selected }) => [select, selected]),
+      [
+        ["today", false],
+        ["tomorrow", false],
+        ["aftertomorrow", true],
+      ],
+    );
+    // The map drawn has its own legend
+    assert.equal(layout.filter(({ card }) => card.type === "picture").length, 0);
+
+    // The preview of today, with the legend in the language of the user
+    const today = mapLayout(hass, milano(hass), { map: "vigilance" });
+    assert.equal(today[1].card.entity, "image.dpc_milano_today_vigilance_map");
+    assert.deepEqual(today.at(-1), legend("vigilance", "it"));
+    // The criticality bulletin does not cover the day after tomorrow
+    assert.equal(
+      mapLayout(hass, milano(hass), {}, "aftertomorrow")[1].card.entity,
+      "image.dpc_milano_today_criticality_map",
+    );
+  });
+
+  it("finds the legends beside its module, with the same version", () => {
+    assert.equal(
+      legendUrl("vigilance", "pt-BR", "http://ha.local:8123/dpc/frontend/2026.12.3/dpc-card.js"),
+      "/dpc/legend/2026.12.3/vigilance/pt-BR.svg",
     );
   });
 
@@ -478,7 +545,8 @@ describe("map card", () => {
     });
     assert.equal(layout[1].rows, 2);
     assert.deepEqual(
-      layout.slice(2).map(({ card }) => card.entity),
+      // Without the legend, under them
+      layout.slice(2, -1).map(({ card }) => card.entity),
       ["sensor.dpc_milano_today_alert", "sensor.dpc_milano_tomorrow_alert"],
     );
   });
@@ -553,7 +621,7 @@ describe("map card", () => {
     });
     assert.equal(map.rows, 1);
     assert.deepEqual(
-      blocks.map(({ card }) => card.entity),
+      blocks.slice(0, -1).map(({ card }) => card.entity),
       ["sensor.dpc_milano_today_alert"],
     );
   });
@@ -669,11 +737,12 @@ describe("options of the cards", () => {
     assert.deepEqual(heading.card.badges, []);
     assert.equal(map.card.entity, "image.dpc_milano_tomorrow_criticality_map");
     assert.deepEqual(
-      blocks.map(({ card }) => card.entity),
+      blocks.map(({ card }) => card.entity ?? card.type),
       [
         "sensor.dpc_milano_tomorrow_alert",
         "sensor.dpc_milano_alert_zone",
         "sensor.dpc_milano_tomorrow_nearby_phenomena",
+        "picture",
       ],
     );
 
@@ -865,7 +934,8 @@ describe("visual editor", () => {
       show_highest_precipitation: true,
       heading: ["show_title", "show_highest"],
       details: ["show_zone", "show_nearby_phenomena"],
-      days: ["today", "tomorrow"],
+      // The day after tomorrow has the vigilance map the integration draws
+      days: ["today", "tomorrow", "aftertomorrow"],
       items: BULLETIN_ITEMS,
       columns: "2",
       map: "criticality",
@@ -914,6 +984,9 @@ describe("visual editor", () => {
       { items: ["alert_zone", "vigilance_zone"] },
     );
     // All the days of the map card are those it has maps of
-    assert.deepEqual(cleanConfig("dpc-map-card", { days: ["tomorrow", "today"] }), {});
+    assert.deepEqual(
+      cleanConfig("dpc-map-card", { days: ["aftertomorrow", "tomorrow", "today"] }),
+      {},
+    );
   });
 });
