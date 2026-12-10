@@ -8,6 +8,8 @@ that followed them.
 
 ## [Unreleased]
 
+## [2026.12.2] - 2026-12-10
+
 ### Changed
 
 - In the DPC Alert dashboard and the DPC Alert cards, the precipitation is
@@ -614,7 +616,8 @@ YAML for a municipality given by its ISTAT code, for the thunderstorm,
 hydraulic and hydrogeological risks of today and tomorrow, at or above a
 chosen alert level.
 
-[Unreleased]: https://github.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/compare/v2026.12.1...HEAD
+[Unreleased]: https://github.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/compare/v2026.12.2...HEAD
+[2026.12.2]: https://github.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/compare/v2026.12.1...v2026.12.2
 [2026.12.1]: https://github.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/compare/v2026.12.0...v2026.12.1
 [2026.12.0]: https://github.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/compare/v2026.11.2...v2026.12.0
 [2026.11.2]: https://github.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/compare/v2026.11.1...v2026.11.2
