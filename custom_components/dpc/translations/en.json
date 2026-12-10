@@ -323,8 +323,7 @@
                 }
             },
             "nearby_phenomena": {
-                "name": "Nearby phenomena",
-                "unit_of_measurement": "phenomena"
+                "name": "Nearby phenomena"
             }
         },
         "image": {

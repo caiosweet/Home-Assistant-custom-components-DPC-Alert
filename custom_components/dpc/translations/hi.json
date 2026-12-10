@@ -323,8 +323,7 @@
                 }
             },
             "nearby_phenomena": {
-                "name": "आस-पास की घटनाएँ",
-                "unit_of_measurement": "घटनाएँ"
+                "name": "आस-पास की घटनाएँ"
             }
         },
         "image": {

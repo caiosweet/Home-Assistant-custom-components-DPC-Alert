@@ -14,6 +14,11 @@ that followed them.
   integration is tested on, now also in a browser with the screenshots of the
   DPC Alert dashboard and cards. Update Home Assistant before updating DPC
   Alert; older versions stay on 2026.12.2.
+- **The nearby phenomena of a day have no unit**: the sensor showed
+  "1 phenomena", and every language its plural. Its state, the number, does
+  not change. Automations and templates that read its `unit_of_measurement`
+  attribute no longer find it; its history shows as a timeline instead of a
+  line chart.
 
 ### Fixed
 

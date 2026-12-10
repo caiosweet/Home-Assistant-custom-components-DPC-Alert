@@ -323,8 +323,7 @@
                 }
             },
             "nearby_phenomena": {
-                "name": "নিকটবর্তী ঘটনা",
-                "unit_of_measurement": "ঘটনা"
+                "name": "নিকটবর্তী ঘটনা"
             }
         },
         "image": {

@@ -323,8 +323,7 @@
                 }
             },
             "nearby_phenomena": {
-                "name": "Явища поблизу",
-                "unit_of_measurement": "явищ"
+                "name": "Явища поблизу"
             }
         },
         "image": {

@@ -323,8 +323,7 @@
                 }
             },
             "nearby_phenomena": {
-                "name": "الظواهر القريبة",
-                "unit_of_measurement": "ظواهر"
+                "name": "الظواهر القريبة"
             }
         },
         "image": {

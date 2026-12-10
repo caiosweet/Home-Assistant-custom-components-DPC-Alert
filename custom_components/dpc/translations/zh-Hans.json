@@ -323,8 +323,7 @@
                 }
             },
             "nearby_phenomena": {
-                "name": "附近现象",
-                "unit_of_measurement": "个"
+                "name": "附近现象"
             }
         },
         "image": {

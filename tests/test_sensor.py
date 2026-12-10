@@ -263,14 +263,15 @@ async def test_precipitation_of_each_day(hass: HomeAssistant) -> None:
 
 @pytest.mark.usefixtures("init_integration")
 async def test_phenomena_of_each_day(hass: HomeAssistant) -> None:
-    """Test the number of phenomena near the place on each day, with its unit."""
+    """Test the number of phenomena near the place on each day, a plain number."""
     assert {
         day: sensor_state(hass, f"nearby_phenomena_{day}").state
         for day in ("today", "tomorrow", "aftertomorrow")
     } == {"today": "1", "tomorrow": "1", "aftertomorrow": "0"}
     today = sensor_state(hass, "nearby_phenomena_today")
     assert today.entity_id == "sensor.dpc_today_nearby_phenomena"
-    assert today.attributes["unit_of_measurement"] == "phenomena"
+    # A count: a unit would read "1 phenomena", and no language has its plural
+    assert "unit_of_measurement" not in today.attributes
 
 
 @pytest.mark.usefixtures("init_integration")
