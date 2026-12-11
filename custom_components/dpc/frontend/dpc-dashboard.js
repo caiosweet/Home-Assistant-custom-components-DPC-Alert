@@ -684,7 +684,8 @@ export function tile(hass, entity, options = {}) {
 /**
  * Return the picture of a map of a day: the preview of DPC named in the
  * language of the user, what the integration draws (a map, a legend) without
- * a name, which would cover the legend.
+ * a name, which would cover the legend. Whole, as tall as the cards beside it
+ * may make it: the card shows its paper around it, of the color of the map.
  *
  * @param {Hass} hass
  * @param {DayMap} map
@@ -698,6 +699,7 @@ function mapPicture(hass, { entity, drawn }) {
     ...(name ? { name } : {}),
     ...(drawn ? { show_name: false } : {}),
     show_state: false,
+    fit_mode: "contain",
     grid_options: { columns: 6 },
     visibility: [withData(entity)],
   };

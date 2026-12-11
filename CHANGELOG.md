@@ -8,6 +8,23 @@ that followed them.
 
 ## [Unreleased]
 
+### Added
+
+- The drawn maps and legends are dark in the dark theme of Home Assistant,
+  as the map of the phenomena: their sea, borders and legend take dark
+  colors, and the colors of the levels, of the precipitation and of the
+  phenomena stay those of DPC. In the light theme, or with the theme of the
+  system, they follow it. The maps of DPC stay as DPC publishes them.
+
+### Changed
+
+- Requires aiodpc 0.13.0.
+
+### Fixed
+
+- In the DPC Alert dashboard, a drawn map beside a taller one is shown whole,
+  rather than cut on its sides to be as tall.
+
 ## [2026.12.5] - 2026-12-11
 
 ### Changed

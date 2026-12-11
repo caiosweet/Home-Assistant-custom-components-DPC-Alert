@@ -413,11 +413,14 @@ describe("view of a place", () => {
       const [drawn] = cardsFor(view, entity);
       assert.equal(drawn.show_name, false);
       assert.equal(drawn.name, undefined);
+      // Whole, even as tall as a taller map beside it
+      assert.equal(drawn.fit_mode, "contain");
     }
     // The previews of DPC, named, of today and tomorrow only
     const milano = generateView({ device_id: "milano" }, homeAssistant());
     const [preview] = cardsFor(milano, "image.dpc_milano_today_criticality_map");
     assert.equal(preview.show_name, undefined);
+    assert.equal(preview.fit_mode, "contain");
     assert.deepEqual(picturesOf(milano.sections[3]), []);
     assert.deepEqual(picturesOf(milano.sections[1]), [
       [
