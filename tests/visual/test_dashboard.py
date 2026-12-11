@@ -14,7 +14,7 @@ from pytest_homeassistant_custom_component.test_util.aiohttp import (
 
 from custom_components.dpc.const import CONF_MUNICIPALITY
 from tests import setup_integration
-from tests.visual import LAPTOP, PHONE, UHD, differs, screenshot
+from tests.visual import IPAD_ZOOMED, LAPTOP, PHONE, UHD, differs, screenshot
 
 pytestmark = pytest.mark.visual
 
@@ -36,7 +36,7 @@ async def test_place(
     On a phone, one column, the place and then each day; on a laptop, the
     place, today and tomorrow side by side, the day after tomorrow below the
     place; on 4K, the same with today across two columns, its maps in the
-    first.
+    first; on an iPad zoomed out, as wide, three columns, today in one.
     """
     await setup_integration(hass, mock_config_entry)
 
@@ -47,5 +47,21 @@ async def test_place(
         )
         for width in (PHONE, LAPTOP, UHD)
     ]
+    # An iPad Air zoomed out to 75%, its sidebar collapsed: four columns with a
+    # mouse, three on its touch screen
+    problems.append(
+        differs(
+            "dashboard-ipad",
+            await screenshot(
+                browser,
+                frontend_url,
+                "/lovelace/roma",
+                token,
+                IPAD_ZOOMED,
+                stored={"dockedSidebar": "auto"},
+                touch=True,
+            ),
+        )
+    )
 
     assert not [problem for problem in problems if problem]

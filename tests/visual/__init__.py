@@ -2,24 +2,26 @@
 
 The Home Assistant of the tests serves its frontend, with the integration set
 up on the fixtures, to Chromium driven by Playwright, at the widths of a
-phone, a laptop and a 4K screen. Each screenshot is compared with its
-reference in ``screenshots/``; the ones that differ are written to
-``results/``, with the difference. They are not run by default: run them with
-``pytest -m visual``, and with ``UPDATE_SCREENSHOTS=1`` to write the
-references again, then look at each before committing it.
+phone, a laptop, an iPad zoomed out (a touch screen) and a 4K screen. Each
+screenshot is compared with its reference in ``screenshots/``; the ones that
+differ are written to ``results/``, with the difference. They are not run by
+default: run them with ``pytest -m visual``, and with ``UPDATE_SCREENSHOTS=1``
+to write the references again, then look at each before committing it.
 """
 
 from __future__ import annotations
 
+from collections.abc import AsyncGenerator
+from contextlib import asynccontextmanager
 from datetime import datetime
 from io import BytesIO
 import json
 import os
 from pathlib import Path
-from typing import Final
+from typing import Any, Final
 
 from PIL import Image, ImageChops
-from playwright.async_api import Browser, ConsoleMessage, Response, Route
+from playwright.async_api import Browser, ConsoleMessage, Page, Response, Route
 
 from tests import PUBLICATION_DAY
 
@@ -38,6 +40,10 @@ PHONE: Final = 390
 LAPTOP: Final = 1440
 """The width of a laptop: the place, today and tomorrow side by side, in
 the three columns of the view."""
+
+IPAD_ZOOMED: Final = round(1180 / 0.75)
+"""The width of an iPad Air in landscape (1180 x 820) zoomed out to 75% in
+Safari, 1573 px: as wide as a laptop, yet a touch screen, three columns."""
 
 UHD: Final = 2560
 """The width of a 4K screen scaled to 150% (3840 / 1.5): the four columns of
@@ -60,15 +66,25 @@ SHARE_TOLERANCE: Final = 0.002
 glyphs, not a card that moved (a tile is about 1% of a laptop page)."""
 
 
-async def screenshot(
-    browser: Browser, url: str, path: str, token: str, width: int
-) -> bytes:
-    """Return the screenshot of a page of Home Assistant, at a width.
+@asynccontextmanager
+async def opened(
+    browser: Browser,
+    url: str,
+    path: str,
+    token: str,
+    width: int,
+    *,
+    stored: dict[str, Any] | None = None,
+    touch: bool = False,
+) -> AsyncGenerator[Page]:
+    """Open a page of Home Assistant at a width, until its cards are drawn.
 
     Logged in with the token, at the time of the tests (``PUBLICATION_DAY``),
-    in English and in Italy. Only Home Assistant answers: the tiles of the map
-    would change from run to run. A console error, or an error of Home
-    Assistant (500), fails the test.
+    in English and in Italy, with the preferences of the frontend ``stored``
+    in the browser (as ``dockedSidebar``), on a touch screen with ``touch``
+    (its main pointer a finger: ``(pointer: coarse)``). Only Home Assistant
+    answers: the tiles of the map would change from run to run. A console
+    error, or an error of Home Assistant (500), fails the test.
     """
     context = await browser.new_context(
         viewport={"width": width, "height": HEIGHT},
@@ -76,6 +92,7 @@ async def screenshot(
         timezone_id="Europe/Rome",
         # The default theme follows the browser: dark, easier on the eyes
         color_scheme="dark",
+        has_touch=touch,
     )
     page = await context.new_page()
     errors: list[str] = []
@@ -109,16 +126,39 @@ async def screenshot(
         "expires": 4102444800000,
         "refresh_token": "",
     }
+    # Each value as the frontend stores it, in JSON
+    storage = {"hassTokens": tokens, **(stored or {})}
     await page.add_init_script(
-        f"localStorage.setItem('hassTokens', {json.dumps(json.dumps(tokens))});"
+        "".join(
+            f"localStorage.setItem({json.dumps(key)}, {json.dumps(json.dumps(value))});"
+            for key, value in storage.items()
+        )
     )
     await page.goto(f"{url}{path}")
     await page.wait_for_load_state("networkidle")
     await page.wait_for_timeout(SETTLE_MS)
-    image = await page.screenshot(full_page=True, animations="disabled", caret="hide")
+    yield page
     await context.close()
     assert not errors, errors
-    return image
+
+
+async def screenshot(
+    browser: Browser,
+    url: str,
+    path: str,
+    token: str,
+    width: int,
+    *,
+    stored: dict[str, Any] | None = None,
+    touch: bool = False,
+) -> bytes:
+    """Return the screenshot of a whole page of Home Assistant (``opened``)."""
+    async with opened(
+        browser, url, path, token, width, stored=stored, touch=touch
+    ) as page:
+        return await page.screenshot(
+            full_page=True, animations="disabled", caret="hide"
+        )
 
 
 def differs(name: str, image: bytes) -> str | None:

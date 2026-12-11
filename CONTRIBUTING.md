@@ -116,7 +116,9 @@ pytest -m visual                           # the dashboard and the cards in Chro
 A change to the dashboard or the cards changes their screenshots
 (`tests/visual/screenshots/`): write them again with
 `UPDATE_SCREENSHOTS=1 pytest -m visual`, look at each, and commit them with
-the change.
+the change. `tests/visual/test_layouts.py` checks the columns of the dashboard
+on every screen of `tests/visual/devices.py`, with each state of the sidebar,
+with a mouse and on a touch screen.
 
 Your editor follows `.editorconfig` for the rest: LF, UTF-8 and the
 indentation of each kind of file.

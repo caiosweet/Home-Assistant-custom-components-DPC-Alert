@@ -69,7 +69,9 @@ custom_components/dpc/
 tests/               pytest-homeassistant-custom-component, DPC mocked with fixtures
 tests/frontend/      node:test tests of the dashboard strategy and the cards
 tests/visual/        the dashboard and the cards on the frontend of the tests, in
-                     Chromium, compared with the screenshots of screenshots/
+                     Chromium, compared with the screenshots of screenshots/;
+                     test_layouts.py, the columns of the dashboard on every
+                     screen of devices.py
 scripts/translations.py  writes the texts of aiodpc into the translations
 release.sh           releases, run by the maintainer
 CONTRIBUTING.md      the guide for contributors: keep its checks and rules in
@@ -267,6 +269,15 @@ Users' automations and dashboards depend on what the integration exposes.
   with `UPDATE_SCREENSHOTS=1`, look at each, and commit them with the change.
   The ones that differ are written to `tests/visual/results/` (ignored), with
   the difference.
+- `tests/visual/test_layouts.py` opens the dashboard on the width of every
+  device of Chrome DevTools, in both orientations, of the desktops and of an
+  iPad Air zoomed out to 75 % (`devices.py`), with the sidebar open, collapsed
+  and hidden, with a mouse and on a touch screen: the sections must take every
+  column Home Assistant shows, up to four with a mouse and three on a touch
+  screen, without a hole or a section wider than the view, with today across
+  two columns only when the view has four. The dashboard counts the columns as
+  Home Assistant does (`wideScreen`), beside the sidebar of the user
+  (`dockedSidebar`).
 
 ## aiodpc
 
