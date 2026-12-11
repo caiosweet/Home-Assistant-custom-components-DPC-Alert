@@ -8,6 +8,18 @@ that followed them.
 
 ## [Unreleased]
 
+### Changed
+
+- Requires aiodpc 0.12.1.
+
+### Fixed
+
+- The legend below a drawn map can be read in the DPC Alert dashboard and in
+  the maps card: it is drawn 1.5 times as large, across two thirds of the
+  map rather than its whole width, as a map is shown at about half the size
+  it is drawn. 2026.12.3 drew it with aiodpc 0.12.0, at a size meant for a
+  map shown whole.
+
 ## [2026.12.3] - 2026-12-11
 
 ### Breaking changes
@@ -54,7 +66,7 @@ that followed them.
 
 ### Changed
 
-- Requires aiodpc 0.12.1.
+- Requires aiodpc 0.12.0.
 - The maps card shows all three days by default: the day after tomorrow has a
   vigilance map when it is drawn.
 - The diagnostics leave out the address and the token of the maps, as the
