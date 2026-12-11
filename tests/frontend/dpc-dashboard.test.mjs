@@ -53,15 +53,12 @@ function portuguese(hass) {
   };
 }
 
-/**
- * Return the cards of the grids two by two, in their stack, and of a row of
- * maps; any other card itself.
- */
+/** Return the cards of the grids two by two, in their stack; any other card itself. */
 const inGrid = (card) => {
   if (card.type === "vertical-stack" && card.cards[0]?.type === "grid") {
     return card.cards.flatMap((grid) => grid.cards);
   }
-  return card.type === "horizontal-stack" ? card.cards : [card];
+  return [card];
 };
 
 /** Return the cards of the sections of a view in one column, those two by two too. */
@@ -668,19 +665,23 @@ describe("view of a place", () => {
     // below, side by side too
     const [mapRow, legendRow, phenomena] = maps.cards;
     assert.deepEqual(
-      [mapRow, legendRow].map((row) => [row.type, entitiesOf(row.cards)]),
+      [mapRow, legendRow].map((row) => [row.type, row.columns, row.square, entitiesOf(row.cards)]),
       [
         [
-          "horizontal-stack",
+          "grid",
+          2,
+          false,
           ["image.dpc_roma_today_criticality_map", "image.dpc_roma_today_vigilance_map"],
         ],
         [
-          "horizontal-stack",
+          "grid",
+          2,
+          false,
           ["image.dpc_roma_today_criticality_legend", "image.dpc_roma_today_vigilance_legend"],
         ],
       ],
     );
-    // Each hidden without data, the other taking the whole row
+    // Each hidden without data, the other keeping its half of the row
     for (const picture of [...mapRow.cards, ...legendRow.cards]) {
       assert.equal(picture.fit_mode, "contain");
       assert.equal(picture.grid_options, undefined);
@@ -821,24 +822,25 @@ describe("view of a place", () => {
   it("shows the maps of a day with both on top, then its cards two by two", () => {
     const view = generateView({ device_id: "roma" }, homeAssistant());
     const today = inOneColumn(view)[1];
-    const [heading, mapRow, legendRow, phenomena, tiles, ...others] = today.cards;
+    const [heading, pictures, phenomena, tiles, ...others] = today.cards;
+    const [mapRow, legendRow] = pictures.cards;
     const entitiesOf = (cards) => [...new Set(cards.map((card) => card.entity))];
 
     assert.equal(heading.heading, "Today");
     assert.deepEqual(others, []);
-    // The maps side by side across the section, then their legends, then the
-    // phenomena, whatever banners show
+    // The maps across the section, each in half of it, even while the other
+    // is hidden; then their legends, then the phenomena
     assert.deepEqual(
-      [mapRow, legendRow].map((row) => [row.type, row.grid_options, entitiesOf(row.cards)]),
+      [pictures.type, pictures.grid_options, pictures.cards.length],
+      ["vertical-stack", { columns: 12 }, 2],
+    );
+    assert.deepEqual(
+      [mapRow, legendRow].map((row) => [row.type, row.columns, entitiesOf(row.cards)]),
       [
+        ["grid", 2, ["image.dpc_roma_today_criticality_map", "image.dpc_roma_today_vigilance_map"]],
         [
-          "horizontal-stack",
-          { columns: 12 },
-          ["image.dpc_roma_today_criticality_map", "image.dpc_roma_today_vigilance_map"],
-        ],
-        [
-          "horizontal-stack",
-          { columns: 12 },
+          "grid",
+          2,
           ["image.dpc_roma_today_criticality_legend", "image.dpc_roma_today_vigilance_legend"],
         ],
       ],

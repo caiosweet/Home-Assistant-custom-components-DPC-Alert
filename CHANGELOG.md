@@ -8,6 +8,12 @@ that followed them.
 
 ## [Unreleased]
 
+### Fixed
+
+- In the DPC Alert dashboard, a map of a day whose other map has no data,
+  as often a map of DPC, takes half of the day, as wide as two tiles side by
+  side, rather than all of it.
+
 ## [2026.12.9] - 2026-12-11
 
 ### Changed

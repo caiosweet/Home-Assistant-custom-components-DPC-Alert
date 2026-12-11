@@ -1010,7 +1010,7 @@ function dayCards(hass, place, day) {
  * below, and the phenomena near the place on a map, at the top; then, two by
  * two, the alert and the criticality, the risks, each banner beside its
  * level, the precipitation and the number of phenomena. A map without data
- * is hidden, and the other takes the whole row.
+ * is hidden, and the other keeps its half of the row.
  *
  * With a single map, such as the day after tomorrow, or none: the alert, the
  * criticality and the risks two by two; the map beside the cards that follow
@@ -1028,8 +1028,7 @@ export function daySection(hass, place, day) {
       type: "grid",
       cards: [
         heading,
-        ...sideBySide(maps),
-        ...sideBySide(legends),
+        ...twoByTwo(maps, legends),
         ...(phenomena ? [phenomena] : []),
         ...twoByTwo(summary, [...risks, ...tiles]),
       ],
@@ -1062,6 +1061,22 @@ function unsized({ grid_options, ...card }) {
 }
 
 /**
+ * Return a grid card of two columns for each group of cards that has any.
+ *
+ * Each card takes half of the grid, whatever cards are hidden: a map without
+ * data leaves its half empty, and the other map stays as wide as the tiles.
+ * The cards of a row are as tall as each other, the maps shown whole.
+ *
+ * @param {...Card[]} groups
+ * @returns {Card[]}
+ */
+function halves(...groups) {
+  return groups
+    .filter((cards) => cards.length)
+    .map((cards) => ({ type: "grid", columns: 2, square: false, cards: cards.map(unsized) }));
+}
+
+/**
  * Return groups of cards two by two, as wide as each other, across a column
  * of the view, each group starting a row; none without cards.
  *
@@ -1073,9 +1088,7 @@ function unsized({ grid_options, ...card }) {
  * @returns {Card[]}
  */
 function twoByTwo(...groups) {
-  const grids = groups
-    .filter((cards) => cards.length)
-    .map((cards) => ({ type: "grid", columns: 2, square: false, cards: cards.map(unsized) }));
+  const grids = halves(...groups);
   if (!grids.length) {
     return [];
   }
@@ -1095,29 +1108,6 @@ function twoByTwo(...groups) {
  */
 function builtOnlyOn(screen, card) {
   return { type: "conditional", conditions: screen, card };
-}
-
-/**
- * Return pictures side by side, in a horizontal stack; none without pictures.
- *
- * The stack makes each as tall as the tallest, as a row of a section does: a
- * map shows whole in it, its paper around it. A picture without data is
- * hidden, and the other takes the whole row.
- *
- * @param {Card[]} pictures
- * @returns {Card[]}
- */
-function sideBySide(pictures) {
-  if (!pictures.length) {
-    return [];
-  }
-  return [
-    {
-      type: "horizontal-stack",
-      cards: pictures.map(unsized),
-      grid_options: { columns: SECTION_GRID_COLUMNS },
-    },
-  ];
 }
 
 /**
@@ -1148,8 +1138,7 @@ export function wideDaySection(hass, place, day, screen) {
       {
         type: "vertical-stack",
         cards: [
-          ...sideBySide(maps),
-          ...sideBySide(legends),
+          ...halves(maps, legends),
           ...(phenomena
             ? [
                 builtOnlyOn(screen, {

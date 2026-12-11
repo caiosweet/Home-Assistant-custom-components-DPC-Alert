@@ -36,7 +36,7 @@ async def test_place(
     On a phone, one column, the place and then each day; on a laptop, the
     place, today and tomorrow side by side, the day after tomorrow below the
     place; on 4K, the same with today across two columns, its maps in the
-    second.
+    first.
     """
     await setup_integration(hass, mock_config_entry)
 
