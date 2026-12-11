@@ -173,9 +173,9 @@ Users' automations and dashboards depend on what the integration exposes.
   once for all places that show it, and keeps the last `DRAWINGS_KEPT`. The
   map card can ask for another frame or legend: `DpcDrawnMapView`
   (`DRAWN_MAP_URL`) draws it, authenticated like the image of the entity.
-  aiodpc draws the legend for a map shown at about half its width: the
-  dashboard and the map card show a drawn map with its legend as wide as
-  their section or card.
+  The dashboard and the map card show the drawn maps side by side, as the
+  maps of DPC; a click on one shows it large, where its legend reads: the dialog shows an
+  image at its size, so a drawn map is shown no taller than `SHOWN_HEIGHT`.
 
 ## Home Assistant conventions
 

@@ -296,6 +296,13 @@ card in a column of a sections view, on a phone or a computer, so that their
 texts keep about their size, 13 pixels in aiodpc, rather than shrink with the
 700 pixels of the maps."""
 
+SHOWN_HEIGHT: Final = 600
+"""Height a drawn map is shown at in the dialog of its entity, in pixels: the
+dialog shows an image at its size and scrolls when it is taller than the
+window, and leaves an image about 680 pixels in a window 900 pixels tall, as
+on a laptop. The map keeps its pixels, sharp at any size; the cards size it
+to themselves."""
+
 DRAWINGS_KEPT: Final = 32
 """Drawn maps kept for the places and the map cards: about 100 kB each; each
 place draws one for each map and day, and a card that frames it otherwise

@@ -52,7 +52,6 @@
  * @property {string} entity Its image entity: the preview of DPC or the map
  *   the integration draws, as the place chooses.
  * @property {boolean} drawn Whether the integration draws it.
- * @property {string} [legend] The image entity of its legend, drawn on its own.
  */
 
 /** The integration whose entities the dashboard shows. */
@@ -684,12 +683,11 @@ export function tile(hass, entity, options = {}) {
 
 /**
  * Return the picture of a map of a day: the preview of DPC named in the
- * language of the user, beside the other; what the integration draws (a map,
- * a legend) as wide as the section, so that its legend can be read, and
- * without a name, which would cover the legend.
+ * language of the user, what the integration draws (a map, a legend) without
+ * a name, which would cover the legend.
  *
  * @param {Hass} hass
- * @param {Omit<DayMap, "legend">} map
+ * @param {DayMap} map
  * @returns {Card}
  */
 function mapPicture(hass, { entity, drawn }) {
@@ -700,7 +698,7 @@ function mapPicture(hass, { entity, drawn }) {
     ...(name ? { name } : {}),
     ...(drawn ? { show_name: false } : {}),
     show_state: false,
-    grid_options: { columns: drawn ? 12 : 6 },
+    grid_options: { columns: 6 },
     visibility: [withData(entity)],
   };
 }
@@ -852,11 +850,10 @@ export function placeSection(hass, place) {
  * map, then the level of each risk, the precipitation and the number of
  * phenomena.
  *
- * The previews of DPC come right after cards as wide as the section, so that
- * the two start a row together, rather than one of them filling the room a
- * smaller card left. While only one shows, the cards that follow the maps are
- * stacked beside it. The maps the integration draws are as wide as the
- * section, each followed by its legend when it is drawn on its own.
+ * The maps come right after cards as wide as the section, so that the two maps
+ * of the bulletins start a row together, rather than one of them filling the
+ * room a smaller card left. While only one map shows, the cards that follow
+ * the maps are stacked beside it.
  *
  * @param {Hass} hass
  * @param {Place} place
@@ -872,15 +869,18 @@ export function daySection(hass, place, day) {
     ["criticality", "vigilance"].flatMap((kind) => {
       const drawn = entity("image", `${kind}_drawn_map`);
       if (drawn) {
-        const legend = entity("image", `${kind}_legend`);
-        return [{ entity: drawn, drawn: true, ...(legend ? { legend } : {}) }];
+        return [{ entity: drawn, drawn: true }];
       }
       const preview = entity("image", `${kind}_map`);
       return preview ? [{ entity: preview, drawn: false }] : [];
     })
   );
-  // Side by side, the previews of DPC have the cards that follow beside the only one shown
-  const previews = maps.flatMap((map) => (map.drawn ? [] : [map.entity]));
+  const mapEntities = maps.map((map) => map.entity);
+  // Drawn too, below the maps, each under its own
+  const legends = ["criticality", "vigilance"].flatMap((kind) => {
+    const legend = entity("image", `${kind}_legend`);
+    return legend ? [mapPicture(hass, { entity: legend, drawn: true })] : [];
+  });
   const afterMaps = [
     ...RISK_SENSORS.flatMap((key) =>
       coloredTile(hass, entity("sensor", `${key}_level`), ALERT_COLORS, {
@@ -909,11 +909,9 @@ export function daySection(hass, place, day) {
       ...coloredTile(hass, entity("sensor", "criticality"), CRITICALITY_COLORS, {
         grid_options: { columns: 12 },
       }),
-      ...maps.flatMap(({ legend, ...map }) => [
-        mapPicture(hass, map),
-        ...(legend ? [mapPicture(hass, { entity: legend, drawn: true })] : []),
-      ]),
-      ...stackedBesideOneMap(previews, afterMaps),
+      ...maps.map((map) => mapPicture(hass, map)),
+      ...stackedBesideOneMap(mapEntities, afterMaps),
+      ...legends,
       ...(phenomena.length
         ? [
             {
@@ -924,7 +922,7 @@ export function daySection(hass, place, day) {
             },
           ]
         : []),
-      ...inGridUnlessOneMap(previews, afterMaps),
+      ...inGridUnlessOneMap(mapEntities, afterMaps),
     ],
   };
 }

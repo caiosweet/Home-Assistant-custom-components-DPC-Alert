@@ -8,6 +8,22 @@ that followed them.
 
 ## [Unreleased]
 
+### Changed
+
+- Requires aiodpc 0.12.3.
+- The DPC Alert dashboard and the maps card show the drawn maps side by side
+  again, as the maps of DPC, rather than each as wide as the day or the card:
+  a click on a map shows it large, where its legend reads.
+
+### Fixed
+
+- A drawn map opened from the dashboard or a card fits the window, legend
+  included, rather than scrolling: it is shown no taller than 600 pixels,
+  as sharp, and a map with a long legend shrinks a little to leave it room.
+- The legend below a drawn map narrower than the others, such as of a region
+  taller than wide (Piedmont), has their columns, rather than a single tall
+  column: it is laid out as on every other map and scaled to it.
+
 ## [2026.12.4] - 2026-12-11
 
 ### Changed
