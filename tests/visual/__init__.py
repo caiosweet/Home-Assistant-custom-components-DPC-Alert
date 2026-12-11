@@ -40,8 +40,8 @@ LAPTOP: Final = 1440
 the three columns of the view."""
 
 UHD: Final = 2560
-"""The width of a 4K screen scaled to 150% (3840 / 1.5): the three columns
-of the view at most, as on a laptop."""
+"""The width of a 4K screen scaled to 150% (3840 / 1.5): the four columns of
+the view, today across two."""
 
 HEIGHT: Final = 1200
 """The height of the window; the screenshot takes the whole page."""

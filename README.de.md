@@ -126,6 +126,7 @@ Es hat einen Tab für jeden Ort, mit den Stufen in den Farben der Warnkarte des 
 - **Der Ort**: seine höchste Warnung und sein höchster Niederschlag, seine Gebiete, wann jedes Bulletin veröffentlicht wurde und bis wann es gilt.
 - **Jeder Tag**, den er anzeigt: die Warnung mit den Risiken auf dieser Stufe; das Gefährdungspotenzial; ein Banner für jedes Risiko ab der Mindestwarnstufe, in der Farbe seiner Stufe, neben der Stufe des Risikos (ohne die Sensoren eine Kachel für jedes Risiko, an oder aus); die Karten der Bulletins und ihre Legenden, wenn sie Entitäten sind; die Phänomene des Tages auf einer Karte; die Stufe jedes Risikos; der erwartete Niederschlag und die Anzahl der Phänomene. Mit den Karten beider Bulletins stehen die Karten zuerst.
 - **Übermorgen**, mit seiner Wetterlagekarte, wenn sie gezeichnet wird: unter dem Ort auf einem breiten Bildschirm, nach morgen auf einem schmaleren.
+- **Heute**, auf einem sehr breiten Bildschirm wie einem 4K-Bildschirm, mit einer Maus: über zwei Spalten, seine Karten in der ersten und seine Kacheln in der zweiten.
 
 <img src="https://raw.githubusercontent.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/main/assets/images/dashboard.png" alt="Das Dashboard DPC Alert von Torino: der Ort, heute und morgen" width="100%">
 
