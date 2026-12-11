@@ -8,6 +8,10 @@ that followed them.
 
 ## [Unreleased]
 
+### Added
+
+- Visual tests for the dashboard layout across desktop and tablet screen sizes.
+
 ## [2026.12.12] - 2026-12-12
 
 ### Fixed
