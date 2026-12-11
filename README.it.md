@@ -102,6 +102,7 @@ Un luogo prende il nome dalla sua zona di allerta, e il suo dispositivo dal suo 
    - **Legenda sulla mappa**: sotto ogni mappa disegnata, con solo ciò che mostra (attivata, se non scegli altro).
    - **Entità della legenda**: la legenda di ogni mappa disegnata anche come entità a sé, per una scheda a sé (disattivata, se non scegli altro).
    - **Raggio sulle mappe disegnate**: il cerchio del raggio dei fenomeni sulle mappe di vigilanza disegnate (disattivato, se non scegli altro).
+   - **Altezza della mappa aperta**: l'altezza, in pixel, a cui si apre una mappa disegnata con un clic, al massimo (900, se non scegli altro, quella delle mappe del DPC). Abbassala se lo schermo è più piccolo e la mappa scorre.
 4. **Allerte**:
    - **Livello minimo di allerta**: allerta gialla (predefinita), arancione o rossa. Il sensore binario di ogni rischio si accende da questo livello in su.
    - **Raggio dei fenomeni** (km, predefinito 50).

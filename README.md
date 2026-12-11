@@ -102,6 +102,7 @@ A place is named after its alert zone, and its device after its municipality: fo
    - **Legend on the map**: below each drawn map, with only what it shows (on by default).
    - **Legend entity**: the legend of each drawn map as an entity of its own too, for a card of its own (off by default).
    - **Radius on the drawn maps**: the circle of the radius of the phenomena on the drawn vigilance maps (off by default).
+   - **Height of an opened map**: the height, in pixels, a drawn map opens at when clicked, at most (default 900, that of the DPC maps). Lower it if your screen is smaller and the map scrolls.
 4. **Alerts**:
    - **Minimum level of warning**: yellow (default), orange or red alert. The binary sensor of each risk turns on from this level up.
    - **Radius of the phenomena** (km, default 50).

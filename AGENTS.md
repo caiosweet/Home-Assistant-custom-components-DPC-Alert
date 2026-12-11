@@ -175,7 +175,8 @@ Users' automations and dashboards depend on what the integration exposes.
   (`DRAWN_MAP_URL`) draws it, authenticated like the image of the entity.
   The dashboard and the map card show the drawn maps side by side, as the
   maps of DPC; a click on one shows it large, where its legend reads: the dialog shows an
-  image at its size, so a drawn map is shown no taller than `SHOWN_HEIGHT`.
+  image at its size, so a drawn map is shown no taller than the height its
+  place chooses (`CONF_MAP_HEIGHT`, `DEFAULT_MAP_HEIGHT`).
   aiodpc draws the maps dark where Home Assistant is dark (its `color-scheme`).
 
 ## Home Assistant conventions

@@ -61,14 +61,16 @@
                     "map_frame": "Area of the drawn maps",
                     "map_legend": "Legend on the map",
                     "map_legend_entity": "Legend entity",
-                    "map_radius": "Radius on the drawn maps"
+                    "map_radius": "Radius on the drawn maps",
+                    "map_height": "Height of an opened map"
                 },
                 "data_description": {
                     "map_source": "The DPC maps show Italy, today and tomorrow; the drawn maps are framed around the place, on each of its days.",
                     "map_frame": "The drawn maps show Italy, the zone of the bulletin (the alert zone on the criticality maps, the vigilance zone on the vigilance maps), or the province or region of the place, with its border.",
                     "map_legend": "The drawn maps have their legend below them, with only what they show.",
                     "map_legend_entity": "The legend of each drawn map is an entity of its own too, for a card of its own.",
-                    "map_radius": "The drawn vigilance maps show the circle of the radius of the phenomena."
+                    "map_radius": "The drawn vigilance maps show the circle of the radius of the phenomena.",
+                    "map_height": "The height, in pixels, a drawn map opens at when clicked, at most: 900 is that of the DPC maps. Lower, it fits a smaller screen without scrolling."
                 }
             },
             "alerts": {
@@ -140,14 +142,16 @@
                     "map_frame": "Area of the drawn maps",
                     "map_legend": "Legend on the map",
                     "map_legend_entity": "Legend entity",
-                    "map_radius": "Radius on the drawn maps"
+                    "map_radius": "Radius on the drawn maps",
+                    "map_height": "Height of an opened map"
                 },
                 "data_description": {
                     "map_source": "The DPC maps show Italy, today and tomorrow; the drawn maps are framed around the place, on each of its days.",
                     "map_frame": "The drawn maps show Italy, the zone of the bulletin (the alert zone on the criticality maps, the vigilance zone on the vigilance maps), or the province or region of the place, with its border.",
                     "map_legend": "The drawn maps have their legend below them, with only what they show.",
                     "map_legend_entity": "The legend of each drawn map is an entity of its own too, for a card of its own.",
-                    "map_radius": "The drawn vigilance maps show the circle of the radius of the phenomena."
+                    "map_radius": "The drawn vigilance maps show the circle of the radius of the phenomena.",
+                    "map_height": "The height, in pixels, a drawn map opens at when clicked, at most: 900 is that of the DPC maps. Lower, it fits a smaller screen without scrolling."
                 }
             },
             "alerts": {

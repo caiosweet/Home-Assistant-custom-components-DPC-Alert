@@ -102,6 +102,7 @@ Un lieu porte le nom de sa zone d'alerte, et son appareil celui de sa commune : 
    - **Légende sur la carte** : sous chaque carte dessinée, avec seulement ce qu'elle montre (activée par défaut).
    - **Entité de la légende** : la légende de chaque carte dessinée aussi comme une entité à part, pour une carte à part (désactivée par défaut).
    - **Rayon sur les cartes dessinées** : le cercle du rayon des phénomènes sur les cartes de vigilance dessinées (désactivé par défaut).
+   - **Hauteur de la carte ouverte** : la hauteur, en pixels, à laquelle une carte dessinée s'ouvre d'un clic, au plus (900 par défaut, celle des cartes du DPC). Baissez-la si votre écran est plus petit et que la carte défile.
 4. **Alertes** :
    - **Niveau d'alerte minimal** : alerte jaune (par défaut), orange ou rouge. Le capteur binaire de chaque risque s'active à partir de ce niveau.
    - **Rayon des phénomènes** (km, 50 par défaut).

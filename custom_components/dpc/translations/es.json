@@ -61,14 +61,16 @@
                     "map_frame": "Área de los mapas dibujados",
                     "map_legend": "Leyenda en el mapa",
                     "map_legend_entity": "Entidad de la leyenda",
-                    "map_radius": "Radio en los mapas dibujados"
+                    "map_radius": "Radio en los mapas dibujados",
+                    "map_height": "Altura del mapa abierto"
                 },
                 "data_description": {
                     "map_source": "Los mapas del DPC muestran Italia, hoy y mañana; los mapas dibujados se encuadran en el lugar, en cada uno de sus días.",
                     "map_frame": "Los mapas dibujados muestran Italia, la zona del boletín (la zona de alerta en los mapas de criticidad, la zona de vigilancia en los mapas de vigilancia), o la provincia o la región del lugar, con su frontera.",
                     "map_legend": "Los mapas dibujados tienen la leyenda debajo, solo con lo que muestran.",
                     "map_legend_entity": "La leyenda de cada mapa dibujado es también una entidad propia, para una tarjeta propia.",
-                    "map_radius": "Los mapas de vigilancia dibujados muestran el círculo del radio de los fenómenos."
+                    "map_radius": "Los mapas de vigilancia dibujados muestran el círculo del radio de los fenómenos.",
+                    "map_height": "La altura, en píxeles, con la que se abre un mapa dibujado al hacer clic, como máximo: 900 es la de los mapas del DPC. Más baja, cabe en una pantalla más pequeña sin desplazarse."
                 }
             },
             "alerts": {
@@ -140,14 +142,16 @@
                     "map_frame": "Área de los mapas dibujados",
                     "map_legend": "Leyenda en el mapa",
                     "map_legend_entity": "Entidad de la leyenda",
-                    "map_radius": "Radio en los mapas dibujados"
+                    "map_radius": "Radio en los mapas dibujados",
+                    "map_height": "Altura del mapa abierto"
                 },
                 "data_description": {
                     "map_source": "Los mapas del DPC muestran Italia, hoy y mañana; los mapas dibujados se encuadran en el lugar, en cada uno de sus días.",
                     "map_frame": "Los mapas dibujados muestran Italia, la zona del boletín (la zona de alerta en los mapas de criticidad, la zona de vigilancia en los mapas de vigilancia), o la provincia o la región del lugar, con su frontera.",
                     "map_legend": "Los mapas dibujados tienen la leyenda debajo, solo con lo que muestran.",
                     "map_legend_entity": "La leyenda de cada mapa dibujado es también una entidad propia, para una tarjeta propia.",
-                    "map_radius": "Los mapas de vigilancia dibujados muestran el círculo del radio de los fenómenos."
+                    "map_radius": "Los mapas de vigilancia dibujados muestran el círculo del radio de los fenómenos.",
+                    "map_height": "La altura, en píxeles, con la que se abre un mapa dibujado al hacer clic, como máximo: 900 es la de los mapas del DPC. Más baja, cabe en una pantalla más pequeña sin desplazarse."
                 }
             },
             "alerts": {

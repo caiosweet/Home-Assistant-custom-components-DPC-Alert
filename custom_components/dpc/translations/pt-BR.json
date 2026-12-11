@@ -61,14 +61,16 @@
                     "map_frame": "Área dos mapas desenhados",
                     "map_legend": "Legenda no mapa",
                     "map_legend_entity": "Entidade da legenda",
-                    "map_radius": "Raio nos mapas desenhados"
+                    "map_radius": "Raio nos mapas desenhados",
+                    "map_height": "Altura do mapa aberto"
                 },
                 "data_description": {
                     "map_source": "Os mapas do DPC mostram a Itália, hoje e amanhã; os mapas desenhados são enquadrados no local, em cada um dos seus dias.",
                     "map_frame": "Os mapas desenhados mostram a Itália, a zona do boletim (a zona de alerta nos mapas de criticidade, a zona de vigilância nos mapas de vigilância), ou a província ou a região do local, com a sua fronteira.",
                     "map_legend": "Os mapas desenhados têm a legenda abaixo, só com o que mostram.",
                     "map_legend_entity": "A legenda de cada mapa desenhado é também uma entidade própria, para um cartão próprio.",
-                    "map_radius": "Os mapas de vigilância desenhados mostram o círculo do raio dos fenômenos."
+                    "map_radius": "Os mapas de vigilância desenhados mostram o círculo do raio dos fenômenos.",
+                    "map_height": "A altura, em pixels, em que um mapa desenhado abre ao ser clicado, no máximo: 900 é a dos mapas do DPC. Menor, cabe em uma tela menor sem rolar."
                 }
             },
             "alerts": {
@@ -140,14 +142,16 @@
                     "map_frame": "Área dos mapas desenhados",
                     "map_legend": "Legenda no mapa",
                     "map_legend_entity": "Entidade da legenda",
-                    "map_radius": "Raio nos mapas desenhados"
+                    "map_radius": "Raio nos mapas desenhados",
+                    "map_height": "Altura do mapa aberto"
                 },
                 "data_description": {
                     "map_source": "Os mapas do DPC mostram a Itália, hoje e amanhã; os mapas desenhados são enquadrados no local, em cada um dos seus dias.",
                     "map_frame": "Os mapas desenhados mostram a Itália, a zona do boletim (a zona de alerta nos mapas de criticidade, a zona de vigilância nos mapas de vigilância), ou a província ou a região do local, com a sua fronteira.",
                     "map_legend": "Os mapas desenhados têm a legenda abaixo, só com o que mostram.",
                     "map_legend_entity": "A legenda de cada mapa desenhado é também uma entidade própria, para um cartão próprio.",
-                    "map_radius": "Os mapas de vigilância desenhados mostram o círculo do raio dos fenômenos."
+                    "map_radius": "Os mapas de vigilância desenhados mostram o círculo do raio dos fenômenos.",
+                    "map_height": "A altura, em pixels, em que um mapa desenhado abre ao ser clicado, no máximo: 900 é a dos mapas do DPC. Menor, cabe em uma tela menor sem rolar."
                 }
             },
             "alerts": {

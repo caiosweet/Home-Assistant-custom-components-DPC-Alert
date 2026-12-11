@@ -35,6 +35,7 @@ from custom_components.dpc.config_flow import CONF_ENTITIES
 from custom_components.dpc.const import (
     CONF_DAYS,
     CONF_MAP_FRAME,
+    CONF_MAP_HEIGHT,
     CONF_MAP_LEGEND,
     CONF_MAP_LEGEND_ENTITY,
     CONF_MAP_RADIUS,
@@ -77,6 +78,8 @@ NEW_PLACE_OPTIONS = {
     CONF_MAP_LEGEND: True,
     CONF_MAP_LEGEND_ENTITY: False,
     CONF_MAP_RADIUS: False,
+    # As tall as the maps of DPC when opened
+    CONF_MAP_HEIGHT: 900,
     CONF_WARNING_LEVEL: 2,
     CONF_RADIUS: 50.0,
     CONF_SCAN_INTERVAL: 30,
@@ -225,6 +228,7 @@ async def test_map_flow(hass: HomeAssistant, mock_setup_entry: AsyncMock) -> Non
             CONF_MAP_LEGEND,
             CONF_MAP_LEGEND_ENTITY,
             CONF_MAP_RADIUS,
+            CONF_MAP_HEIGHT,
         )
     } == {
         CONF_MAP_SOURCE: "drawn",
@@ -232,6 +236,15 @@ async def test_map_flow(hass: HomeAssistant, mock_setup_entry: AsyncMock) -> Non
         CONF_MAP_LEGEND: True,
         CONF_MAP_LEGEND_ENTITY: False,
         CONF_MAP_RADIUS: False,
+        CONF_MAP_HEIGHT: 900,
+    }
+    # In pixels, from a phone to a 4K screen
+    assert selector_config(result, CONF_MAP_HEIGHT) == {
+        "min": 300,
+        "max": 2000,
+        "step": 10,
+        "unit_of_measurement": "px",
+        "mode": "box",
     }
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
 
@@ -571,11 +584,17 @@ async def test_options_maps(
         CONF_MAP_LEGEND: False,
         CONF_MAP_LEGEND_ENTITY: True,
         CONF_MAP_RADIUS: True,
+        CONF_MAP_HEIGHT: 700,
     }
-    result = await hass.config_entries.options.async_configure(result["flow_id"], maps)
+    result = await hass.config_entries.options.async_configure(
+        # The selector gives a number; the options keep whole pixels
+        result["flow_id"],
+        maps | {CONF_MAP_HEIGHT: 700.0},
+    )
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert mock_config_entry.options == {**others, **maps}
+    assert isinstance(mock_config_entry.options[CONF_MAP_HEIGHT], int)
 
     # Shown again with the options saved
     result = await open_options(hass, mock_config_entry, "maps")

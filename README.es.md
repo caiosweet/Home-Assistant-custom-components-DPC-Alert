@@ -102,6 +102,7 @@ Un lugar toma el nombre de su zona de alerta, y su dispositivo, el de su municip
    - **Leyenda en el mapa**: debajo de cada mapa dibujado, solo con lo que muestra (activada por defecto).
    - **Entidad de la leyenda**: la leyenda de cada mapa dibujado también como una entidad propia, para una tarjeta propia (desactivada por defecto).
    - **Radio en los mapas dibujados**: el círculo del radio de los fenómenos en los mapas de vigilancia dibujados (desactivado por defecto).
+   - **Altura del mapa abierto**: la altura, en píxeles, con la que se abre un mapa dibujado al hacer clic, como máximo (900 por defecto, la de los mapas del DPC). Bájala si tu pantalla es más pequeña y el mapa se desplaza.
 4. **Alertas**:
    - **Nivel mínimo de alerta**: alerta amarilla (por defecto), naranja o roja. El sensor binario de cada riesgo se activa a partir de este nivel.
    - **Radio de los fenómenos** (km, 50 por defecto).

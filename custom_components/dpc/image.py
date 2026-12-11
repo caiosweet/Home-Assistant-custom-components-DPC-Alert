@@ -28,7 +28,6 @@ from .const import (
     LEGEND_WIDTH,
     LOGGER,
     MAP_DAYS,
-    SHOWN_HEIGHT,
     MapSource,
     PlaceDay,
 )
@@ -395,7 +394,7 @@ class DpcDrawnMapImage(_DpcDrawingImage):
         if self._drawing is None:
             return None
         legend = self._language if self._place.maps.legend else None
-        return self._drawing.svg(legend, shown_height=SHOWN_HEIGHT).encode()
+        return self._drawing.svg(legend, shown_height=self._place.maps.height).encode()
 
     async def async_image_in(
         self, frame: MapFrame, legend: Language | None
@@ -410,7 +409,7 @@ class DpcDrawnMapImage(_DpcDrawingImage):
         drawing = await self._bulletins.drawing(drawn_map)
         if drawing is None:
             return None
-        return drawing.svg(legend, shown_height=SHOWN_HEIGHT).encode()
+        return drawing.svg(legend, shown_height=self._place.maps.height).encode()
 
 
 class DpcLegendImage(_DpcDrawingImage):

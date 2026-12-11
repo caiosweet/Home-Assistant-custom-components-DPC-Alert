@@ -102,6 +102,7 @@ Ein Ort wird nach seinem Warngebiet benannt und sein Gerät nach seiner Gemeinde
    - **Legende auf der Karte**: unter jeder gezeichneten Karte, nur mit dem, was sie zeigt (standardmäßig an).
    - **Entität der Legende**: die Legende jeder gezeichneten Karte auch als eigene Entität, für eine eigene Karte im Dashboard (standardmäßig aus).
    - **Radius auf den gezeichneten Karten**: der Kreis des Radius der Phänomene auf den gezeichneten Wetterlagekarten (standardmäßig aus).
+   - **Höhe der geöffneten Karte**: die Höhe in Pixeln, in der sich eine gezeichnete Karte per Klick höchstens öffnet (standardmäßig 900, die der Karten des DPC). Verringere sie, wenn dein Bildschirm kleiner ist und die Karte scrollt.
 4. **Warnungen**:
    - **Mindestwarnstufe**: gelbe (Standard), orange oder rote Warnung. Der Binärsensor jedes Risikos schaltet ab dieser Stufe ein.
    - **Radius der Phänomene** (km, Standard 50).

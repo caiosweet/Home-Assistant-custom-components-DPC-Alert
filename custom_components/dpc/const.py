@@ -33,6 +33,7 @@ MANUFACTURER = "Italian Government"
 # Config
 CONF_DAYS: Final = "days"
 CONF_MAP_FRAME: Final = "map_frame"
+CONF_MAP_HEIGHT: Final = "map_height"
 CONF_MAP_LEGEND: Final = "map_legend"
 CONF_MAP_LEGEND_ENTITY: Final = "map_legend_entity"
 CONF_MAP_RADIUS: Final = "map_radius"
@@ -98,6 +99,17 @@ DEFAULT_MAP_LEGEND: Final = True
 DEFAULT_MAP_LEGEND_ENTITY: Final = False
 """Whether the legends of the drawn maps are entities of their own too: off,
 a choice of the options, for dashboards that show them apart."""
+
+DEFAULT_MAP_HEIGHT: Final = 900
+"""Height a drawn map opens at, at most, in pixels: that of the maps of DPC
+(700 by 900), so that both open as large. The dialog of an image shows it at
+its size and scrolls in a window too short for it, such as of a laptop: the
+options make it smaller there. The map keeps its pixels, sharp at any size;
+the cards size it to themselves."""
+
+MAP_HEIGHTS: Final = range(300, 2001)
+"""Heights a drawn map can open at, in pixels: from about the room of a phone
+to that of a 4K screen."""
 
 DEFAULT_MAP_RADIUS: Final = False
 """Whether the drawn vigilance maps show the radius of the phenomena: off, a
@@ -296,12 +308,6 @@ card in a column of a sections view, on a phone or a computer, so that their
 texts keep about their size, 13 pixels in aiodpc, rather than shrink with the
 700 pixels of the maps."""
 
-SHOWN_HEIGHT: Final = 600
-"""Height a drawn map is shown at in the dialog of its entity, in pixels: the
-dialog shows an image at its size and scrolls when it is taller than the
-window, and leaves an image about 680 pixels in a window 900 pixels tall, as
-on a laptop. The map keeps its pixels, sharp at any size; the cards size it
-to themselves."""
 
 DRAWINGS_KEPT: Final = 32
 """Drawn maps kept for the places and the map cards: about 100 kB each; each

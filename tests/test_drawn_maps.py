@@ -8,6 +8,7 @@ import datetime as dt
 from http import HTTPStatus
 from typing import Any
 from unittest.mock import patch
+from xml.etree import ElementTree as ET
 
 from aiodpc import (
     BulletinKind,
@@ -40,6 +41,7 @@ from custom_components.dpc.bulletins import (
 )
 from custom_components.dpc.const import (
     CONF_MAP_FRAME,
+    CONF_MAP_HEIGHT,
     CONF_MAP_LEGEND,
     CONF_MAP_LEGEND_ENTITY,
     CONF_MAP_RADIUS,
@@ -176,6 +178,34 @@ async def test_drawn_maps_of_the_options(
     assert "Precipitazioni" in svg
 
 
+@pytest.mark.parametrize(
+    ("entry_options", "height"),
+    [
+        # As tall as the maps of DPC, 900 pixels, at most
+        ({}, 900),
+        ({CONF_MAP_HEIGHT: 450}, 450),
+    ],
+)
+async def test_drawn_maps_open_at_the_height_of_the_options(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    mock_dpc: AiohttpClientMocker,
+    height: int,
+) -> None:
+    """Test that a drawn map is shown no taller than its place chooses."""
+    await setup_integration(hass, mock_config_entry)
+
+    svg = await svg_of(hass, "vigilance_map_today")
+    assert svg is not None
+    root = ET.fromstring(svg)
+    width, shown = int(root.get("width", "")), int(root.get("height", ""))
+    _, _, pixels_width, pixels_height = map(int, root.get("viewBox", "").split())
+
+    # Its pixels kept, shown at the height chosen or below it
+    assert shown == min(height, pixels_height)
+    assert width / shown == pytest.approx(pixels_width / pixels_height, abs=0.01)
+
+
 @pytest.mark.parametrize("entry_options", [{CONF_MAP_LEGEND: False}])
 async def test_drawn_maps_without_their_legend(
     hass: HomeAssistant,
@@ -218,6 +248,7 @@ async def test_drawn_maps_without_their_legend(
                 CONF_MAP_LEGEND: False,
                 CONF_MAP_LEGEND_ENTITY: True,
                 CONF_MAP_RADIUS: True,
+                CONF_MAP_HEIGHT: 600,
                 CONF_RADIUS: 30,
             },
             Place(
@@ -229,6 +260,7 @@ async def test_drawn_maps_without_their_legend(
                     legend=False,
                     legend_entity=True,
                     radius=True,
+                    height=600,
                 ),
             ),
         ),

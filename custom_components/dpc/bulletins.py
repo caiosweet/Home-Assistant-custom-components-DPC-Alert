@@ -37,11 +37,13 @@ from homeassistant.util.hass_dict import HassKey
 
 from .const import (
     CONF_MAP_FRAME,
+    CONF_MAP_HEIGHT,
     CONF_MAP_LEGEND,
     CONF_MAP_LEGEND_ENTITY,
     CONF_MAP_RADIUS,
     CONF_MUNICIPALITY,
     DEFAULT_MAP_FRAME,
+    DEFAULT_MAP_HEIGHT,
     DEFAULT_MAP_LEGEND,
     DEFAULT_MAP_LEGEND_ENTITY,
     DEFAULT_MAP_RADIUS,
@@ -70,6 +72,8 @@ class MapStyle:
     """Whether the legend of a drawn map is an entity of its own too."""
     radius: bool = DEFAULT_MAP_RADIUS
     """Whether a drawn vigilance map shows the radius of the phenomena."""
+    height: int = DEFAULT_MAP_HEIGHT
+    """The height a drawn map opens at, at most, in pixels."""
 
     @classmethod
     def of(cls, options: Mapping[str, Any]) -> MapStyle:
@@ -85,6 +89,7 @@ class MapStyle:
                 CONF_MAP_LEGEND_ENTITY, DEFAULT_MAP_LEGEND_ENTITY
             ),
             radius=options.get(CONF_MAP_RADIUS, DEFAULT_MAP_RADIUS),
+            height=int(options.get(CONF_MAP_HEIGHT, DEFAULT_MAP_HEIGHT)),
         )
 
     @property

@@ -61,14 +61,16 @@
                     "map_frame": "Ausschnitt der gezeichneten Karten",
                     "map_legend": "Legende auf der Karte",
                     "map_legend_entity": "Entität der Legende",
-                    "map_radius": "Radius auf den gezeichneten Karten"
+                    "map_radius": "Radius auf den gezeichneten Karten",
+                    "map_height": "Höhe der geöffneten Karte"
                 },
                 "data_description": {
                     "map_source": "Die Karten des DPC zeigen Italien, heute und morgen; die gezeichneten Karten zeigen den Ort, an jedem seiner Tage.",
                     "map_frame": "Die gezeichneten Karten zeigen Italien, das Gebiet des Bulletins (das Warngebiet auf den Gefährdungskarten, das Vorhersagegebiet auf den Wetterlagekarten) oder die Provinz oder Region des Ortes, mit ihrer Grenze.",
                     "map_legend": "Die gezeichneten Karten haben ihre Legende darunter, nur mit dem, was sie zeigen.",
                     "map_legend_entity": "Die Legende jeder gezeichneten Karte ist auch eine eigene Entität, für eine eigene Karte im Dashboard.",
-                    "map_radius": "Die gezeichneten Wetterlagekarten zeigen den Kreis des Radius der Phänomene."
+                    "map_radius": "Die gezeichneten Wetterlagekarten zeigen den Kreis des Radius der Phänomene.",
+                    "map_height": "Die Höhe in Pixeln, in der sich eine gezeichnete Karte per Klick höchstens öffnet: 900 ist die der Karten des DPC. Niedriger passt sie ohne Scrollen auf einen kleineren Bildschirm."
                 }
             },
             "alerts": {
@@ -140,14 +142,16 @@
                     "map_frame": "Ausschnitt der gezeichneten Karten",
                     "map_legend": "Legende auf der Karte",
                     "map_legend_entity": "Entität der Legende",
-                    "map_radius": "Radius auf den gezeichneten Karten"
+                    "map_radius": "Radius auf den gezeichneten Karten",
+                    "map_height": "Höhe der geöffneten Karte"
                 },
                 "data_description": {
                     "map_source": "Die Karten des DPC zeigen Italien, heute und morgen; die gezeichneten Karten zeigen den Ort, an jedem seiner Tage.",
                     "map_frame": "Die gezeichneten Karten zeigen Italien, das Gebiet des Bulletins (das Warngebiet auf den Gefährdungskarten, das Vorhersagegebiet auf den Wetterlagekarten) oder die Provinz oder Region des Ortes, mit ihrer Grenze.",
                     "map_legend": "Die gezeichneten Karten haben ihre Legende darunter, nur mit dem, was sie zeigen.",
                     "map_legend_entity": "Die Legende jeder gezeichneten Karte ist auch eine eigene Entität, für eine eigene Karte im Dashboard.",
-                    "map_radius": "Die gezeichneten Wetterlagekarten zeigen den Kreis des Radius der Phänomene."
+                    "map_radius": "Die gezeichneten Wetterlagekarten zeigen den Kreis des Radius der Phänomene.",
+                    "map_height": "Die Höhe in Pixeln, in der sich eine gezeichnete Karte per Klick höchstens öffnet: 900 ist die der Karten des DPC. Niedriger passt sie ohne Scrollen auf einen kleineren Bildschirm."
                 }
             },
             "alerts": {

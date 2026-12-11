@@ -61,14 +61,16 @@
                     "map_frame": "Shtrirja e hartave të vizatuara",
                     "map_legend": "Legjenda në hartë",
                     "map_legend_entity": "Entiteti i legjendës",
-                    "map_radius": "Rrezja në hartat e vizatuara"
+                    "map_radius": "Rrezja në hartat e vizatuara",
+                    "map_height": "Lartësia e hartës së hapur"
                 },
                 "data_description": {
                     "map_source": "Hartat e DPC-së tregojnë Italinë, sot dhe nesër; hartat e vizatuara përqendrohen te vendi, në secilën nga ditët e tij.",
                     "map_frame": "Hartat e vizatuara tregojnë Italinë, zonën e buletinit (zonën e paralajmërimit në hartat e kritikalitetit, zonën e vigjilencës në hartat e vigjilencës), ose provincën apo rajonin e vendit, me kufirin e tij.",
                     "map_legend": "Hartat e vizatuara kanë legjendën poshtë tyre, vetëm me atë që tregojnë.",
                     "map_legend_entity": "Legjenda e çdo harte të vizatuar është edhe një entitet më vete, për një kartë më vete.",
-                    "map_radius": "Hartat e vigjilencës të vizatuara shfaqin rrethin e rrezes së fenomeneve."
+                    "map_radius": "Hartat e vigjilencës të vizatuara shfaqin rrethin e rrezes së fenomeneve.",
+                    "map_height": "Lartësia, në piksel, me të cilën hapet një hartë e vizatuar me një klikim, më së shumti: 900 është ajo e hartave të DPC. Më e ulët, hyn në një ekran më të vogël pa lëvizur."
                 }
             },
             "alerts": {
@@ -140,14 +142,16 @@
                     "map_frame": "Shtrirja e hartave të vizatuara",
                     "map_legend": "Legjenda në hartë",
                     "map_legend_entity": "Entiteti i legjendës",
-                    "map_radius": "Rrezja në hartat e vizatuara"
+                    "map_radius": "Rrezja në hartat e vizatuara",
+                    "map_height": "Lartësia e hartës së hapur"
                 },
                 "data_description": {
                     "map_source": "Hartat e DPC-së tregojnë Italinë, sot dhe nesër; hartat e vizatuara përqendrohen te vendi, në secilën nga ditët e tij.",
                     "map_frame": "Hartat e vizatuara tregojnë Italinë, zonën e buletinit (zonën e paralajmërimit në hartat e kritikalitetit, zonën e vigjilencës në hartat e vigjilencës), ose provincën apo rajonin e vendit, me kufirin e tij.",
                     "map_legend": "Hartat e vizatuara kanë legjendën poshtë tyre, vetëm me atë që tregojnë.",
                     "map_legend_entity": "Legjenda e çdo harte të vizatuar është edhe një entitet më vete, për një kartë më vete.",
-                    "map_radius": "Hartat e vigjilencës të vizatuara shfaqin rrethin e rrezes së fenomeneve."
+                    "map_radius": "Hartat e vigjilencës të vizatuara shfaqin rrethin e rrezes së fenomeneve.",
+                    "map_height": "Lartësia, në piksel, me të cilën hapet një hartë e vizatuar me një klikim, më së shumti: 900 është ajo e hartave të DPC. Më e ulët, hyn në një ekran më të vogël pa lëvizur."
                 }
             },
             "alerts": {

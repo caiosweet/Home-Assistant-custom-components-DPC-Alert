@@ -8,6 +8,17 @@ that followed them.
 
 ## [Unreleased]
 
+### Added
+
+- **Height of an opened map**, in the Maps step of the options: how tall a
+  drawn map opens when clicked, at most, in pixels. 900 by default, as the
+  maps of DPC; lower it where the screen is smaller and the map scrolls.
+
+### Changed
+
+- A drawn map opens as large as the maps of DPC, up to 900 pixels tall,
+  rather than 600: on a large screen it no longer takes half of it.
+
 ## [2026.12.6] - 2026-12-11
 
 ### Added

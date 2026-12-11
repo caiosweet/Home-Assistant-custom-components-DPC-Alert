@@ -61,14 +61,16 @@
                     "map_frame": "Area delle mappe disegnate",
                     "map_legend": "Legenda sulla mappa",
                     "map_legend_entity": "Entità della legenda",
-                    "map_radius": "Raggio sulle mappe disegnate"
+                    "map_radius": "Raggio sulle mappe disegnate",
+                    "map_height": "Altezza della mappa aperta"
                 },
                 "data_description": {
                     "map_source": "Le mappe del DPC mostrano l'Italia, oggi e domani; le mappe disegnate sono inquadrate sul luogo, in ciascuno dei suoi giorni.",
                     "map_frame": "Le mappe disegnate mostrano l'Italia, la zona del bollettino (la zona di allerta sulle mappe di criticità, la zona di vigilanza sulle mappe di vigilanza), o la provincia o la regione del luogo, con il suo confine.",
                     "map_legend": "Le mappe disegnate hanno la legenda sotto, con solo ciò che mostrano.",
                     "map_legend_entity": "La legenda di ogni mappa disegnata è anche un'entità a sé, per una scheda a sé.",
-                    "map_radius": "Le mappe di vigilanza disegnate mostrano il cerchio del raggio dei fenomeni."
+                    "map_radius": "Le mappe di vigilanza disegnate mostrano il cerchio del raggio dei fenomeni.",
+                    "map_height": "L'altezza, in pixel, a cui si apre una mappa disegnata con un clic, al massimo: 900 è quella delle mappe del DPC. Più bassa, entra in uno schermo più piccolo senza scorrere."
                 }
             },
             "alerts": {
@@ -140,14 +142,16 @@
                     "map_frame": "Area delle mappe disegnate",
                     "map_legend": "Legenda sulla mappa",
                     "map_legend_entity": "Entità della legenda",
-                    "map_radius": "Raggio sulle mappe disegnate"
+                    "map_radius": "Raggio sulle mappe disegnate",
+                    "map_height": "Altezza della mappa aperta"
                 },
                 "data_description": {
                     "map_source": "Le mappe del DPC mostrano l'Italia, oggi e domani; le mappe disegnate sono inquadrate sul luogo, in ciascuno dei suoi giorni.",
                     "map_frame": "Le mappe disegnate mostrano l'Italia, la zona del bollettino (la zona di allerta sulle mappe di criticità, la zona di vigilanza sulle mappe di vigilanza), o la provincia o la regione del luogo, con il suo confine.",
                     "map_legend": "Le mappe disegnate hanno la legenda sotto, con solo ciò che mostrano.",
                     "map_legend_entity": "La legenda di ogni mappa disegnata è anche un'entità a sé, per una scheda a sé.",
-                    "map_radius": "Le mappe di vigilanza disegnate mostrano il cerchio del raggio dei fenomeni."
+                    "map_radius": "Le mappe di vigilanza disegnate mostrano il cerchio del raggio dei fenomeni.",
+                    "map_height": "L'altezza, in pixel, a cui si apre una mappa disegnata con un clic, al massimo: 900 è quella delle mappe del DPC. Più bassa, entra in uno schermo più piccolo senza scorrere."
                 }
             },
             "alerts": {

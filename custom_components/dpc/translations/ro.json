@@ -61,14 +61,16 @@
                     "map_frame": "Aria hărților desenate",
                     "map_legend": "Legendă pe hartă",
                     "map_legend_entity": "Entitatea legendei",
-                    "map_radius": "Raza pe hărțile desenate"
+                    "map_radius": "Raza pe hărțile desenate",
+                    "map_height": "Înălțimea hărții deschise"
                 },
                 "data_description": {
                     "map_source": "Hărțile DPC arată Italia, azi și mâine; hărțile desenate sunt încadrate pe loc, în fiecare dintre zilele sale.",
                     "map_frame": "Hărțile desenate arată Italia, zona buletinului (zona de alertă pe hărțile de criticitate, zona de vigilență pe hărțile de vigilență), sau provincia ori regiunea locului, cu granița sa.",
                     "map_legend": "Hărțile desenate au legenda dedesubt, doar cu ce arată.",
                     "map_legend_entity": "Legenda fiecărei hărți desenate este și o entitate separată, pentru un card separat.",
-                    "map_radius": "Hărțile de vigilență desenate arată cercul razei fenomenelor."
+                    "map_radius": "Hărțile de vigilență desenate arată cercul razei fenomenelor.",
+                    "map_height": "Înălțimea, în pixeli, la care se deschide o hartă desenată la un clic, cel mult: 900 este cea a hărților DPC. Mai mică, încape pe un ecran mai mic fără derulare."
                 }
             },
             "alerts": {
@@ -140,14 +142,16 @@
                     "map_frame": "Aria hărților desenate",
                     "map_legend": "Legendă pe hartă",
                     "map_legend_entity": "Entitatea legendei",
-                    "map_radius": "Raza pe hărțile desenate"
+                    "map_radius": "Raza pe hărțile desenate",
+                    "map_height": "Înălțimea hărții deschise"
                 },
                 "data_description": {
                     "map_source": "Hărțile DPC arată Italia, azi și mâine; hărțile desenate sunt încadrate pe loc, în fiecare dintre zilele sale.",
                     "map_frame": "Hărțile desenate arată Italia, zona buletinului (zona de alertă pe hărțile de criticitate, zona de vigilență pe hărțile de vigilență), sau provincia ori regiunea locului, cu granița sa.",
                     "map_legend": "Hărțile desenate au legenda dedesubt, doar cu ce arată.",
                     "map_legend_entity": "Legenda fiecărei hărți desenate este și o entitate separată, pentru un card separat.",
-                    "map_radius": "Hărțile de vigilență desenate arată cercul razei fenomenelor."
+                    "map_radius": "Hărțile de vigilență desenate arată cercul razei fenomenelor.",
+                    "map_height": "Înălțimea, în pixeli, la care se deschide o hartă desenată la un clic, cel mult: 900 este cea a hărților DPC. Mai mică, încape pe un ecran mai mic fără derulare."
                 }
             },
             "alerts": {

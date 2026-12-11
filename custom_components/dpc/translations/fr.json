@@ -61,14 +61,16 @@
                     "map_frame": "Étendue des cartes dessinées",
                     "map_legend": "Légende sur la carte",
                     "map_legend_entity": "Entité de la légende",
-                    "map_radius": "Rayon sur les cartes dessinées"
+                    "map_radius": "Rayon sur les cartes dessinées",
+                    "map_height": "Hauteur de la carte ouverte"
                 },
                 "data_description": {
                     "map_source": "Les cartes du DPC montrent l'Italie, aujourd'hui et demain ; les cartes dessinées sont cadrées sur le lieu, pour chacun de ses jours.",
                     "map_frame": "Les cartes dessinées montrent l'Italie, la zone du bulletin (la zone d'alerte sur les cartes de criticité, la zone de vigilance sur les cartes de vigilance), ou la province ou la région du lieu, avec sa frontière.",
                     "map_legend": "Les cartes dessinées ont leur légende en dessous, avec seulement ce qu'elles montrent.",
                     "map_legend_entity": "La légende de chaque carte dessinée est aussi une entité à part, pour une carte à part.",
-                    "map_radius": "Les cartes de vigilance dessinées montrent le cercle du rayon des phénomènes."
+                    "map_radius": "Les cartes de vigilance dessinées montrent le cercle du rayon des phénomènes.",
+                    "map_height": "La hauteur, en pixels, à laquelle une carte dessinée s'ouvre d'un clic, au plus : 900 est celle des cartes du DPC. Plus basse, elle tient sur un écran plus petit sans défiler."
                 }
             },
             "alerts": {
@@ -140,14 +142,16 @@
                     "map_frame": "Étendue des cartes dessinées",
                     "map_legend": "Légende sur la carte",
                     "map_legend_entity": "Entité de la légende",
-                    "map_radius": "Rayon sur les cartes dessinées"
+                    "map_radius": "Rayon sur les cartes dessinées",
+                    "map_height": "Hauteur de la carte ouverte"
                 },
                 "data_description": {
                     "map_source": "Les cartes du DPC montrent l'Italie, aujourd'hui et demain ; les cartes dessinées sont cadrées sur le lieu, pour chacun de ses jours.",
                     "map_frame": "Les cartes dessinées montrent l'Italie, la zone du bulletin (la zone d'alerte sur les cartes de criticité, la zone de vigilance sur les cartes de vigilance), ou la province ou la région du lieu, avec sa frontière.",
                     "map_legend": "Les cartes dessinées ont leur légende en dessous, avec seulement ce qu'elles montrent.",
                     "map_legend_entity": "La légende de chaque carte dessinée est aussi une entité à part, pour une carte à part.",
-                    "map_radius": "Les cartes de vigilance dessinées montrent le cercle du rayon des phénomènes."
+                    "map_radius": "Les cartes de vigilance dessinées montrent le cercle du rayon des phénomènes.",
+                    "map_height": "La hauteur, en pixels, à laquelle une carte dessinée s'ouvre d'un clic, au plus : 900 est celle des cartes du DPC. Plus basse, elle tient sur un écran plus petit sans défiler."
                 }
             },
             "alerts": {

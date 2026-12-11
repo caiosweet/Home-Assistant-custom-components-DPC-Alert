@@ -36,6 +36,9 @@ from homeassistant.helpers.selector import (
     EntitySelectorConfig,
     LocationSelector,
     LocationSelectorConfig,
+    NumberSelector,
+    NumberSelectorConfig,
+    NumberSelectorMode,
     SelectSelector,
     SelectSelectorConfig,
     SelectSelectorMode,
@@ -44,6 +47,7 @@ from homeassistant.helpers.selector import (
 from .const import (
     CONF_DAYS,
     CONF_MAP_FRAME,
+    CONF_MAP_HEIGHT,
     CONF_MAP_LEGEND,
     CONF_MAP_LEGEND_ENTITY,
     CONF_MAP_RADIUS,
@@ -52,6 +56,7 @@ from .const import (
     CONF_WARNING_LEVEL,
     DEFAULT_DAYS,
     DEFAULT_MAP_FRAME,
+    DEFAULT_MAP_HEIGHT,
     DEFAULT_MAP_LEGEND,
     DEFAULT_MAP_LEGEND_ENTITY,
     DEFAULT_MAP_RADIUS,
@@ -61,6 +66,7 @@ from .const import (
     DOMAIN,
     LOGGER,
     MAP_FRAMES,
+    MAP_HEIGHTS,
     MAP_SOURCES,
     PLATFORMS,
     SAME_MUNICIPALITY_KM,
@@ -241,8 +247,28 @@ def maps_schema(options: Mapping[str, Any]) -> vol.Schema:
                 CONF_MAP_RADIUS,
                 default=options.get(CONF_MAP_RADIUS, DEFAULT_MAP_RADIUS),
             ): BooleanSelector(),
+            vol.Required(
+                CONF_MAP_HEIGHT,
+                default=options.get(CONF_MAP_HEIGHT, DEFAULT_MAP_HEIGHT),
+            ): NumberSelector(
+                NumberSelectorConfig(
+                    min=MAP_HEIGHTS.start,
+                    max=MAP_HEIGHTS.stop - 1,
+                    step=10,
+                    unit_of_measurement="px",
+                    mode=NumberSelectorMode.BOX,
+                )
+            ),
         }
     )
+
+
+def maps_options(user_input: Mapping[str, Any]) -> dict[str, Any]:
+    """Return the options of the maps of a place, from its form.
+
+    The height is kept in whole pixels: the selector gives a float.
+    """
+    return {**user_input, CONF_MAP_HEIGHT: int(user_input[CONF_MAP_HEIGHT])}
 
 
 def alerts_schema(options: Mapping[str, Any]) -> vol.Schema:
@@ -441,7 +467,7 @@ class DpcFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
         """Choose the source of the maps of the place, and how they are drawn."""
         errors: dict[str, str] = {}
         if user_input is not None:
-            options = self._options | user_input
+            options = self._options | maps_options(user_input)
             errors = nothing_shown(options)
             if not errors:
                 self._options = options
@@ -617,7 +643,7 @@ class DpcOptionsFlowHandler(config_entries.OptionsFlow):
         if user_input is not None:
             errors = nothing_shown(self.config_entry.options | user_input)
             if not errors:
-                return self._saved(user_input)
+                return self._saved(maps_options(user_input))
         return self.async_show_form(
             step_id="maps",
             data_schema=maps_schema(self.config_entry.options | (user_input or {})),
