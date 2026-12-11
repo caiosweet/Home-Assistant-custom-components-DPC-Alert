@@ -33,9 +33,10 @@ async def test_place(
 ) -> None:
     """Roma, with every day, its maps and the phenomena nearby.
 
-    On a phone, one column, the place and then each day; on a laptop and on
-    4K, the place, today and tomorrow side by side, the day after tomorrow
-    below the place.
+    On a phone, one column, the place and then each day; on a laptop, the
+    place, today and tomorrow side by side, the day after tomorrow below the
+    place; on 4K, the same with today across two columns, its maps in the
+    second.
     """
     await setup_integration(hass, mock_config_entry)
 

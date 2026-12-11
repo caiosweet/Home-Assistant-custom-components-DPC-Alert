@@ -8,6 +8,12 @@ that followed them.
 
 ## [Unreleased]
 
+### Changed
+
+- On a very wide screen, such as a 4K one, the DPC Alert dashboard has four
+  columns: today takes two, its tiles in the first and its maps in the
+  second, between the place and tomorrow. Narrower screens show it as before.
+
 ## [2026.12.7] - 2026-12-11
 
 ### Added

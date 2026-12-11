@@ -126,6 +126,7 @@ Il a un onglet pour chaque lieu, avec les niveaux aux couleurs de la carte d'ale
 - **Le lieu** : son alerte maximale et ses précipitations maximales, ses zones, quand chaque bulletin a été publié et jusqu'à quand il est valable.
 - **Chaque jour** qu'il montre : une bannière pour chaque risque au niveau d'alerte minimal ou au-dessus, dans la couleur de son niveau (sans les capteurs, une tuile pour chaque risque, activé ou désactivé) ; l'alerte, avec les risques à ce niveau ; la criticité ; les cartes des bulletins, et leurs légendes quand ce sont des entités ; les phénomènes du jour sur une carte ; le niveau de chaque risque ; les précipitations prévues et le nombre de phénomènes.
 - **Après-demain**, avec sa carte de vigilance quand elle est dessinée : sous le lieu sur un écran large, après demain sur un écran plus étroit.
+- **Aujourd'hui**, sur un écran très large comme un écran 4K : sur deux colonnes, ses tuiles dans la première et ses cartes dans la seconde.
 
 <img src="https://raw.githubusercontent.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/main/assets/images/dashboard.png" alt="Le tableau de bord DPC Alert de Torino : le lieu, aujourd'hui et demain" width="100%">
 

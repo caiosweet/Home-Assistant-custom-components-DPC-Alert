@@ -126,6 +126,7 @@ Ha una scheda per ogni luogo, con i livelli nei colori della mappa di allerta de
 - **Il luogo**: la sua allerta massima e le precipitazioni massime, le sue zone, quando è stato pubblicato ogni bollettino e fino a quando è valido.
 - **Ogni giorno** che mostra: un avviso per ogni rischio al livello minimo di allerta o oltre, nel colore del suo livello (senza i sensori, un riquadro per ogni rischio, acceso o spento); l'allerta, con i rischi a quel livello; la criticità; le mappe dei bollettini, e le loro legende quando sono entità; i fenomeni del giorno su una mappa; il livello di ogni rischio; le precipitazioni previste e il numero di fenomeni.
 - **Dopodomani**, con la sua mappa di vigilanza quando è disegnata: sotto il luogo su uno schermo largo, dopo domani su uno più stretto.
+- **Oggi**, su uno schermo molto largo come un 4K: su due colonne, i riquadri nella prima e le mappe nella seconda.
 
 <img src="https://raw.githubusercontent.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/main/assets/images/dashboard.png" alt="La plancia DPC Alert di Torino: il luogo, oggi e domani" width="100%">
 
