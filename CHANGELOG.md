@@ -8,6 +8,8 @@ that followed them.
 
 ## [Unreleased]
 
+## [2026.12.7] - 2026-12-11
+
 ### Added
 
 - **Height of an opened map**, in the Maps step of the options: how tall a
@@ -738,7 +740,8 @@ YAML for a municipality given by its ISTAT code, for the thunderstorm,
 hydraulic and hydrogeological risks of today and tomorrow, at or above a
 chosen alert level.
 
-[Unreleased]: https://github.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/compare/v2026.12.6...HEAD
+[Unreleased]: https://github.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/compare/v2026.12.7...HEAD
+[2026.12.7]: https://github.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/compare/v2026.12.6...v2026.12.7
 [2026.12.6]: https://github.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/compare/v2026.12.5...v2026.12.6
 [2026.12.5]: https://github.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/compare/v2026.12.4...v2026.12.5
 [2026.12.4]: https://github.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/compare/v2026.12.3...v2026.12.4
