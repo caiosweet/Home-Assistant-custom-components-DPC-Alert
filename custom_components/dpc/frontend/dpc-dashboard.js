@@ -131,16 +131,11 @@ export const NEARBY_PHENOMENA_COLORS = { 0: DPC_ALERT_COLORS[0] };
 const ROW_SECTIONS = 3;
 
 /**
- * The most columns of the view of a place: on a wide screen, the place, today
- * across two columns and tomorrow.
+ * The most columns of the view of a place: three, as the dashboards of Home
+ * Assistant (its home, areas and energy strategies), rather than the four of
+ * a sections view by default; the place and two of its days.
  */
-const MAX_COLUMNS = 4;
-
-/** The day that takes two columns of the view on a wide screen: its maps beside its tiles. */
-const WIDE_DAY = "today";
-
-/** The columns of the view the wide day takes. */
-const WIDE_DAY_COLUMN_SPAN = 2;
+const MAX_COLUMNS = ROW_SECTIONS;
 
 /** The columns of the grid of a section, in each column of the view it takes. */
 const SECTION_GRID_COLUMNS = 12;
@@ -154,41 +149,6 @@ const SECTION_MIN_WIDTH = 320;
 const SECTION_GAP = 32;
 
 /**
- * The widest column of a sections view, in pixels: the default of Home
- * Assistant (`--ha-view-sections-column-max-width`), which the columns reach
- * on a 4K screen.
- */
-const SECTION_MAX_WIDTH = 500;
-
-/**
- * The height of a row of the grid of a section and the room between its
- * cards, in pixels: the defaults of Home Assistant (`--row-height` and
- * `--row-gap`, hui-grid-section.ts).
- */
-const GRID_ROW_HEIGHT = 56;
-const GRID_GAP = 8;
-
-/** The rows the map card takes in a section by default (hui-map-card.ts). */
-const MAP_ROWS = 4;
-
-/** The height of a map in a section, in pixels: its rows and the room between them. */
-const MAP_HEIGHT = MAP_ROWS * GRID_ROW_HEIGHT + (MAP_ROWS - 1) * GRID_GAP;
-
-/**
- * The width of a column of the wide day, in pixels, on columns of the view at
- * their widest: half of its section, less the room between its cards.
- */
-const WIDE_DAY_HALF_WIDTH = (WIDE_DAY_COLUMN_SPAN * SECTION_MAX_WIDTH + SECTION_GAP - GRID_GAP) / 2;
-
-/**
- * The shape of the map of the phenomena of the wide day, "512:248": as tall
- * as the map of a day in one column of the view, on columns at their widest.
- * In a stack or a conditional card no grid gives it its height, and the map
- * is square without it.
- */
-const PHENOMENA_MAP_ASPECT_RATIO = `${WIDE_DAY_HALF_WIDTH}:${MAP_HEIGHT}`;
-
-/**
  * The narrowest window in which the sections of a place stand in a row, in
  * pixels. Beside the sidebar of Home Assistant they may stand in two columns
  * instead, never in one.
@@ -198,12 +158,6 @@ const ROW_MIN_WIDTH = ROW_SECTIONS * SECTION_MIN_WIDTH + (ROW_SECTIONS + 1) * SE
 /** The conditions of a window as wide as the row of the sections, and of a narrower one. */
 const WIDE_WINDOW = { condition: "screen", media_query: `(width >= ${ROW_MIN_WIDTH}px)` };
 const NARROW_WINDOW = { condition: "screen", media_query: `(width < ${ROW_MIN_WIDTH}px)` };
-
-/**
- * The width of the sidebar of Home Assistant by its state, in pixels
- * (home-assistant-main.ts): open, collapsed to its icons, hidden.
- */
-const SIDEBAR_WIDTHS = { docked: 256, auto: 56, always_hidden: 0 };
 
 /** The bulletins that have a map, by the key of their images. */
 const BULLETIN_KINDS = ["criticality", "vigilance"];
@@ -1081,8 +1035,8 @@ function halves(...groups) {
  * of the view, each group starting a row; none without cards.
  *
  * Each group is a grid card, in a stack: in the section, the grid would grow
- * them to the height of the cards beside it, such as the maps of a day across
- * two columns. A group starts a row whatever cards of the others are hidden.
+ * them to the height of the cards beside it. A group starts a row whatever
+ * cards of the others are hidden.
  *
  * @param {...Card[]} groups
  * @returns {Card[]}
@@ -1095,64 +1049,6 @@ function twoByTwo(...groups) {
   return [
     { type: "vertical-stack", cards: grids, grid_options: { columns: SECTION_GRID_COLUMNS } },
   ];
-}
-
-/**
- * Return a card that Home Assistant builds only while the conditions of a
- * screen hold, in a conditional card. Hidden by its visibility, or by that of
- * its section, a card is built all the same: a map would draw its map.
- *
- * @param {Card[]} screen
- * @param {Card} card
- * @returns {Card}
- */
-function builtOnlyOn(screen, card) {
-  return { type: "conditional", conditions: screen, card };
-}
-
-/**
- * Return the section of a day across two columns of the view: its name, then
- * in the first column the maps of its bulletins side by side, their legends
- * below, and the map of the phenomena; in the second, its alert and its
- * criticality, then its risks and its other tiles, two by two, all as wide as
- * each other.
- * None without maps, which would leave the first column empty.
- *
- * @param {Hass} hass
- * @param {Place} place
- * @param {string} day e.g. "today"
- * @param {Card[]} screen The conditions of the screens that show it: the map
- *   of the phenomena is built only on them.
- * @returns {Section | undefined}
- */
-export function wideDaySection(hass, place, day, screen) {
-  const { heading, summary, risks, maps, legends, phenomena, tiles } = dayCards(hass, place, day);
-  if (!maps.length && !legends.length && !phenomena) {
-    return undefined;
-  }
-  return {
-    type: "grid",
-    column_span: WIDE_DAY_COLUMN_SPAN,
-    cards: [
-      heading,
-      {
-        type: "vertical-stack",
-        cards: [
-          ...halves(maps, legends),
-          ...(phenomena
-            ? [
-                builtOnlyOn(screen, {
-                  ...unsized(phenomena),
-                  aspect_ratio: PHENOMENA_MAP_ASPECT_RATIO,
-                }),
-              ]
-            : []),
-        ],
-        grid_options: { columns: SECTION_GRID_COLUMNS },
-      },
-      ...twoByTwo(summary, [...risks, ...tiles]),
-    ],
-  };
 }
 
 /**
@@ -1235,68 +1131,9 @@ export function lastDayBelowPlace(sections) {
 }
 
 /**
- * Return the width of the sidebar of the user, as the view is generated: none
- * in kiosk mode. Below 871 px the sidebar is a drawer, but so narrow a window
- * has fewer columns than the wide screen asks.
- *
- * @param {Hass} hass
- */
-function sidebarWidth(hass) {
-  if (hass.kioskMode) {
-    return 0;
-  }
-  return SIDEBAR_WIDTHS[hass.dockedSidebar ?? "docked"] ?? SIDEBAR_WIDTHS.docked;
-}
-
-/**
- * Return the conditions of the screens on which the view has all its columns,
- * and of the others, as Home Assistant counts them: the width of the view,
- * without the sidebar, less its sides, plus a gap, by the narrowest column
- * plus a gap. From 1696 px with the sidebar open, 1496 px collapsed.
- *
- * @param {Hass} hass
- */
-export function wideScreen(hass) {
-  const width = MAX_COLUMNS * (SECTION_MIN_WIDTH + SECTION_GAP) + SECTION_GAP + sidebarWidth(hass);
-  return {
-    on: [{ condition: "screen", media_query: `(width >= ${width}px)` }],
-    off: [{ condition: "screen", media_query: `(width < ${width}px)` }],
-  };
-}
-
-/**
- * Return the sections of a day across two columns of the view on a wide
- * screen, and in one on the others, as Home Assistant shows the condition of
- * each as the screen changes; its section alone without maps.
- *
- * Only the section across two columns builds its map of the phenomena on its
- * screens alone: it is hidden below them, on most screens. In one column, the
- * map keeps the height of its rows in the section, which a conditional card
- * would not give it, and is built hidden on a wide screen.
- *
- * @param {Hass} hass
- * @param {Place} place
- * @param {string} day e.g. "today"
- * @param {Section} section The section of the day in one column, shown while it has data.
- * @returns {Section[]}
- */
-export function acrossTwoColumns(hass, place, day, section) {
-  const { on, off } = wideScreen(hass);
-  const wide = wideDaySection(hass, place, day, on);
-  if (!wide) {
-    return [section];
-  }
-  const shownWhile = section.visibility ?? [];
-  return [
-    { ...wide, visibility: [...shownWhile, ...on] },
-    { ...section, visibility: [...shownWhile, ...off] },
-  ];
-}
-
-/**
  * Return the view of a place: the sections of the place and of its days that
  * have more than their heading, as when the place shows no sensors, each shown
- * while it has data; today across two columns on a wide screen.
+ * while it has data.
  *
  * @param {Hass} hass
  * @param {Place} place
@@ -1307,14 +1144,10 @@ export function placeView(hass, place) {
     placeSection(hass, place),
     ...days.map((day) => daySection(hass, place, day)),
   ].map(shownWithData);
-  const wideDay = days[0] === WIDE_DAY ? sections[1] : undefined;
   return {
     type: "sections",
     max_columns: MAX_COLUMNS,
-    sections: lastDayBelowPlace(sections.filter((section) => section.cards.length > 1)).flatMap(
-      (section) =>
-        section === wideDay ? acrossTwoColumns(hass, place, WIDE_DAY, section) : [section],
-    ),
+    sections: lastDayBelowPlace(sections.filter((section) => section.cards.length > 1)),
   };
 }
 

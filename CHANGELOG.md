@@ -8,6 +8,12 @@ that followed them.
 
 ## [Unreleased]
 
+### Changed
+
+- The DPC Alert dashboard has three columns at most, as the dashboards of
+  Home Assistant, rather than four on a very wide screen: today takes one
+  column, as tomorrow, on every screen.
+
 ## [2026.12.10] - 2026-12-11
 
 ### Fixed

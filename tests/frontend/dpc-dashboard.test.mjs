@@ -61,20 +61,11 @@ const inGrid = (card) => {
   return [card];
 };
 
-/** Return the cards of the sections of a view in one column, those two by two too. */
-const cardsOf = (view) =>
-  inOneColumn(view)
-    .flatMap((section) => section.cards)
-    .flatMap(inGrid);
+/** Return the cards of the sections of a view, those two by two too. */
+const cardsOf = (view) => view.sections.flatMap((section) => section.cards).flatMap(inGrid);
 
 /** Return the cards of an entity in a view. */
 const cardsFor = (view, entity) => cardsOf(view).filter((card) => card.entity === entity);
-
-/**
- * Return the sections of a view in one column of the view each: without the
- * section of today across two columns, shown on a wide screen only.
- */
-const inOneColumn = (view) => view.sections.filter((section) => !section.column_span);
 
 /** Return the color of each state of the cards of an entity colored by state. */
 function colorsOf(view, entity) {
@@ -163,7 +154,7 @@ describe("view of a place", () => {
     assert.equal(view.type, "sections");
     // The days as their devices name them, without the place
     assert.deepEqual(
-      inOneColumn(view).map((section) => section.cards[0].heading),
+      view.sections.map((section) => section.cards[0].heading),
       ["Roma", "Today", "Tomorrow", "Day after tomorrow"],
     );
   });
@@ -177,7 +168,7 @@ describe("view of a place", () => {
     const view = generateView({ device_id: "roma" }, hass);
 
     assert.deepEqual(
-      inOneColumn(view).map((section) => section.cards[0].heading),
+      view.sections.map((section) => section.cards[0].heading),
       ["Roma", "Today", "Day after tomorrow"],
     );
   });
@@ -188,7 +179,7 @@ describe("view of a place", () => {
 
     const view = generateView({ device_id: "roma" }, hass);
 
-    assert.equal(inOneColumn(view)[1].cards[0].heading, "Oggi a casa");
+    assert.equal(view.sections[1].cards[0].heading, "Oggi a casa");
   });
 
   it("shows the highest alert and precipitation of the place in the colors of DPC", () => {
@@ -357,7 +348,7 @@ describe("view of a place", () => {
 
   it("shows the precipitation, the phenomena and the maps of each day", () => {
     const view = generateView({ device_id: "roma" }, homeAssistant());
-    const [, today, tomorrow, afterTomorrow] = inOneColumn(view);
+    const [, today, tomorrow, afterTomorrow] = view.sections;
 
     assert.deepEqual(
       colorsOf(view, "sensor.dpc_roma_after_tomorrow_precipitation"),
@@ -441,8 +432,8 @@ describe("view of a place", () => {
     const [preview] = cardsFor(milano, "image.dpc_milano_today_criticality_map");
     assert.equal(preview.show_name, undefined);
     assert.equal(preview.fit_mode, "contain");
-    assert.deepEqual(picturesOf(inOneColumn(milano)[3]), []);
-    assert.deepEqual(picturesOf(inOneColumn(milano)[1]), [
+    assert.deepEqual(picturesOf(milano.sections[3]), []);
+    assert.deepEqual(picturesOf(milano.sections[1]), [
       [
         "image.dpc_milano_today_criticality_map",
         [withData("image.dpc_milano_today_criticality_map")],
@@ -453,7 +444,7 @@ describe("view of a place", () => {
 
   it("shows the zones and bulletins in the section of the place", () => {
     const view = generateView({ device_id: "roma" }, homeAssistant());
-    const [place] = inOneColumn(view);
+    const [place] = view.sections;
 
     // While they have data
     assert.deepEqual(cardsFor(view, "sensor.dpc_roma_alert_zone")[0].visibility[0], {
@@ -492,7 +483,7 @@ describe("view of a place", () => {
 
   it("shows each section while any of its entities has data", () => {
     const view = generateView({ device_id: "roma" }, homeAssistant());
-    const [, today, , afterTomorrow] = inOneColumn(view);
+    const [, today, , afterTomorrow] = view.sections;
 
     // After midnight, until the next bulletin, the day after tomorrow has no
     // data: none of its cards shows, and the section neither
@@ -521,7 +512,7 @@ describe("view of a place", () => {
 
   it("shows the day after tomorrow below the place in a wide window", () => {
     const view = generateView({ device_id: "roma" }, homeAssistant());
-    const [place, today, tomorrow, afterTomorrow] = inOneColumn(view);
+    const [place, today, tomorrow, afterTomorrow] = view.sections;
     const wide = { condition: "screen", media_query: "(width >= 1088px)" };
     const narrow = { condition: "screen", media_query: "(width < 1088px)" };
     const ownCards = place.cards.slice(
@@ -533,7 +524,9 @@ describe("view of a place", () => {
     // In a wide window, the sections of the place and of the first two days
     // stand in a row: the day after tomorrow, with a single map, follows the place
     // rather than standing alone below the tallest day
-    assert.equal(view.max_columns, 4);
+    // At most three columns, as the dashboards of Home Assistant: each section in one
+    assert.equal(view.max_columns, 3);
+    assert.ok(view.sections.every((section) => !section.column_span));
     assert.deepEqual(
       [today, tomorrow].map((section) => section.cards[0].heading),
       ["Today", "Tomorrow"],
@@ -562,143 +555,9 @@ describe("view of a place", () => {
     );
   });
 
-  it("shows today across two columns of the view on a wide screen", () => {
-    const view = generateView({ device_id: "roma" }, homeAssistant());
-    const [place, wide, today, tomorrow, afterTomorrow] = view.sections;
-    // Four columns of the view of at least 320 px, 32 px apart and from its
-    // sides, beside the open sidebar of 256 px
-    const on = { condition: "screen", media_query: "(width >= 1696px)" };
-    const off = { condition: "screen", media_query: "(width < 1696px)" };
-
-    // Only today, before its section in one column
-    assert.deepEqual(
-      view.sections.map((section) => [section.cards[0].heading, section.column_span]),
-      [
-        ["Roma", undefined],
-        ["Today", 2],
-        ["Today", undefined],
-        ["Tomorrow", undefined],
-        ["Day after tomorrow", undefined],
-      ],
-    );
-    // Each while today has data, on its own screens
-    assert.deepEqual(wide.visibility, [...today.visibility.slice(0, -1), on]);
-    assert.deepEqual(today.visibility.at(-1), off);
-    assert.ok(
-      [place, tomorrow, afterTomorrow].every(
-        (section) => !section.visibility.includes(on) && !section.visibility.includes(off),
-      ),
-    );
-    // The map of the phenomena across two columns is built only on its
-    // screens, as tall as in a section; in one column, it keeps its rows
-    const [map] = wide.cards[1].cards.filter((card) => card.type === "conditional");
-    assert.deepEqual(map.conditions, [on]);
-    assert.equal(map.card.aspect_ratio, "512:248");
-    assert.equal(today.cards.find((card) => card.type === "map").aspect_ratio, undefined);
-  });
-
-  it("counts the sidebar of the user in the width of a wide screen", () => {
-    const screenOf = (hass) =>
-      generateView({ device_id: "roma" }, hass).sections[1].visibility.at(-1);
-
-    assert.equal(
-      screenOf({ ...homeAssistant(), dockedSidebar: "auto" }).media_query,
-      "(width >= 1496px)",
-    );
-    assert.equal(
-      screenOf({ ...homeAssistant(), dockedSidebar: "always_hidden" }).media_query,
-      "(width >= 1440px)",
-    );
-    assert.equal(
-      screenOf({ ...homeAssistant(), dockedSidebar: "docked", kioskMode: true }).media_query,
-      "(width >= 1440px)",
-    );
-  });
-
-  it("shows the maps of today in its first column and its tiles in the second", () => {
-    const view = generateView({ device_id: "roma" }, homeAssistant());
-    const [, wide] = view.sections;
-    const [heading, maps, second] = wide.cards;
-    const [summary, tiles] = second.cards;
-    const entitiesOf = (cards) => [...new Set(cards.map((card) => card.entity ?? card.type))];
-
-    // The heading across both
-    assert.equal(heading.heading, "Today");
-    assert.equal(heading.grid_options, undefined);
-    assert.deepEqual(
-      [maps, second].map((column) => [column.type, column.grid_options]),
-      [
-        ["vertical-stack", { columns: 12 }],
-        ["vertical-stack", { columns: 12 }],
-      ],
-    );
-    // All two by two, as wide as each other: the alert and the criticality on
-    // top, then the risks and the other tiles
-    assert.deepEqual(
-      [summary, tiles].map((grid) => [grid.type, grid.columns, grid.square]),
-      [
-        ["grid", 2, false],
-        ["grid", 2, false],
-      ],
-    );
-    assert.deepEqual(entitiesOf(summary.cards), [
-      "sensor.dpc_roma_today_alert",
-      "sensor.dpc_roma_today_criticality",
-    ]);
-    assert.deepEqual(entitiesOf(tiles.cards), [
-      "binary_sensor.dpc_roma_today_hydraulic_risk",
-      "sensor.dpc_roma_today_hydraulic_risk_level",
-      "binary_sensor.dpc_roma_today_thunderstorm_risk",
-      "sensor.dpc_roma_today_thunderstorm_risk_level",
-      "binary_sensor.dpc_roma_today_hydrogeological_risk",
-      "sensor.dpc_roma_today_hydrogeological_risk_level",
-      "sensor.dpc_roma_today_precipitation",
-      "sensor.dpc_roma_today_nearby_phenomena",
-    ]);
-    // In the colors of their states, sized by the grid, as in one column
-    assert.deepEqual(
-      tiles.cards.filter((card) => card.entity === "sensor.dpc_roma_today_precipitation"),
-      cardsFor(view, "sensor.dpc_roma_today_precipitation"),
-    );
-    assert.ok(tiles.cards.every((card) => card.grid_options === undefined));
-    // The maps side by side, as tall as each other, whole; their legends
-    // below, side by side too
-    const [mapRow, legendRow, phenomena] = maps.cards;
-    assert.deepEqual(
-      [mapRow, legendRow].map((row) => [row.type, row.columns, row.square, entitiesOf(row.cards)]),
-      [
-        [
-          "grid",
-          2,
-          false,
-          ["image.dpc_roma_today_criticality_map", "image.dpc_roma_today_vigilance_map"],
-        ],
-        [
-          "grid",
-          2,
-          false,
-          ["image.dpc_roma_today_criticality_legend", "image.dpc_roma_today_vigilance_legend"],
-        ],
-      ],
-    );
-    // Each hidden without data, the other keeping its half of the row
-    for (const picture of [...mapRow.cards, ...legendRow.cards]) {
-      assert.equal(picture.fit_mode, "contain");
-      assert.equal(picture.grid_options, undefined);
-      assert.deepEqual(picture.visibility, [
-        { condition: "state", entity: picture.entity, state_not: ["unknown", "unavailable"] },
-      ]);
-    }
-    // Then the phenomena
-    assert.deepEqual(phenomena.card.entities, [
-      { entity: "geo_location.dpc_roma_today_isolated_thunderstorms_sse", label_mode: "icon" },
-    ]);
-    assert.equal(phenomena.card.grid_options, undefined);
-  });
-
   it("puts the banner of each risk on beside its level", () => {
     const view = generateView({ device_id: "roma" }, homeAssistant());
-    const [, { cards: tiles }] = inOneColumn(view)[1].cards.at(-1).cards;
+    const [, { cards: tiles }] = view.sections[1].cards.at(-1).cards;
     const risk = "binary_sensor.dpc_roma_today_thunderstorm_risk";
     const level = "sensor.dpc_roma_today_thunderstorm_risk_level";
     const banners = tiles.filter((card) => card.entity === risk);
@@ -729,7 +588,7 @@ describe("view of a place", () => {
     const hass = homeAssistant();
     delete hass.entities["sensor.dpc_roma_today_hydraulic_risk_level"];
     const view = generateView({ device_id: "roma" }, hass);
-    const [summary, tiles] = view.sections[1].cards[2].cards;
+    const [summary, tiles] = view.sections[1].cards.at(-1).cards;
     const entities = [...new Set(tiles.cards.map((card) => card.entity))];
 
     // The alert and the criticality on top, then the banners of the other
@@ -763,49 +622,6 @@ describe("view of a place", () => {
     );
   });
 
-  it("leaves today in one column without its maps", () => {
-    const hass = homeAssistant();
-    for (const id of Object.keys(hass.entities)) {
-      const today = hass.entities[id].device_id === "roma-today";
-      if (today && (id.startsWith("image.") || id.startsWith("geo_location."))) {
-        delete hass.entities[id];
-      }
-    }
-    const view = generateView({ device_id: "roma" }, hass);
-
-    assert.ok(view.sections.every((section) => !section.column_span));
-    assert.ok(
-      view.sections.every((section) => !section.visibility.at(-1).media_query?.includes("1696")),
-    );
-  });
-
-  it("shows the maps of today in its first column without phenomena", () => {
-    const hass = homeAssistant();
-    delete hass.entities["geo_location.dpc_roma_today_isolated_thunderstorms_sse"];
-    delete hass.entities["image.dpc_roma_today_vigilance_legend"];
-    const [, wide] = generateView({ device_id: "roma" }, hass).sections;
-    const [mapRow, legendRow, ...others] = wide.cards[1].cards;
-
-    assert.deepEqual(others, []);
-    assert.deepEqual(
-      [mapRow, legendRow].map((row) => row.cards.map((card) => card.entity)),
-      [
-        ["image.dpc_roma_today_criticality_map", "image.dpc_roma_today_vigilance_map"],
-        ["image.dpc_roma_today_criticality_legend"],
-      ],
-    );
-  });
-
-  it("shows tomorrow in one column when the place does not show today", () => {
-    const hass = homeAssistant();
-    for (const [id, entry] of Object.entries(hass.entities)) {
-      if (entry.device_id === "roma-today") delete hass.entities[id];
-    }
-    const view = generateView({ device_id: "roma" }, hass);
-
-    assert.ok(view.sections.every((section) => !section.column_span));
-  });
-
   it("leaves the sections that fit in a row as they are", () => {
     const sections = [1, 2, 3].map((index) => ({
       type: "grid",
@@ -821,7 +637,7 @@ describe("view of a place", () => {
 
   it("shows the maps of a day with both on top, then its cards two by two", () => {
     const view = generateView({ device_id: "roma" }, homeAssistant());
-    const today = inOneColumn(view)[1];
+    const today = view.sections[1];
     const [heading, pictures, phenomena, tiles, ...others] = today.cards;
     const [mapRow, legendRow] = pictures.cards;
     const entitiesOf = (cards) => [...new Set(cards.map((card) => card.entity))];
@@ -872,7 +688,7 @@ describe("view of a place", () => {
 
   it("stacks the cards after the map beside the only map of a day", () => {
     const view = generateView({ device_id: "roma" }, homeAssistant());
-    const [, , , afterTomorrow] = inOneColumn(view);
+    const [, , , afterTomorrow] = view.sections;
     const map = "image.dpc_roma_after_tomorrow_vigilance_map";
     const withData = { condition: "state", entity: map, state_not: ["unknown", "unavailable"] };
     const withoutData = { condition: "state", entity: map, state: ["unknown", "unavailable"] };
@@ -911,7 +727,7 @@ describe("view of a place", () => {
     const hass = homeAssistant();
     delete hass.entities["image.dpc_roma_today_vigilance_map"];
     const view = generateView({ device_id: "roma" }, hass);
-    const [, today] = inOneColumn(view);
+    const [, today] = view.sections;
     const criticality = "image.dpc_roma_today_criticality_map";
     const noData = ["unknown", "unavailable"];
     const [heading, banners, map, stack] = today.cards;
@@ -933,7 +749,7 @@ describe("view of a place", () => {
   it("names the days and the entities in the language of the user", async () => {
     const hass = await withTexts(portuguese(homeAssistant()));
     const view = generateView({ device_id: "roma" }, hass);
-    const [, today] = inOneColumn(view);
+    const [, today] = view.sections;
 
     assert.equal(today.cards[0].heading, "Hoje");
     assert.equal(cardsFor(view, "sensor.dpc_roma_today_precipitation")[0].name, "Precipitação");

@@ -126,7 +126,6 @@ Tiene una pestaña por cada lugar, con los niveles en los colores del mapa de al
 - **El lugar**: su alerta máxima y su precipitación máxima, sus zonas, cuándo se publicó cada boletín y hasta cuándo es válido.
 - **Cada día** que muestra: la alerta, con los riesgos de ese nivel; la criticidad; un aviso por cada riesgo en el nivel mínimo de alerta o superior, en el color de su nivel, junto al nivel del riesgo (sin los sensores, un mosaico por cada riesgo, activado o desactivado); los mapas de los boletines, y sus leyendas cuando son entidades; los fenómenos del día en un mapa; el nivel de cada riesgo; la precipitación prevista y el número de fenómenos. Con los mapas de ambos boletines, los mapas van primero.
 - **Pasado mañana**, con su mapa de vigilancia cuando está dibujado: debajo del lugar en una pantalla ancha, después de mañana en una más estrecha.
-- **Hoy**, en una pantalla muy ancha como una 4K: en dos columnas, sus mapas en la primera y sus mosaicos en la segunda.
 
 <img src="https://raw.githubusercontent.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/main/assets/images/dashboard.png" alt="El panel de control DPC Alert de Torino: el lugar, hoy y mañana" width="100%">
 

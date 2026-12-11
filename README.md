@@ -126,7 +126,6 @@ It has a tab for each place, with the levels in the colors of the DPC alert map,
 - **The place**: its highest alert and highest precipitation, its zones, when each bulletin was published and until when it covers.
 - **Each day** it shows: the alert, with the risks at that level; the criticality; a banner for each risk at or above the warning level, in the color of its level, beside the level of the risk (without the sensors, a tile of each risk, on or off); the maps of the bulletins, and their legends when they are entities; the phenomena of the day on a map; the level of each risk; the expected precipitation and the number of phenomena. With the maps of both bulletins, the maps come first.
 - **The day after tomorrow**, with its vigilance map when it is drawn: below the place on a wide screen, after tomorrow on a narrower one.
-- **Today**, on a very wide screen such as a 4K one: across two columns, its maps in the first and its tiles in the second.
 
 <img src="https://raw.githubusercontent.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/main/assets/images/dashboard.png" alt="The DPC Alert dashboard of Torino: the place, today and tomorrow" width="100%">
 
