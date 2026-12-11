@@ -46,14 +46,28 @@
                 "description": "Vous pourrez les changer plus tard dans les options.",
                 "data": {
                     "days": "Jours",
-                    "entities": "Entités",
-                    "map_frame": "Étendue des cartes dessinées",
-                    "map_radius": "Rayon sur les cartes dessinées"
+                    "entities": "Entités"
                 },
                 "data_description": {
                     "days": "Chaque jour choisi a un appareil avec ses alertes, précipitations, cartes et phénomènes.",
-                    "entities": "Décocher un type supprime ses entités du lieu et de chaque jour.",
-                    "map_frame": "Les cartes dessinées pour le lieu montrent l'Italie, sa zone d'alerte, ou sa province ou sa région avec sa limite.",
+                    "entities": "Décocher un type supprime ses entités du lieu et de chaque jour."
+                }
+            },
+            "maps": {
+                "title": "Cartes",
+                "description": "D'où viennent les cartes du lieu, et comment elles sont dessinées.",
+                "data": {
+                    "map_source": "Source",
+                    "map_frame": "Étendue des cartes dessinées",
+                    "map_legend": "Légende sur la carte",
+                    "map_legend_entity": "Entité de la légende",
+                    "map_radius": "Rayon sur les cartes dessinées"
+                },
+                "data_description": {
+                    "map_source": "Les cartes du DPC montrent l'Italie, aujourd'hui et demain ; les cartes dessinées sont cadrées sur le lieu, pour chacun de ses jours.",
+                    "map_frame": "Les cartes dessinées montrent l'Italie, la zone du bulletin (la zone d'alerte sur les cartes de criticité, la zone de vigilance sur les cartes de vigilance), ou la province ou la région du lieu, avec sa frontière.",
+                    "map_legend": "Les cartes dessinées ont leur légende en dessous, avec seulement ce qu'elles montrent.",
+                    "map_legend_entity": "La légende de chaque carte dessinée est aussi une entité à part, pour une carte à part.",
                     "map_radius": "Les cartes de vigilance dessinées montrent le cercle du rayon des phénomènes."
                 }
             },
@@ -95,6 +109,7 @@
                 "menu_options": {
                     "place": "Commune",
                     "display": "Que montrer",
+                    "maps": "Cartes",
                     "alerts": "Alertes"
                 }
             },
@@ -111,14 +126,27 @@
                 "title": "Que montrer",
                 "data": {
                     "days": "Jours",
-                    "entities": "Entités",
-                    "map_frame": "Étendue des cartes dessinées",
-                    "map_radius": "Rayon sur les cartes dessinées"
+                    "entities": "Entités"
                 },
                 "data_description": {
                     "days": "Chaque jour choisi a un appareil avec ses alertes, précipitations, cartes et phénomènes.",
-                    "entities": "Décocher un type supprime ses entités du lieu et de chaque jour.",
-                    "map_frame": "Les cartes dessinées pour le lieu montrent l'Italie, sa zone d'alerte, ou sa province ou sa région avec sa limite.",
+                    "entities": "Décocher un type supprime ses entités du lieu et de chaque jour."
+                }
+            },
+            "maps": {
+                "title": "Cartes",
+                "data": {
+                    "map_source": "Source",
+                    "map_frame": "Étendue des cartes dessinées",
+                    "map_legend": "Légende sur la carte",
+                    "map_legend_entity": "Entité de la légende",
+                    "map_radius": "Rayon sur les cartes dessinées"
+                },
+                "data_description": {
+                    "map_source": "Les cartes du DPC montrent l'Italie, aujourd'hui et demain ; les cartes dessinées sont cadrées sur le lieu, pour chacun de ses jours.",
+                    "map_frame": "Les cartes dessinées montrent l'Italie, la zone du bulletin (la zone d'alerte sur les cartes de criticité, la zone de vigilance sur les cartes de vigilance), ou la province ou la région du lieu, avec sa frontière.",
+                    "map_legend": "Les cartes dessinées ont leur légende en dessous, avec seulement ce qu'elles montrent.",
+                    "map_legend_entity": "La légende de chaque carte dessinée est aussi une entité à part, pour une carte à part.",
                     "map_radius": "Les cartes de vigilance dessinées montrent le cercle du rayon des phénomènes."
                 }
             },
@@ -168,9 +196,15 @@
         "map_frame": {
             "options": {
                 "italy": "Italie",
-                "zone": "Zone d'alerte",
+                "zone": "Zone du bulletin",
                 "province": "Province",
                 "region": "Région"
+            }
+        },
+        "map_source": {
+            "options": {
+                "dpc": "Cartes du DPC",
+                "drawn": "Dessinées pour le lieu"
             }
         }
     },
@@ -351,6 +385,23 @@
                     }
                 }
             },
+            "criticality_drawn_map": {
+                "name": "Carte de criticité",
+                "state_attributes": {
+                    "frame": {
+                        "name": "Étendue des cartes dessinées",
+                        "state": {
+                            "italy": "Italie",
+                            "zone": "Zone du bulletin",
+                            "province": "Province",
+                            "region": "Région"
+                        }
+                    },
+                    "legend": {
+                        "name": "Légende sur la carte"
+                    }
+                }
+            },
             "vigilance_map": {
                 "name": "Carte de vigilance",
                 "state_attributes": {
@@ -359,11 +410,28 @@
                     }
                 }
             },
-            "criticality_drawn_map": {
-                "name": "Carte de criticité dessinée"
-            },
             "vigilance_drawn_map": {
-                "name": "Carte de vigilance dessinée"
+                "name": "Carte de vigilance",
+                "state_attributes": {
+                    "frame": {
+                        "name": "Étendue des cartes dessinées",
+                        "state": {
+                            "italy": "Italie",
+                            "zone": "Zone du bulletin",
+                            "province": "Province",
+                            "region": "Région"
+                        }
+                    },
+                    "legend": {
+                        "name": "Légende sur la carte"
+                    }
+                }
+            },
+            "criticality_legend": {
+                "name": "Légende de la carte de criticité"
+            },
+            "vigilance_legend": {
+                "name": "Légende de la carte de vigilance"
             }
         },
         "geo_location": {

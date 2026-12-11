@@ -46,14 +46,28 @@
                 "description": "Puoi cambiarli più tardi nelle opzioni.",
                 "data": {
                     "days": "Giorni",
-                    "entities": "Entità",
-                    "map_frame": "Area delle mappe disegnate",
-                    "map_radius": "Raggio sulle mappe disegnate"
+                    "entities": "Entità"
                 },
                 "data_description": {
                     "days": "Ogni giorno scelto ha un dispositivo con le sue allerte, precipitazioni, mappe e fenomeni.",
-                    "entities": "Togliendo un tipo, le sue entità vengono rimosse dal luogo e da ogni giorno.",
-                    "map_frame": "Le mappe disegnate per il luogo mostrano l'Italia, la sua zona di allerta, oppure la sua provincia o regione con il suo confine.",
+                    "entities": "Togliendo un tipo, le sue entità vengono rimosse dal luogo e da ogni giorno."
+                }
+            },
+            "maps": {
+                "title": "Mappe",
+                "description": "Da dove vengono le mappe del luogo, e come sono disegnate.",
+                "data": {
+                    "map_source": "Fonte",
+                    "map_frame": "Area delle mappe disegnate",
+                    "map_legend": "Legenda sulla mappa",
+                    "map_legend_entity": "Entità della legenda",
+                    "map_radius": "Raggio sulle mappe disegnate"
+                },
+                "data_description": {
+                    "map_source": "Le mappe del DPC mostrano l'Italia, oggi e domani; le mappe disegnate sono inquadrate sul luogo, in ciascuno dei suoi giorni.",
+                    "map_frame": "Le mappe disegnate mostrano l'Italia, la zona del bollettino (la zona di allerta sulle mappe di criticità, la zona di vigilanza sulle mappe di vigilanza), o la provincia o la regione del luogo, con il suo confine.",
+                    "map_legend": "Le mappe disegnate hanno la legenda sotto, con solo ciò che mostrano.",
+                    "map_legend_entity": "La legenda di ogni mappa disegnata è anche un'entità a sé, per una scheda a sé.",
                     "map_radius": "Le mappe di vigilanza disegnate mostrano il cerchio del raggio dei fenomeni."
                 }
             },
@@ -95,6 +109,7 @@
                 "menu_options": {
                     "place": "Comune",
                     "display": "Cosa mostrare",
+                    "maps": "Mappe",
                     "alerts": "Allerte"
                 }
             },
@@ -111,14 +126,27 @@
                 "title": "Cosa mostrare",
                 "data": {
                     "days": "Giorni",
-                    "entities": "Entità",
-                    "map_frame": "Area delle mappe disegnate",
-                    "map_radius": "Raggio sulle mappe disegnate"
+                    "entities": "Entità"
                 },
                 "data_description": {
                     "days": "Ogni giorno scelto ha un dispositivo con le sue allerte, precipitazioni, mappe e fenomeni.",
-                    "entities": "Togliendo un tipo, le sue entità vengono rimosse dal luogo e da ogni giorno.",
-                    "map_frame": "Le mappe disegnate per il luogo mostrano l'Italia, la sua zona di allerta, oppure la sua provincia o regione con il suo confine.",
+                    "entities": "Togliendo un tipo, le sue entità vengono rimosse dal luogo e da ogni giorno."
+                }
+            },
+            "maps": {
+                "title": "Mappe",
+                "data": {
+                    "map_source": "Fonte",
+                    "map_frame": "Area delle mappe disegnate",
+                    "map_legend": "Legenda sulla mappa",
+                    "map_legend_entity": "Entità della legenda",
+                    "map_radius": "Raggio sulle mappe disegnate"
+                },
+                "data_description": {
+                    "map_source": "Le mappe del DPC mostrano l'Italia, oggi e domani; le mappe disegnate sono inquadrate sul luogo, in ciascuno dei suoi giorni.",
+                    "map_frame": "Le mappe disegnate mostrano l'Italia, la zona del bollettino (la zona di allerta sulle mappe di criticità, la zona di vigilanza sulle mappe di vigilanza), o la provincia o la regione del luogo, con il suo confine.",
+                    "map_legend": "Le mappe disegnate hanno la legenda sotto, con solo ciò che mostrano.",
+                    "map_legend_entity": "La legenda di ogni mappa disegnata è anche un'entità a sé, per una scheda a sé.",
                     "map_radius": "Le mappe di vigilanza disegnate mostrano il cerchio del raggio dei fenomeni."
                 }
             },
@@ -168,9 +196,15 @@
         "map_frame": {
             "options": {
                 "italy": "Italia",
-                "zone": "Zona di allerta",
+                "zone": "Zona del bollettino",
                 "province": "Provincia",
                 "region": "Regione"
+            }
+        },
+        "map_source": {
+            "options": {
+                "dpc": "Mappe del DPC",
+                "drawn": "Disegnate per il luogo"
             }
         }
     },
@@ -351,6 +385,23 @@
                     }
                 }
             },
+            "criticality_drawn_map": {
+                "name": "Mappa di criticità",
+                "state_attributes": {
+                    "frame": {
+                        "name": "Area delle mappe disegnate",
+                        "state": {
+                            "italy": "Italia",
+                            "zone": "Zona del bollettino",
+                            "province": "Provincia",
+                            "region": "Regione"
+                        }
+                    },
+                    "legend": {
+                        "name": "Legenda sulla mappa"
+                    }
+                }
+            },
             "vigilance_map": {
                 "name": "Mappa di vigilanza",
                 "state_attributes": {
@@ -359,11 +410,28 @@
                     }
                 }
             },
-            "criticality_drawn_map": {
-                "name": "Mappa di criticità disegnata"
-            },
             "vigilance_drawn_map": {
-                "name": "Mappa di vigilanza disegnata"
+                "name": "Mappa di vigilanza",
+                "state_attributes": {
+                    "frame": {
+                        "name": "Area delle mappe disegnate",
+                        "state": {
+                            "italy": "Italia",
+                            "zone": "Zona del bollettino",
+                            "province": "Provincia",
+                            "region": "Regione"
+                        }
+                    },
+                    "legend": {
+                        "name": "Legenda sulla mappa"
+                    }
+                }
+            },
+            "criticality_legend": {
+                "name": "Legenda della mappa di criticità"
+            },
+            "vigilance_legend": {
+                "name": "Legenda della mappa di vigilanza"
             }
         },
         "geo_location": {

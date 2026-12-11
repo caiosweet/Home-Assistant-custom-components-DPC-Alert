@@ -1,26 +1,23 @@
-"""Tests for the maps of the DPC bulletins."""
+"""Tests for the maps of the DPC bulletins, as DPC previews them.
+
+The maps the integration draws are tested in test_drawn_maps.py.
+"""
 
 from __future__ import annotations
 
 import asyncio
 from datetime import timedelta
 from http import HTTPStatus
+from typing import Any
 from unittest.mock import patch
 
 from aiodpc import (
-    BulletinKind,
-    CriticalityMap,
     DpcConnectionError,
-    DpcLocationError,
-    Language,
-    Location,
-    MapFrame,
-    VigilanceMap,
 )
 from aiodpc.urls import criticality_preview_url, vigilance_preview_url
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.components.image import ImageEntity
-from homeassistant.const import CONF_RADIUS, STATE_UNAVAILABLE, Platform
+from homeassistant.const import STATE_UNAVAILABLE, Platform
 from homeassistant.core import HomeAssistant
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
@@ -29,20 +26,18 @@ from pytest_homeassistant_custom_component.test_util.aiohttp import (
 )
 from pytest_homeassistant_custom_component.typing import ClientSessionGenerator
 
-from custom_components.dpc.bulletins import Place, async_get_bulletins
+from custom_components.dpc.bulletins import async_get_bulletins
 from custom_components.dpc.const import (
     CONF_DAYS,
-    CONF_MAP_FRAME,
-    CONF_MAP_RADIUS,
+    CONF_MAP_SOURCE,
     LATEST_ID_CHECK_INTERVAL,
     PREVIEWS_KEPT,
+    MapSource,
 )
 
 from . import (
     BLANK_MAP,
     CRIT_ID,
-    LATITUDE,
-    LONGITUDE,
     MAP,
     UNIQUE_ID,
     VIGI_ID,
@@ -52,8 +47,16 @@ from . import (
 )
 
 TODAY_MAP = criticality_preview_url(CRIT_ID, 0)
+PREVIEWS = {CONF_MAP_SOURCE: MapSource.DPC}
+"""The options of a place that shows the previews of DPC."""
 # Past the minute during which the places share a check of a blank map
 LATER = timedelta(seconds=LATEST_ID_CHECK_INTERVAL + 1)
+
+
+@pytest.fixture
+def entry_options() -> dict[str, Any]:
+    """Return the options of a place that shows the previews of DPC."""
+    return PREVIEWS
 
 
 def map_entity(hass: HomeAssistant, key: str) -> ImageEntity:
@@ -295,248 +298,18 @@ async def test_preview_raises_when_dpc_is_unreachable(
         await async_get_bulletins(hass).preview(url)
 
 
-@pytest.mark.parametrize("entry_options", [{CONF_DAYS: ["tomorrow"]}])
+@pytest.mark.parametrize("entry_options", [{**PREVIEWS, CONF_DAYS: ["tomorrow"]}])
 @pytest.mark.usefixtures("init_integration")
 async def test_maps_of_the_days_of_the_place(hass: HomeAssistant) -> None:
     """Test that only the days the place shows have maps."""
     assert {state.entity_id for state in hass.states.async_all(Platform.IMAGE)} == {
         "image.dpc_tomorrow_criticality_map",
         "image.dpc_tomorrow_vigilance_map",
-        "image.dpc_tomorrow_criticality_drawn_map",
-        "image.dpc_tomorrow_vigilance_drawn_map",
     }
 
 
-DRAWN_MAPS = (
-    "image.dpc_today_criticality_drawn_map",
-    "image.dpc_tomorrow_criticality_drawn_map",
-    "image.dpc_today_vigilance_drawn_map",
-    "image.dpc_tomorrow_vigilance_drawn_map",
-    "image.dpc_after_tomorrow_vigilance_drawn_map",
-)
-PLACE = Location(LATITUDE, LONGITUDE)
-
-
-async def drawn_map(hass: HomeAssistant, key: str) -> str | None:
-    """Return the drawn map of an entity, e.g. vigilance_drawn_map_today."""
-    image = await map_entity(hass, key).async_image()
-    return image.decode() if image is not None else None
-
-
-async def test_drawn_maps_of_the_days(
-    hass: HomeAssistant,
-    mock_config_entry: MockConfigEntry,
-    mock_dpc: AiohttpClientMocker,
-    hass_client: ClientSessionGenerator,
-) -> None:
-    """Test that each day of each bulletin is drawn for the place, as SVG."""
-    with (
-        patch.object(
-            CriticalityMap, "draw", autospec=True, side_effect=CriticalityMap.draw
-        ) as draw_criticality,
-        patch.object(
-            VigilanceMap, "draw", autospec=True, side_effect=VigilanceMap.draw
-        ) as draw_vigilance,
-    ):
-        await setup_integration(hass, mock_config_entry)
-
-    # Its region, with its marker and a legend in the language of Home Assistant
-    assert [call.kwargs for call in draw_criticality.call_args_list] == [
-        {"location": PLACE, "frame": MapFrame.REGION, "legend": Language.ENGLISH}
-    ] * 2
-    # The radius of the phenomena only if the options choose it
-    assert [call.kwargs["radius_km"] for call in draw_vigilance.call_args_list] == [
-        None
-    ] * 3
-    # The day after tomorrow too, which DPC publishes no map of
-    for entity_id in DRAWN_MAPS:
-        assert map_state(hass, entity_id) == "2026-11-14T14:00:00+00:00"
-    client = await hass_client()
-    response = await client.get(
-        "/api/image_proxy/image.dpc_after_tomorrow_vigilance_drawn_map"
-    )
-    assert response.status == HTTPStatus.OK
-    assert response.content_type == "image/svg+xml"
-    svg = await response.text()
-    assert svg.startswith("<svg")
-    assert "Precipitation" in svg
-    # Drawn once for each bulletin: an update draws nothing again
-    with patch.object(CriticalityMap, "draw") as draw:
-        await update(hass, mock_config_entry)
-    draw.assert_not_called()
-    assert await drawn_map(hass, "vigilance_drawn_map_aftertomorrow") == svg
-
-
-@pytest.mark.parametrize(
-    "entry_options",
-    [{CONF_MAP_FRAME: "zone", CONF_MAP_RADIUS: True, CONF_RADIUS: 30}],
-)
-async def test_drawn_maps_of_the_options(
-    hass: HomeAssistant,
-    mock_config_entry: MockConfigEntry,
-    mock_dpc: AiohttpClientMocker,
-) -> None:
-    """Test that the maps show the area and the radius the options choose."""
-    hass.config.language = "it"
-    with patch.object(
-        VigilanceMap, "draw", autospec=True, side_effect=VigilanceMap.draw
-    ) as draw_vigilance:
-        await setup_integration(hass, mock_config_entry)
-
-    assert draw_vigilance.call_args.kwargs == {
-        "location": PLACE,
-        "frame": MapFrame.ZONE,
-        "radius_km": 30.0,
-        "legend": Language.ITALIAN,
-    }
-    svg = await drawn_map(hass, "vigilance_drawn_map_today")
-    assert svg is not None
-    assert "Precipitazioni" in svg
-
-
-@pytest.mark.parametrize(
-    ("options", "language", "place"),
-    [
-        (
-            {},
-            "pt-BR",
-            Place(
-                PLACE,
-                50.0,
-                draws_maps=True,
-                map_frame=MapFrame.REGION,
-                map_radius=False,
-                language=Language.BRAZILIAN_PORTUGUESE,
-            ),
-        ),
-        # A language aiodpc does not speak: the legends in English
-        (
-            {"image": False, CONF_MAP_FRAME: "italy", CONF_MAP_RADIUS: True},
-            "ja",
-            Place(
-                PLACE,
-                50.0,
-                draws_maps=False,
-                map_frame=MapFrame.ITALY,
-                map_radius=True,
-                language=Language.ENGLISH,
-            ),
-        ),
-    ],
-)
-def test_place_of_an_entry(
-    options: dict[str, object], language: str, place: Place
-) -> None:
-    """Test how a place draws its maps, from its options."""
-    entry = MockConfigEntry(
-        data={"latitude": LATITUDE, "longitude": LONGITUDE}, options=options
-    )
-
-    assert Place.of(entry, language) == place
-
-
-@pytest.mark.parametrize(
-    ("map_radius", "phenomena_within_km", "radius_km"),
-    [(False, 50.0, None), (True, 50.0, 50.0), (True, 0.0, None)],
-)
-def test_radius_of_the_maps(
-    map_radius: bool, phenomena_within_km: float, radius_km: float | None
-) -> None:
-    """Test that the maps show the radius of the phenomena when chosen, if any."""
-    place = Place(PLACE, phenomena_within_km, map_radius=map_radius)
-
-    assert place.radius_km == radius_km
-
-
-@pytest.mark.parametrize("entry_options", [{"image": False}])
-async def test_maps_not_drawn_without_maps(
-    hass: HomeAssistant,
-    mock_config_entry: MockConfigEntry,
-    mock_dpc: AiohttpClientMocker,
-) -> None:
-    """Test that a place that shows no maps has none drawn."""
-    with patch.object(CriticalityMap, "draw") as draw:
-        await setup_integration(hass, mock_config_entry)
-
-    draw.assert_not_called()
+@pytest.mark.parametrize("entry_options", [{**PREVIEWS, CONF_DAYS: ["aftertomorrow"]}])
+@pytest.mark.usefixtures("init_integration")
+async def test_no_preview_of_the_day_after_tomorrow(hass: HomeAssistant) -> None:
+    """Test that DPC previews no map of the day after tomorrow."""
     assert hass.states.async_all(Platform.IMAGE) == []
-
-
-async def test_drawn_map_of_a_place_outside_its_area(
-    hass: HomeAssistant,
-    mock_config_entry: MockConfigEntry,
-    mock_dpc: AiohttpClientMocker,
-) -> None:
-    """Test that a map that cannot be drawn there is unavailable, not an error."""
-    with patch.object(
-        VigilanceMap, "draw", side_effect=DpcLocationError("not in a region")
-    ):
-        await setup_integration(hass, mock_config_entry)
-
-    assert map_state(hass, "image.dpc_today_vigilance_drawn_map") == STATE_UNAVAILABLE
-    assert await drawn_map(hass, "vigilance_drawn_map_today") is None
-    # The criticality maps are drawn
-    assert map_state(hass, "image.dpc_today_criticality_drawn_map") != (
-        STATE_UNAVAILABLE
-    )
-
-
-async def test_drawn_map_of_a_day_not_drawn(
-    hass: HomeAssistant,
-    mock_config_entry: MockConfigEntry,
-    mock_dpc: AiohttpClientMocker,
-) -> None:
-    """Test that a day aiodpc draws no map of is unavailable."""
-    with patch.object(
-        CriticalityMap,
-        "draw",
-        autospec=True,
-        side_effect=lambda bulletin_map, day, **kwargs: (
-            None if day.day == 15 else "<svg/>"
-        ),
-    ):
-        await setup_integration(hass, mock_config_entry)
-
-    assert await drawn_map(hass, "criticality_drawn_map_today") == "<svg/>"
-    assert map_state(hass, "image.dpc_tomorrow_criticality_drawn_map") == (
-        STATE_UNAVAILABLE
-    )
-
-
-async def test_drawn_maps_change_at_midnight(
-    hass: HomeAssistant,
-    init_integration: MockConfigEntry,
-    freezer: FrozenDateTimeFactory,
-) -> None:
-    """Test that after midnight the map of today is the second day drawn."""
-    tomorrow = await drawn_map(hass, "criticality_drawn_map_tomorrow")
-
-    freezer.move_to("2026-11-15 00:10:00+01:00")
-    await update(hass, init_integration)
-
-    assert await drawn_map(hass, "criticality_drawn_map_today") == tomorrow
-    assert map_state(hass, "image.dpc_today_criticality_drawn_map") == (
-        "2026-11-14T23:10:00+00:00"
-    )
-    # Until the next bulletins, the last days they cover are the only ones
-    for entity_id in (
-        "image.dpc_tomorrow_criticality_drawn_map",
-        "image.dpc_after_tomorrow_vigilance_drawn_map",
-    ):
-        assert map_state(hass, entity_id) == STATE_UNAVAILABLE
-
-
-async def test_drawn_maps_forgotten_with_the_place(
-    hass: HomeAssistant, init_integration: MockConfigEntry
-) -> None:
-    """Test that the maps drawn for a place are dropped when it is unloaded."""
-    bulletins = async_get_bulletins(hass)
-    today = init_integration.runtime_data.data.vigilance_days
-    day = next(iter(today.values())).date
-
-    assert await hass.config_entries.async_unload(init_integration.entry_id)
-
-    assert (
-        bulletins.drawn_map(BulletinKind.VIGILANCE, init_integration.entry_id, day)
-        is None
-    )

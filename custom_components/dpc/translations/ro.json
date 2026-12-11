@@ -46,14 +46,28 @@
                 "description": "Le poți schimba ulterior în opțiuni.",
                 "data": {
                     "days": "Zile",
-                    "entities": "Entități",
-                    "map_frame": "Aria hărților desenate",
-                    "map_radius": "Raza pe hărțile desenate"
+                    "entities": "Entități"
                 },
                 "data_description": {
                     "days": "Fiecare zi aleasă primește un dispozitiv cu alertele, precipitațiile, hărțile și fenomenele ei.",
-                    "entities": "Debifarea unui tip elimină entitățile lui din loc și din fiecare zi.",
-                    "map_frame": "Hărțile desenate pentru loc arată Italia, zona sa de alertă sau provincia ori regiunea sa cu granița ei.",
+                    "entities": "Debifarea unui tip elimină entitățile lui din loc și din fiecare zi."
+                }
+            },
+            "maps": {
+                "title": "Hărți",
+                "description": "De unde vin hărțile locului și cum sunt desenate.",
+                "data": {
+                    "map_source": "Sursă",
+                    "map_frame": "Aria hărților desenate",
+                    "map_legend": "Legendă pe hartă",
+                    "map_legend_entity": "Entitatea legendei",
+                    "map_radius": "Raza pe hărțile desenate"
+                },
+                "data_description": {
+                    "map_source": "Hărțile DPC arată Italia, azi și mâine; hărțile desenate sunt încadrate pe loc, în fiecare dintre zilele sale.",
+                    "map_frame": "Hărțile desenate arată Italia, zona buletinului (zona de alertă pe hărțile de criticitate, zona de vigilență pe hărțile de vigilență), sau provincia ori regiunea locului, cu granița sa.",
+                    "map_legend": "Hărțile desenate au legenda dedesubt, doar cu ce arată.",
+                    "map_legend_entity": "Legenda fiecărei hărți desenate este și o entitate separată, pentru un card separat.",
                     "map_radius": "Hărțile de vigilență desenate arată cercul razei fenomenelor."
                 }
             },
@@ -95,6 +109,7 @@
                 "menu_options": {
                     "place": "Comună",
                     "display": "Ce se afișează",
+                    "maps": "Hărți",
                     "alerts": "Alerte"
                 }
             },
@@ -111,14 +126,27 @@
                 "title": "Ce se afișează",
                 "data": {
                     "days": "Zile",
-                    "entities": "Entități",
-                    "map_frame": "Aria hărților desenate",
-                    "map_radius": "Raza pe hărțile desenate"
+                    "entities": "Entități"
                 },
                 "data_description": {
                     "days": "Fiecare zi aleasă primește un dispozitiv cu alertele, precipitațiile, hărțile și fenomenele ei.",
-                    "entities": "Debifarea unui tip elimină entitățile lui din loc și din fiecare zi.",
-                    "map_frame": "Hărțile desenate pentru loc arată Italia, zona sa de alertă sau provincia ori regiunea sa cu granița ei.",
+                    "entities": "Debifarea unui tip elimină entitățile lui din loc și din fiecare zi."
+                }
+            },
+            "maps": {
+                "title": "Hărți",
+                "data": {
+                    "map_source": "Sursă",
+                    "map_frame": "Aria hărților desenate",
+                    "map_legend": "Legendă pe hartă",
+                    "map_legend_entity": "Entitatea legendei",
+                    "map_radius": "Raza pe hărțile desenate"
+                },
+                "data_description": {
+                    "map_source": "Hărțile DPC arată Italia, azi și mâine; hărțile desenate sunt încadrate pe loc, în fiecare dintre zilele sale.",
+                    "map_frame": "Hărțile desenate arată Italia, zona buletinului (zona de alertă pe hărțile de criticitate, zona de vigilență pe hărțile de vigilență), sau provincia ori regiunea locului, cu granița sa.",
+                    "map_legend": "Hărțile desenate au legenda dedesubt, doar cu ce arată.",
+                    "map_legend_entity": "Legenda fiecărei hărți desenate este și o entitate separată, pentru un card separat.",
                     "map_radius": "Hărțile de vigilență desenate arată cercul razei fenomenelor."
                 }
             },
@@ -168,9 +196,15 @@
         "map_frame": {
             "options": {
                 "italy": "Italia",
-                "zone": "Zonă de alertă",
+                "zone": "Zona buletinului",
                 "province": "Provincie",
                 "region": "Regiune"
+            }
+        },
+        "map_source": {
+            "options": {
+                "dpc": "Hărțile DPC",
+                "drawn": "Desenate pentru loc"
             }
         }
     },
@@ -351,6 +385,23 @@
                     }
                 }
             },
+            "criticality_drawn_map": {
+                "name": "Hartă de criticitate",
+                "state_attributes": {
+                    "frame": {
+                        "name": "Aria hărților desenate",
+                        "state": {
+                            "italy": "Italia",
+                            "zone": "Zona buletinului",
+                            "province": "Provincie",
+                            "region": "Regiune"
+                        }
+                    },
+                    "legend": {
+                        "name": "Legendă pe hartă"
+                    }
+                }
+            },
             "vigilance_map": {
                 "name": "Hartă de vigilență",
                 "state_attributes": {
@@ -359,11 +410,28 @@
                     }
                 }
             },
-            "criticality_drawn_map": {
-                "name": "Hartă de criticitate desenată"
-            },
             "vigilance_drawn_map": {
-                "name": "Hartă de vigilență desenată"
+                "name": "Hartă de vigilență",
+                "state_attributes": {
+                    "frame": {
+                        "name": "Aria hărților desenate",
+                        "state": {
+                            "italy": "Italia",
+                            "zone": "Zona buletinului",
+                            "province": "Provincie",
+                            "region": "Regiune"
+                        }
+                    },
+                    "legend": {
+                        "name": "Legendă pe hartă"
+                    }
+                }
+            },
+            "criticality_legend": {
+                "name": "Legenda hărții de criticitate"
+            },
+            "vigilance_legend": {
+                "name": "Legenda hărții de vigilență"
             }
         },
         "geo_location": {

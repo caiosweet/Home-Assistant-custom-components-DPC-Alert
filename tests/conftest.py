@@ -41,12 +41,15 @@ def entry_options() -> dict[str, Any]:
 
 @pytest.fixture
 def mock_config_entry(entry_options: dict[str, Any]) -> MockConfigEntry:
-    """Return the default config entry, with every day and kind of entity."""
+    """Return the default config entry, with every day and kind of entity.
+
+    A place of this version, whose maps are drawn unless its options say otherwise.
+    """
     return MockConfigEntry(
         domain=DOMAIN,
         title=NAME,
         version=2,
-        minor_version=2,
+        minor_version=3,
         unique_id=UNIQUE_ID,
         data={CONF_NAME: NAME, CONF_LATITUDE: LATITUDE, CONF_LONGITUDE: LONGITUDE},
         options={

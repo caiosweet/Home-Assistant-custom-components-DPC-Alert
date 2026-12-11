@@ -13,8 +13,9 @@ through HACS. It turns the bulletins of the Italian Civil Protection Department
 - the vigilance bulletin (precipitation and weather phenomena, three days):
   `sensor.<place>_vigilance`;
 - for dashboards, translated without templates: a sensor of the alert or the
-  precipitation of each day, the maps of the bulletins (`image`), and the
-  phenomena within the radius (`geo_location`, source `dpc`);
+  precipitation of each day, the maps of the bulletins (`image`, drawn for
+  the place or those of DPC) and their legends, and the phenomena within the
+  radius (`geo_location`, source `dpc`);
 - the DPC Alert dashboard, a strategy listed under Community dashboards;
 - the DPC Alert cards, in the card picker with a visual editor: the alert and
   the precipitation of each day (`custom:dpc-card`), the bulletins
@@ -44,9 +45,9 @@ alongside this repository. This repository holds the Home Assistant side only.
 
 ```text
 custom_components/dpc/
-  __init__.py        setup, unload, migration of config entries (to version 2.2)
+  __init__.py        setup, unload, migration of config entries (to version 2.3)
   config_flow.py     menu (map or zone), DPC alert zone, municipality, what to
-                     show, alerts; the options are a menu of the same steps
+                     show, maps, alerts; the options are a menu of the same steps
   bulletins.py       one download of each bulletin for all places, read at each
                      place in an executor
   coordinator.py     DpcDataUpdateCoordinator, one per place (entry.runtime_data)
@@ -55,8 +56,11 @@ custom_components/dpc/
   sensor.py          the place (highest alert and precipitation, zones,
                      bulletins) and each day (alert, criticality, risk levels,
                      precipitation, nearby phenomena)
-  binary_sensor.py, image.py, geo_location.py
-  dashboard.py       serves frontend/ and has the frontend load its modules
+  image.py           the maps of the days, drawn for the place or those of DPC,
+                     and the legends of the drawn maps
+  binary_sensor.py, geo_location.py
+  dashboard.py       serves frontend/, has the frontend load its modules, and
+                     serves a drawn map in another frame or legend (cards)
   frontend/          the dashboard strategy (dpc-dashboard.js) and the cards
                      (dpc-card.js): plain JavaScript, no build, native cards only
   diagnostics.py     redacts everything that locates a place
@@ -119,12 +123,16 @@ Users' automations and dashboards depend on what the integration exposes.
   the IDs of existing entities in its registry (such as
   `binary_sensor.dpc_torino_idraulico_oggi`, from before), adds `_2` to a
   repeated ID, and **Recreate entity IDs** gives users the suggested one.
+  The one exception: a drawn map has its own translation key
+  (`criticality_drawn_map`) but the unique ID and the suggested ID of the map
+  of DPC it replaces (`criticality_map`), so switching the source of the maps
+  keeps the entity and its ID.
 - A place is a device; each day it shows is a device linked to it
   (`via_device_id` from Home Assistant 2026.8, `via_device` before; see
   `VIA_DEVICE_ID_VERSION`), identified by `"{entry.unique_id}-{day}"`.
 - Changing the shape of config entry data or options needs a step in
   `async_migrate_entry`. A change that older versions can still load bumps
-  `ConfigFlow.MINOR_VERSION` (the days of a place, 2.2); only one they cannot
+  `ConfigFlow.MINOR_VERSION` (the source of the maps, 2.3); only one they cannot
   bumps `VERSION`: since Home Assistant 2026.7, an entry of a higher major
   version fails to load, so going back to an older release would break it.
 - Supported Home Assistant: from the `homeassistant` version in `hacs.json`
@@ -151,10 +159,20 @@ Users' automations and dashboards depend on what the integration exposes.
   bulletins are checked; a new bulletin (about 18 MB) is downloaded once for
   all places. Never block the event loop: reading a bulletin at each place
   runs in an executor.
-- The maps of the days are downloaded once for all places too
+- Each place chooses the source of its maps (`MapSource`): drawn for the
+  place (the default of a new place) or those of DPC (the source of the places
+  added before, set by the migration to 2.3).
+- The maps of DPC (today and tomorrow) are downloaded once for all places too
   (`DpcBulletins.preview`, with `DpcClient.get_preview`). DPC often publishes
   them blank: a map entity is unavailable until its map is downloaded and not
   blank, and tries again at every update of its place.
+- The drawn maps (every day shown) are drawn by aiodpc from the sketch of the
+  bulletin (`CriticalitySketch`, `VigilanceSketch`), in an executor, in the
+  frame of the place (the zone by default), with the legend of what they show
+  on the map or as an entity of its own. `DpcBulletins.drawing` draws each map
+  once for all places that show it, and keeps the last `DRAWINGS_KEPT`. The
+  map card can ask for another frame or legend: `DpcDrawnMapView`
+  (`DRAWN_MAP_URL`) draws it, authenticated like the image of the entity.
 
 ## Home Assistant conventions
 

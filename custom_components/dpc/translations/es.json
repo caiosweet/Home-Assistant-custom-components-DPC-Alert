@@ -46,14 +46,28 @@
                 "description": "Puedes cambiarlos más tarde en las opciones.",
                 "data": {
                     "days": "Días",
-                    "entities": "Entidades",
-                    "map_frame": "Área de los mapas dibujados",
-                    "map_radius": "Radio en los mapas dibujados"
+                    "entities": "Entidades"
                 },
                 "data_description": {
                     "days": "Cada día elegido tiene un dispositivo con sus alertas, precipitación, mapas y fenómenos.",
-                    "entities": "Desmarcar un tipo elimina sus entidades del lugar y de cada día.",
-                    "map_frame": "Los mapas dibujados para el lugar muestran Italia, su zona de alerta, o su provincia o región con su límite.",
+                    "entities": "Desmarcar un tipo elimina sus entidades del lugar y de cada día."
+                }
+            },
+            "maps": {
+                "title": "Mapas",
+                "description": "De dónde vienen los mapas del lugar, y cómo se dibujan.",
+                "data": {
+                    "map_source": "Fuente",
+                    "map_frame": "Área de los mapas dibujados",
+                    "map_legend": "Leyenda en el mapa",
+                    "map_legend_entity": "Entidad de la leyenda",
+                    "map_radius": "Radio en los mapas dibujados"
+                },
+                "data_description": {
+                    "map_source": "Los mapas del DPC muestran Italia, hoy y mañana; los mapas dibujados se encuadran en el lugar, en cada uno de sus días.",
+                    "map_frame": "Los mapas dibujados muestran Italia, la zona del boletín (la zona de alerta en los mapas de criticidad, la zona de vigilancia en los mapas de vigilancia), o la provincia o la región del lugar, con su frontera.",
+                    "map_legend": "Los mapas dibujados tienen la leyenda debajo, solo con lo que muestran.",
+                    "map_legend_entity": "La leyenda de cada mapa dibujado es también una entidad propia, para una tarjeta propia.",
                     "map_radius": "Los mapas de vigilancia dibujados muestran el círculo del radio de los fenómenos."
                 }
             },
@@ -95,6 +109,7 @@
                 "menu_options": {
                     "place": "Municipio",
                     "display": "Qué mostrar",
+                    "maps": "Mapas",
                     "alerts": "Alertas"
                 }
             },
@@ -111,14 +126,27 @@
                 "title": "Qué mostrar",
                 "data": {
                     "days": "Días",
-                    "entities": "Entidades",
-                    "map_frame": "Área de los mapas dibujados",
-                    "map_radius": "Radio en los mapas dibujados"
+                    "entities": "Entidades"
                 },
                 "data_description": {
                     "days": "Cada día elegido tiene un dispositivo con sus alertas, precipitación, mapas y fenómenos.",
-                    "entities": "Desmarcar un tipo elimina sus entidades del lugar y de cada día.",
-                    "map_frame": "Los mapas dibujados para el lugar muestran Italia, su zona de alerta, o su provincia o región con su límite.",
+                    "entities": "Desmarcar un tipo elimina sus entidades del lugar y de cada día."
+                }
+            },
+            "maps": {
+                "title": "Mapas",
+                "data": {
+                    "map_source": "Fuente",
+                    "map_frame": "Área de los mapas dibujados",
+                    "map_legend": "Leyenda en el mapa",
+                    "map_legend_entity": "Entidad de la leyenda",
+                    "map_radius": "Radio en los mapas dibujados"
+                },
+                "data_description": {
+                    "map_source": "Los mapas del DPC muestran Italia, hoy y mañana; los mapas dibujados se encuadran en el lugar, en cada uno de sus días.",
+                    "map_frame": "Los mapas dibujados muestran Italia, la zona del boletín (la zona de alerta en los mapas de criticidad, la zona de vigilancia en los mapas de vigilancia), o la provincia o la región del lugar, con su frontera.",
+                    "map_legend": "Los mapas dibujados tienen la leyenda debajo, solo con lo que muestran.",
+                    "map_legend_entity": "La leyenda de cada mapa dibujado es también una entidad propia, para una tarjeta propia.",
                     "map_radius": "Los mapas de vigilancia dibujados muestran el círculo del radio de los fenómenos."
                 }
             },
@@ -168,9 +196,15 @@
         "map_frame": {
             "options": {
                 "italy": "Italia",
-                "zone": "Zona de alerta",
+                "zone": "Zona del boletín",
                 "province": "Provincia",
                 "region": "Región"
+            }
+        },
+        "map_source": {
+            "options": {
+                "dpc": "Mapas del DPC",
+                "drawn": "Dibujados para el lugar"
             }
         }
     },
@@ -351,6 +385,23 @@
                     }
                 }
             },
+            "criticality_drawn_map": {
+                "name": "Mapa de criticidad",
+                "state_attributes": {
+                    "frame": {
+                        "name": "Área de los mapas dibujados",
+                        "state": {
+                            "italy": "Italia",
+                            "zone": "Zona del boletín",
+                            "province": "Provincia",
+                            "region": "Región"
+                        }
+                    },
+                    "legend": {
+                        "name": "Leyenda en el mapa"
+                    }
+                }
+            },
             "vigilance_map": {
                 "name": "Mapa de vigilancia",
                 "state_attributes": {
@@ -359,11 +410,28 @@
                     }
                 }
             },
-            "criticality_drawn_map": {
-                "name": "Mapa de criticidad dibujado"
-            },
             "vigilance_drawn_map": {
-                "name": "Mapa de vigilancia dibujado"
+                "name": "Mapa de vigilancia",
+                "state_attributes": {
+                    "frame": {
+                        "name": "Área de los mapas dibujados",
+                        "state": {
+                            "italy": "Italia",
+                            "zone": "Zona del boletín",
+                            "province": "Provincia",
+                            "region": "Región"
+                        }
+                    },
+                    "legend": {
+                        "name": "Leyenda en el mapa"
+                    }
+                }
+            },
+            "criticality_legend": {
+                "name": "Leyenda del mapa de criticidad"
+            },
+            "vigilance_legend": {
+                "name": "Leyenda del mapa de vigilancia"
             }
         },
         "geo_location": {

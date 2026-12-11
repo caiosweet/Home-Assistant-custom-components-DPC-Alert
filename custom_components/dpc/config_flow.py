@@ -26,6 +26,7 @@ from homeassistant.const import (
     CONF_RADIUS,
     CONF_SCAN_INTERVAL,
     CONF_ZONE,
+    Platform,
 )
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
@@ -43,11 +44,16 @@ from homeassistant.helpers.selector import (
 from .const import (
     CONF_DAYS,
     CONF_MAP_FRAME,
+    CONF_MAP_LEGEND,
+    CONF_MAP_LEGEND_ENTITY,
     CONF_MAP_RADIUS,
+    CONF_MAP_SOURCE,
     CONF_MUNICIPALITY,
     CONF_WARNING_LEVEL,
     DEFAULT_DAYS,
     DEFAULT_MAP_FRAME,
+    DEFAULT_MAP_LEGEND,
+    DEFAULT_MAP_LEGEND_ENTITY,
     DEFAULT_MAP_RADIUS,
     DEFAULT_RADIUS,
     DEFAULT_SCAN_INTERVAL,
@@ -55,10 +61,12 @@ from .const import (
     DOMAIN,
     LOGGER,
     MAP_FRAMES,
+    MAP_SOURCES,
     PLATFORMS,
     SAME_MUNICIPALITY_KM,
     WARNING_LEVELS,
     PlaceDay,
+    map_source,
     platform_shown,
     shows_entities,
 )
@@ -145,7 +153,7 @@ def place_with_municipality(
 
 
 def display_schema(options: Mapping[str, Any]) -> vol.Schema:
-    """Return the form of what a place shows: its days, kinds of entities and maps."""
+    """Return the form of what a place shows: its days and kinds of entities."""
     return vol.Schema(
         {
             # No day is a choice too: the place keeps its own entities
@@ -174,6 +182,43 @@ def display_schema(options: Mapping[str, Any]) -> vol.Schema:
                     mode=SelectSelectorMode.LIST,
                 )
             ),
+        }
+    )
+
+
+def nothing_shown(options: Mapping[str, Any]) -> dict[str, str]:
+    """Return the error of the options of a place that shows nothing, if so."""
+    if shows_entities(
+        options[CONF_DAYS],
+        [platform for platform in PLATFORMS if platform_shown(options, platform)],
+        map_source(options),
+    ):
+        return {}
+    return {"base": "nothing_shown"}
+
+
+def display_options(user_input: Mapping[str, Any]) -> dict[str, Any]:
+    """Return the options of what a place shows, from its form."""
+    shown = user_input[CONF_ENTITIES]
+    return {
+        CONF_DAYS: user_input[CONF_DAYS],
+        **{platform: platform in shown for platform in PLATFORMS},
+    }
+
+
+def maps_schema(options: Mapping[str, Any]) -> vol.Schema:
+    """Return the form of the maps of a place: their source, and how drawn."""
+    return vol.Schema(
+        {
+            vol.Required(
+                CONF_MAP_SOURCE, default=str(map_source(options))
+            ): SelectSelector(
+                SelectSelectorConfig(
+                    options=MAP_SOURCES,
+                    translation_key=CONF_MAP_SOURCE,
+                    mode=SelectSelectorMode.LIST,
+                )
+            ),
             vol.Required(
                 CONF_MAP_FRAME,
                 default=str(options.get(CONF_MAP_FRAME, DEFAULT_MAP_FRAME)),
@@ -185,29 +230,19 @@ def display_schema(options: Mapping[str, Any]) -> vol.Schema:
                 )
             ),
             vol.Required(
+                CONF_MAP_LEGEND,
+                default=options.get(CONF_MAP_LEGEND, DEFAULT_MAP_LEGEND),
+            ): BooleanSelector(),
+            vol.Required(
+                CONF_MAP_LEGEND_ENTITY,
+                default=options.get(CONF_MAP_LEGEND_ENTITY, DEFAULT_MAP_LEGEND_ENTITY),
+            ): BooleanSelector(),
+            vol.Required(
                 CONF_MAP_RADIUS,
                 default=options.get(CONF_MAP_RADIUS, DEFAULT_MAP_RADIUS),
             ): BooleanSelector(),
         }
     )
-
-
-def display_errors(user_input: Mapping[str, Any]) -> dict[str, str]:
-    """Return the errors of the form of what a place shows: it shows nothing."""
-    if shows_entities(user_input[CONF_DAYS], user_input[CONF_ENTITIES]):
-        return {}
-    return {"base": "nothing_shown"}
-
-
-def display_options(user_input: Mapping[str, Any]) -> dict[str, Any]:
-    """Return the options of what a place shows, from its form."""
-    shown = user_input[CONF_ENTITIES]
-    return {
-        CONF_DAYS: user_input[CONF_DAYS],
-        **{platform: platform in shown for platform in PLATFORMS},
-        CONF_MAP_FRAME: user_input[CONF_MAP_FRAME],
-        CONF_MAP_RADIUS: user_input[CONF_MAP_RADIUS],
-    }
 
 
 def alerts_schema(options: Mapping[str, Any]) -> vol.Schema:
@@ -258,8 +293,9 @@ class DpcFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
     # A change that older versions of the integration can still load bumps the
     # minor version: since Home Assistant 2026.7, an entry of a higher major
     # version fails to load, so going back to an older release would break it.
-    # 2: the days of the place (CONF_DAYS).
-    MINOR_VERSION = 2
+    # 2: the days of the place (CONF_DAYS). 3: the source of its maps
+    # (CONF_MAP_SOURCE), the previews of DPC for the places added before.
+    MINOR_VERSION = 3
 
     def __init__(self) -> None:
         """Initialize the flow."""
@@ -379,12 +415,15 @@ class DpcFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
     async def async_step_display(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Choose what the place shows: its days, kinds of entities and maps."""
+        """Choose what the place shows: its days and kinds of entities."""
         errors: dict[str, str] = {}
         if user_input is not None:
-            errors = display_errors(user_input)
+            options = self._options | display_options(user_input)
+            errors = nothing_shown(options)
             if not errors:
-                self._options |= display_options(user_input)
+                self._options = options
+                if platform_shown(options, Platform.IMAGE):
+                    return await self.async_step_maps()
                 return await self.async_step_alerts()
         return self.async_show_form(
             step_id="display",
@@ -392,6 +431,24 @@ class DpcFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
             data_schema=display_schema(
                 display_options(user_input) if user_input else {}
             ),
+            errors=errors,
+            last_step=False,
+        )
+
+    async def async_step_maps(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Choose the source of the maps of the place, and how they are drawn."""
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            options = self._options | user_input
+            errors = nothing_shown(options)
+            if not errors:
+                self._options = options
+                return await self.async_step_alerts()
+        return self.async_show_form(
+            step_id="maps",
+            data_schema=maps_schema(self._options | (user_input or {})),
             errors=errors,
             last_step=False,
         )
@@ -464,7 +521,7 @@ class DpcOptionsFlowHandler(config_entries.OptionsFlow):
     ) -> ConfigFlowResult:
         """Show what can be changed."""
         return self.async_show_menu(
-            step_id="init", menu_options=["place", "display", "alerts"]
+            step_id="init", menu_options=["place", "display", "maps", "alerts"]
         )
 
     def _saved(self, options: Mapping[str, Any]) -> ConfigFlowResult:
@@ -534,10 +591,12 @@ class DpcOptionsFlowHandler(config_entries.OptionsFlow):
     async def async_step_display(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Choose what the place shows: its days, kinds of entities and maps."""
+        """Choose what the place shows: its days and kinds of entities."""
         errors: dict[str, str] = {}
         if user_input is not None:
-            errors = display_errors(user_input)
+            errors = nothing_shown(
+                self.config_entry.options | display_options(user_input)
+            )
             if not errors:
                 return self._saved(display_options(user_input))
         return self.async_show_form(
@@ -546,6 +605,22 @@ class DpcOptionsFlowHandler(config_entries.OptionsFlow):
             data_schema=display_schema(
                 display_options(user_input) if user_input else self.config_entry.options
             ),
+            errors=errors,
+            last_step=True,
+        )
+
+    async def async_step_maps(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Choose the source of the maps of the place, and how they are drawn."""
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            errors = nothing_shown(self.config_entry.options | user_input)
+            if not errors:
+                return self._saved(user_input)
+        return self.async_show_form(
+            step_id="maps",
+            data_schema=maps_schema(self.config_entry.options | (user_input or {})),
             errors=errors,
             last_step=True,
         )

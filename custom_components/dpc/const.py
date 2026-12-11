@@ -33,7 +33,10 @@ MANUFACTURER = "Italian Government"
 # Config
 CONF_DAYS: Final = "days"
 CONF_MAP_FRAME: Final = "map_frame"
+CONF_MAP_LEGEND: Final = "map_legend"
+CONF_MAP_LEGEND_ENTITY: Final = "map_legend_entity"
 CONF_MAP_RADIUS: Final = "map_radius"
+CONF_MAP_SOURCE: Final = "map_source"
 CONF_MUNICIPALITY = "municipality"
 CONF_WARNING_LEVEL = "warning_level"
 
@@ -61,6 +64,17 @@ class PlaceDay(StrEnum):
         return self.name.lower()
 
 
+class MapSource(StrEnum):
+    """Where the maps of a place come from."""
+
+    DPC = "dpc"
+    """The previews DPC publishes: national, often blank, none for the day
+    after tomorrow."""
+    DRAWN = "drawn"
+    """Drawn by the integration from the bulletins, for the place: framed as
+    its options choose, with its marker and a legend of what the map shows."""
+
+
 # Defaults
 DEFAULT_NAME = "DPC"
 DEFAULT_WARNING_LEVEL = AlertLevel.YELLOW.value
@@ -70,9 +84,20 @@ DEFAULT_SCAN_INTERVAL = 30  # min
 DEFAULT_DAYS: Final = [PlaceDay.TODAY]
 """Days a new place shows: today. The options add the others."""
 
-DEFAULT_MAP_FRAME: Final = MapFrame.REGION
-"""What the drawn maps of a place show: its region, with its border. The
-previews of DPC already show the whole of Italy."""
+DEFAULT_MAP_SOURCE: Final = MapSource.DRAWN
+"""Where the maps of a new place come from: drawn for it. The places added
+before the option keep the previews of DPC (``async_migrate_entry``)."""
+
+DEFAULT_MAP_FRAME: Final = MapFrame.ZONE
+"""What the drawn maps of a place show: its alert zone on the criticality
+map and its vigilance zone on the vigilance map, with their border."""
+
+DEFAULT_MAP_LEGEND: Final = True
+"""Whether the drawn maps have their legend below them."""
+
+DEFAULT_MAP_LEGEND_ENTITY: Final = False
+"""Whether the legends of the drawn maps are entities of their own too: off,
+a choice of the options, for dashboards that show them apart."""
 
 DEFAULT_MAP_RADIUS: Final = False
 """Whether the drawn vigilance maps show the radius of the phenomena: off, a
@@ -80,6 +105,9 @@ choice of the options."""
 
 MAP_FRAMES: Final = [str(frame) for frame in MapFrame]
 """What a drawn map can show: italy, zone, province, region."""
+
+MAP_SOURCES: Final = [str(source) for source in MapSource]
+"""Where the maps of a place can come from: dpc, drawn."""
 
 DAYS_BEFORE_THE_OPTION: Final = [PlaceDay.TODAY, PlaceDay.TOMORROW]
 """Days of the places added before the days option.
@@ -141,16 +169,31 @@ PLATFORM_DAYS: Final[Mapping[str, frozenset[PlaceDay]]] = {
 }
 """The days that have entities of each kind: the risks only today and
 tomorrow, as only the vigilance bulletin covers the day after tomorrow; the
-maps, the phenomena and the sensors every day (the day after tomorrow has the
-drawn vigilance map, as DPC publishes no preview of it)."""
+phenomena and the sensors every day; the maps every day when drawn
+(``MAP_DAYS``)."""
+
+MAP_DAYS: Final[Mapping[MapSource, frozenset[PlaceDay]]] = {
+    MapSource.DPC: frozenset({PlaceDay.TODAY, PlaceDay.TOMORROW}),
+    MapSource.DRAWN: frozenset(PlaceDay),
+}
+"""The days that have maps, by their source: DPC publishes no preview of the
+day after tomorrow, whose vigilance map is drawn."""
+
+
+def map_source(options: Mapping[str, Any]) -> MapSource:
+    """Return where the maps of a place come from, by its options."""
+    return MapSource(options.get(CONF_MAP_SOURCE, DEFAULT_MAP_SOURCE))
+
 
 PLATFORMS_OF_THE_PLACE: Final = frozenset({Platform.SENSOR})
 """Kinds of entities the place has without days: its highest alert and
 precipitation, its zones and its bulletins."""
 
 
-def shows_entities(days: Iterable[str], platforms: Iterable[str]) -> bool:
-    """Return whether a place with these days and kinds of entities has any.
+def shows_entities(
+    days: Iterable[str], platforms: Iterable[str], source: MapSource
+) -> bool:
+    """Return whether a place with these days, kinds of entities and maps has any.
 
     Without one, a place would be a device without entities, which shows
     nothing: the setup and the options do not accept it.
@@ -158,7 +201,9 @@ def shows_entities(days: Iterable[str], platforms: Iterable[str]) -> bool:
     chosen_days = set(days)
     return any(
         platform in PLATFORMS_OF_THE_PLACE
-        or not chosen_days.isdisjoint(PLATFORM_DAYS[platform])
+        or not chosen_days.isdisjoint(
+            MAP_DAYS[source] if platform == Platform.IMAGE else PLATFORM_DAYS[platform]
+        )
         for platform in platforms
     )
 
@@ -177,9 +222,11 @@ If you have any issues with this you need to open an issue here:
 # the English keys of aiodpc, which Home Assistant translates.
 
 ATTR_DIRECTION = "direction"
+ATTR_FRAME = "frame"
 ATTR_ID = "id"
 ATTR_IMAGE_URL = "image_url"
 ATTR_LAST_CHECK = "last_check"
+ATTR_LEGEND = "legend"
 ATTR_LINK = "link"
 ATTR_PHENOMENON = "phenomenon"
 ATTR_RISKS = "risks"
@@ -239,22 +286,20 @@ them load the modules again when the integration is updated, and the card
 imports the dashboard strategy by a relative path, which keeps the version.
 """
 
-LEGEND_URL: Final = f"/{DOMAIN}/legend/{VERSION}"
-"""URL of the legends of the maps of DPC: ``<kind>/<language>.svg``.
-
-Beside the modules of the frontend, with the same version, as they change
-with aiodpc: the map card finds them from its own address.
-"""
+DRAWN_MAP_URL: Final = f"/api/{DOMAIN}/drawn_map"
+"""URL of the drawn maps of the map card: ``/<entity_id>``, with the frame and
+the legend of the card, which override those of the place."""
 
 LEGEND_WIDTH: Final = 360
-"""Width the legends are drawn across, in pixels: about that of the map card
-in a column of a sections view, on a phone or a computer, so that their texts
-keep about their size, 13 pixels in aiodpc, rather than shrink with the
-700 pixels of its maps."""
+"""Width the legend entities are drawn across, in pixels: about that of a
+card in a column of a sections view, on a phone or a computer, so that their
+texts keep about their size, 13 pixels in aiodpc, rather than shrink with the
+700 pixels of the maps."""
 
-LEGEND_MAX_AGE: Final = 31_536_000
-"""How long browsers keep a legend, in seconds: a year, the most RFC 9111
-advises. Its address changes with the version of the integration."""
+DRAWINGS_KEPT: Final = 32
+"""Drawn maps kept for the places and the map cards: about 100 kB each; each
+place draws one for each map and day, and a card that frames it otherwise
+one more."""
 
 FRONTEND_MODULES: Final = ("dpc-dashboard.js", "dpc-card.js")
 """The modules of the frontend: the dashboard strategy and the card."""

@@ -8,12 +8,12 @@
  *   vigilance side by side: their zones, when they were published, and until
  *   when they cover;
  * - `custom:dpc-map-card`: a map of the bulletins, and a block for each day
- *   that has one, which shows its map: the preview of DPC, with its legend,
- *   or the map the integration draws when DPC publishes it blank or not at
- *   all, as for the day after tomorrow.
+ *   that has one, which shows its map: the preview of DPC, or the map the
+ *   integration draws for the place, which the card can frame otherwise, and
+ *   show with or without its legend.
  *
  * Each has a visual editor: the place, the title, the highest levels, the days
- * or the data of the bulletins, and one or two columns.
+ * or the data of the bulletins, one or two columns, and how a drawn map shows.
  *
  * The integration serves this file next to the dashboard strategy, whose
  * helpers it shares, and has the frontend load it (custom_components/dpc/dashboard.py).
@@ -52,6 +52,7 @@ import {
  * @typedef {object} StateObject The state of an entity, as the frontend has it.
  * @property {string} entity_id
  * @property {string} state
+ * @property {Record<string, any>} [attributes]
  *
  * @typedef {Hass & { states: Record<string, StateObject> }} CardHass
  *   The parts of the Home Assistant object the cards read.
@@ -69,8 +70,15 @@ import {
  * @property {boolean} [show_nearby_phenomena] The number of phenomena near the
  *   place on the day of the map, beside it.
  * @property {MapKind} [map] The map of the map card.
+ * @property {string} [frame] The frame of a drawn map, rather than that of the place.
+ * @property {boolean} [legend] Whether a drawn map has its legend, rather than
+ *   as the place shows it.
  *
  * @typedef {"criticality" | "vigilance"} MapKind
+ *
+ * @typedef {object} DrawnMapStyle How a place shows its drawn maps.
+ * @property {string} frame
+ * @property {boolean} legend
  *
  * @typedef {object} Swatch An entity and the color of its state.
  * @property {string} entity
@@ -117,10 +125,10 @@ export const BULLETIN_CARD = "dpc-bulletin-card";
 export const MAP_CARD = "dpc-map-card";
 
 /**
- * The maps of the map card: the preview of DPC of each day and the map the
- * integration draws, the zone of the place, the sensor of the day its block
- * shows, and the sensor of the place its heading shows, with their colors and
- * the option that shows it.
+ * The maps of the map card: the preview of DPC of each day or the map the
+ * integration draws, as the place chooses, the zone of the place, the sensor
+ * of the day its block shows, and the sensor of the place its heading shows,
+ * with their colors and the option that shows it.
  */
 export const MAPS = {
   criticality: {
@@ -144,6 +152,15 @@ export const MAPS = {
     placeOption: "show_highest_precipitation",
   },
 };
+
+/**
+ * The address of the maps the integration draws for the map card, framed and
+ * with the legend the card asks for (`DRAWN_MAP_URL`).
+ */
+export const DRAWN_MAP_URL = "/api/dpc/drawn_map";
+
+/** The frames of a drawn map, from the widest, as aiodpc names them. */
+export const FRAMES = ["italy", "region", "province", "zone"];
 
 /**
  * The bulletin card: each row, the same data of the criticality bulletin and
@@ -435,9 +452,9 @@ function hasData(hass, entity) {
 }
 
 /**
- * Return the map of a day: the preview of DPC while it has data, or else the
- * map the integration draws, as DPC often publishes its previews blank, and
- * none of the day after tomorrow; none without either.
+ * Return the map of a day, as the place shows it: the preview of DPC or the
+ * map the integration draws; none without data, as DPC often publishes its
+ * previews blank, and has none of the day after tomorrow.
  *
  * @param {CardHass} hass
  * @param {Place} place
@@ -452,22 +469,77 @@ function mapOf(hass, place, kind, day) {
 }
 
 /**
- * Return the address of the legend of the maps of a bulletin, in a language.
+ * Return how a place shows its drawn maps of a kind, which the map card can
+ * override: their frame and whether they have their legend. None when the
+ * place shows the previews of DPC, or no drawn map has data.
  *
- * DPC draws no legend on its previews: the integration serves it beside the
- * modules, with their version (`LEGEND_URL`), from
- * `/dpc/frontend/<version>/` to `/dpc/legend/<version>/<map>/<language>.svg`.
- *
+ * @param {CardHass} hass
+ * @param {Place | undefined} place
  * @param {MapKind} map
- * @param {string} language A language of Home Assistant, such as "pt-BR";
- *   the integration gives the legend in English in a language it lacks.
- * @param {string} [moduleUrl] The address of this module.
+ * @returns {DrawnMapStyle | undefined}
  */
-export function legendUrl(map, language, moduleUrl = import.meta.url) {
-  return new URL(moduleUrl).pathname.replace(
-    /\/frontend\/([^/]+)\/[^/]*$/,
-    `/legend/$1/${map}/${encodeURIComponent(language)}.svg`,
-  );
+export function drawnMapStyle(hass, place, map) {
+  const attributes = DAYS.map((day) => place?.entity("image", MAPS[map].drawn, day))
+    .map((entity) => (entity ? hass.states[entity]?.attributes : undefined))
+    .find((attributes) => attributes?.frame !== undefined);
+  return attributes ? { frame: attributes.frame, legend: Boolean(attributes.legend) } : undefined;
+}
+
+/**
+ * Return the picture of the map of a day.
+ *
+ * A drawn map in the frame and with the legend of the card, when they are not
+ * those of the place, is drawn again by the integration, with its legend in
+ * the language of the user: Home Assistant draws it in its own. The address
+ * carries the access token of the entity, as its own picture does, so the
+ * picture changes with the token, and with the map.
+ *
+ * @param {CardHass} hass
+ * @param {string} entity An image entity.
+ * @param {CardConfig} config
+ * @returns {Card}
+ */
+export function mapPicture(hass, entity, config) {
+  const state = hass.states[entity];
+  const attributes = state?.attributes ?? {};
+  if (attributes.frame === undefined) {
+    return { type: "picture-entity", entity, show_name: false, show_state: false };
+  }
+  // As high as the list beside it, the map is shown whole, with its legend
+  /** @type {Card} */
+  const picture = {
+    type: "picture-entity",
+    entity,
+    show_name: false,
+    show_state: false,
+    fit_mode: "contain",
+  };
+  if (!attributes.access_token) {
+    return picture;
+  }
+  const frame = config.frame ?? attributes.frame;
+  const legend = config.legend ?? Boolean(attributes.legend);
+  const language = hass.locale?.language ?? hass.language;
+  if (
+    frame === attributes.frame &&
+    legend === Boolean(attributes.legend) &&
+    (!legend || !language || language === hass.config.language)
+  ) {
+    return picture;
+  }
+  const query = new URLSearchParams({
+    token: attributes.access_token,
+    frame,
+    legend: legend ? "1" : "0",
+    ...(language ? { language } : {}),
+    // A new map, of a new bulletin or day
+    updated: state.state,
+  });
+  return {
+    type: "picture",
+    image: `${DRAWN_MAP_URL}/${entity}?${query}`,
+    tap_action: { action: "more-info", entity },
+  };
 }
 
 /**
@@ -534,8 +606,7 @@ function mapList(hass, place, config, days, { shown, switches, column }) {
  * highest level, the map of the selected day (the first without one), and
  * beside it, as high as the map, a list: a block for each day chosen with a
  * map, the zone of the map, and the number of phenomena near the place on the
- * day of the map. Under them, the legend of the preview of DPC, in the
- * language of the user; the maps the integration draws have their own.
+ * day of the map. A map the integration draws can have its legend below it.
  *
  * With more than one day, a click on a block shows its map, and the block of
  * the map shown stands out. A single day is a tile like the others, which
@@ -548,8 +619,7 @@ function mapList(hass, place, config, days, { shown, switches, column }) {
  * @type {PlaceLayout}
  */
 export function mapLayout(hass, place, config, selected) {
-  const map = config.map ?? "criticality";
-  const kind = MAPS[map];
+  const kind = MAPS[config.map ?? "criticality"];
   const chosen = DAYS.filter((day) => (config.days ?? DAYS).includes(day));
   const days = chosen.filter((day) => mapOf(hass, place, kind, day));
   const shown = selected && days.includes(selected) ? selected : days[0];
@@ -577,19 +647,12 @@ export function mapLayout(hass, place, config, selected) {
   const entity = /** @type {string} */ (mapOf(hass, place, kind, shown));
   layout.push(
     {
-      card: { type: "picture-entity", entity, show_name: false, show_state: false },
+      card: mapPicture(hass, entity, config),
       column: "start",
       rows: Math.max(beside.length, 1),
     },
     ...beside,
   );
-  if (entity === place.entity("image", kind.image, shown)) {
-    const language = hass.locale?.language ?? hass.language;
-    layout.push({
-      card: { type: "picture", image: legendUrl(map, language), tap_action: { action: "none" } },
-      column: "all",
-    });
-  }
   return layout;
 }
 
@@ -642,12 +705,16 @@ export function checkConfig(config) {
   if (config.map !== undefined && !Object.keys(MAPS).includes(config.map)) {
     throw new Error(`map must be one of: ${Object.keys(MAPS).join(", ")}`);
   }
+  if (config.frame !== undefined && !FRAMES.includes(config.frame)) {
+    throw new Error(`frame must be one of: ${FRAMES.join(", ")}`);
+  }
   for (const option of /** @type {const} */ ([
     "show_title",
     "show_highest_alert",
     "show_highest_precipitation",
     "show_zone",
     "show_nearby_phenomena",
+    "legend",
   ])) {
     if (config[option] !== undefined && typeof config[option] !== "boolean") {
       throw new Error(`${option} must be true or false`);
@@ -682,9 +749,11 @@ function same(value, other) {
  *
  * @param {string} type
  * @param {Record<string, any>} value
+ * @param {DrawnMapStyle} [style] How the place shows its drawn maps, which the
+ *   card shows without its own frame and legend.
  * @returns {CardConfig}
  */
-export function cleanConfig(type, value) {
+export function cleanConfig(type, value, style) {
   /** @type {Record<string, any>} */
   const config = { ...value };
   if (typeof config.columns === "string") {
@@ -705,7 +774,7 @@ export function cleanConfig(type, value) {
   if (Array.isArray(config.items)) {
     config.items = BULLETIN_ITEMS.filter((item) => config.items.includes(item));
   }
-  for (const [option, fallback] of Object.entries(defaultsOf(type))) {
+  for (const [option, fallback] of Object.entries({ ...defaultsOf(type), ...style })) {
     if (same(config[option], fallback)) {
       delete config[option];
     }
@@ -721,11 +790,12 @@ export function cleanConfig(type, value) {
  * @param {string} type
  * @param {Place[]} places
  * @param {CardConfig} config
+ * @param {DrawnMapStyle} [style] How the place shows its drawn maps.
  */
-export function editorData(type, places, config) {
+export function editorData(type, places, config, style) {
   const defaults = defaultsOf(type);
   /** @type {Record<string, any>} */
-  const options = { ...defaults, ...config };
+  const options = { ...defaults, ...style, ...config };
   return {
     ...options,
     device_id: config.device_id ?? places[0]?.device.id,
@@ -763,6 +833,39 @@ function entityText(hass, domain, key) {
 }
 
 /**
+ * Return the fields of the visual editor of the map card that override how the
+ * place shows its drawn maps: their frame and their legend, named as the
+ * integration names the attributes of a drawn map.
+ *
+ * @param {Hass} hass
+ * @param {string} drawn The translation key of the drawn map.
+ * @returns {FormField[]}
+ */
+function drawnMapFields(hass, drawn) {
+  const key = `entity.image.${drawn}.state_attributes`;
+  return [
+    {
+      name: "frame",
+      label: translated(hass, `${key}.frame.name`) || "frame",
+      selector: {
+        select: {
+          options: FRAMES.map((frame) => ({
+            value: frame,
+            label: translated(hass, `${key}.frame.state.${frame}`) || frame,
+          })),
+          mode: "dropdown",
+        },
+      },
+    },
+    {
+      name: "legend",
+      label: translated(hass, `${key}.legend.name`) || "legend",
+      selector: { boolean: {} },
+    },
+  ];
+}
+
+/**
  * Return the fields of the visual editor of a card, labeled in the language of
  * the user, with the names of the integration where it has them.
  *
@@ -770,9 +873,11 @@ function entityText(hass, domain, key) {
  * @param {Hass} hass
  * @param {Place[]} places
  * @param {CardConfig} config
+ * @param {DrawnMapStyle} [style] How the place shows its drawn maps: without,
+ *   the card has no frame or legend of its own to choose.
  * @returns {FormField[]}
  */
-export function editorSchema(type, hass, places, config) {
+export function editorSchema(type, hass, places, config, style) {
   const texts = textsIn(hass.locale?.language ?? hass.language);
   const options = places.map((place) => ({ value: place.device.id, label: place.name }));
   // A place that is gone stays, by its ID, until another is chosen
@@ -847,6 +952,7 @@ export function editorSchema(type, hass, places, config) {
           },
         },
       },
+      ...(style ? drawnMapFields(hass, kind.drawn) : []),
       headingField,
       {
         name: "details",
@@ -1038,6 +1144,10 @@ if (globalThis.customElements && globalThis.HTMLElement) {
 
       #texts = new Texts();
 
+      /** How the place of the map card shows its drawn maps, when it draws them. */
+      /** @type {DrawnMapStyle | undefined} */
+      #style;
+
       /** @param {CardConfig} config */
       setConfig(config) {
         this.#config = config;
@@ -1062,7 +1172,7 @@ if (globalThis.customElements && globalThis.HTMLElement) {
             event.stopPropagation();
             this.dispatchEvent(
               new CustomEvent("config-changed", {
-                detail: { config: cleanConfig(type, event.detail.value) },
+                detail: { config: cleanConfig(type, event.detail.value, this.#style) },
                 bubbles: true,
                 composed: true,
               }),
@@ -1071,9 +1181,17 @@ if (globalThis.customElements && globalThis.HTMLElement) {
           this.append(this.#form);
         }
         const places = findPlaces(hass);
+        this.#style =
+          type === MAP_CARD
+            ? drawnMapStyle(
+                /** @type {CardHass} */ (hass),
+                placeOf(places, this.#config),
+                this.#config.map ?? "criticality",
+              )
+            : undefined;
         this.#form.hass = this.#hass;
-        this.#form.schema = editorSchema(type, hass, places, this.#config);
-        this.#form.data = editorData(type, places, this.#config);
+        this.#form.schema = editorSchema(type, hass, places, this.#config, this.#style);
+        this.#form.data = editorData(type, places, this.#config, this.#style);
       }
     };
 

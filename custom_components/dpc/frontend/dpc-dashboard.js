@@ -36,7 +36,8 @@
  * @typedef {object} Hass The parts of the Home Assistant object the strategy reads.
  * @property {Record<string, EntityEntry>} entities
  * @property {Record<string, DeviceEntry>} devices
- * @property {{ version: string }} config
+ * @property {{ version: string, language?: string }} config The language
+ *   is that of the server, which names the entities and draws the maps.
  * @property {{ language: string }} [locale]
  * @property {string} [language]
  * @property {(key: string, values?: Record<string, string>) => string} [localize]
@@ -47,9 +48,10 @@
  * @typedef {Record<string, any>} Card A card configuration.
  * @typedef {{ type: string, cards: Card[], visibility?: Card[] }} Section A section of a sections view.
  *
- * @typedef {object} DayMap A map of a bulletin on a day: at least one of them.
- * @property {string} [preview] The image entity of the preview of DPC.
- * @property {string} [drawn] The image entity of the map the integration draws.
+ * @typedef {object} DayMap A map of a bulletin on a day.
+ * @property {string} entity Its image entity: the preview of DPC or the map
+ *   the integration draws, as the place chooses.
+ * @property {boolean} drawn Whether the integration draws it.
  */
 
 /** The integration whose entities the dashboard shows. */
@@ -680,114 +682,53 @@ export function tile(hass, entity, options = {}) {
 }
 
 /**
- * Return the picture of a map of the bulletin, named in the language of the
- * user; the maps the integration draws without a name, which would cover
- * their legend.
+ * Return the picture of a map of a day: the preview of DPC named in the
+ * language of the user, what the integration draws (a map, a legend) without
+ * a name, which would cover the legend.
  *
  * @param {Hass} hass
- * @param {string} entity An image entity.
- * @param {Card[]} visibility When it shows.
- * @param {boolean} [named]
+ * @param {DayMap} map
  * @returns {Card}
  */
-function mapPicture(hass, entity, visibility, named = true) {
-  const name = named ? entityName(hass, entity) : undefined;
+function mapPicture(hass, { entity, drawn }) {
+  const name = drawn ? undefined : entityName(hass, entity);
   return {
     type: "picture-entity",
     entity,
     ...(name ? { name } : {}),
-    ...(named ? {} : { show_name: false }),
+    ...(drawn ? { show_name: false } : {}),
     show_state: false,
     grid_options: { columns: 6 },
-    visibility,
+    visibility: [withData(entity)],
   };
 }
 
 /**
- * Return the pictures of a map of a day: the preview of DPC while it has
- * data, or else the map the integration draws, as DPC often publishes its
- * previews blank, and none of the day after tomorrow.
+ * Return the condition that is met while exactly one of the maps has data.
  *
- * @param {Hass} hass
- * @param {DayMap} map
- * @returns {Card[]}
- */
-function mapPictures(hass, { preview, drawn }) {
-  return [
-    ...(preview ? [mapPicture(hass, preview, [withData(preview)])] : []),
-    ...(drawn
-      ? [
-          mapPicture(
-            hass,
-            drawn,
-            [...(preview ? [withoutData(preview)] : []), withData(drawn)],
-            false,
-          ),
-        ]
-      : []),
-  ];
-}
-
-/**
- * Return the image entities of a map of a day.
- *
- * @param {DayMap} map
- */
-function imagesOf({ preview, drawn }) {
-  return /** @type {string[]} */ ([preview, drawn].filter((entity) => entity !== undefined));
-}
-
-/**
- * Return the condition that is met while a map of a day shows: its preview
- * or its drawn map has data.
- *
- * @param {DayMap} map
- */
-function mapShown(map) {
-  const images = imagesOf(map);
-  return images.length > 1
-    ? { condition: "or", conditions: images.map(withData) }
-    : withData(images[0]);
-}
-
-/**
- * Return the condition that is met while a map of a day does not show.
- *
- * @param {DayMap} map
- */
-function mapHidden(map) {
-  const images = imagesOf(map);
-  return images.length > 1
-    ? { condition: "and", conditions: images.map(withoutData) }
-    : withoutData(images[0]);
-}
-
-/**
- * Return the condition that is met while exactly one of the maps shows.
- *
- * @param {DayMap[]} maps One or two maps.
+ * @param {string[]} maps One or two image entities.
  */
 function oneMapShown(maps) {
   return {
     condition: "or",
     conditions: maps.map((map) => ({
       condition: "and",
-      conditions: maps.map((other) => (other === map ? mapShown(other) : mapHidden(other))),
+      conditions: maps.map((other) => (other === map ? withData(other) : withoutData(other))),
     })),
   };
 }
 
 /**
- * Return the condition that is met while none or all of the maps show.
+ * Return the condition that is met while none or all of the maps have data.
  *
- * @param {DayMap[]} maps One or two maps.
+ * @param {string[]} maps One or two image entities.
  */
 function notOneMapShown(maps) {
   return {
     condition: "or",
     conditions: [
-      ...(maps.length > 1 ? [{ condition: "and", conditions: maps.map(mapShown) }] : []),
-      { condition: "and", conditions: maps.map(mapHidden) },
+      ...(maps.length > 1 ? [{ condition: "and", conditions: maps.map(withData) }] : []),
+      { condition: "and", conditions: maps.map(withoutData) },
     ],
   };
 }
@@ -809,7 +750,7 @@ function withoutData(entity) {
  * as tall as the map: a card beside it would take the rest of that row and
  * leave the others below the map. Stacked, they all go beside it.
  *
- * @param {DayMap[]} maps The maps of the day.
+ * @param {string[]} maps The image entities of the maps of the day.
  * @param {Card[]} cards
  * @returns {Card[]}
  */
@@ -831,7 +772,7 @@ function stackedBesideOneMap(maps, cards) {
  * Return the cards that follow the maps of a day, shown in the grid of the
  * section unless they are stacked beside the only map shown.
  *
- * @param {DayMap[]} maps The maps of the day.
+ * @param {string[]} maps The image entities of the maps of the day.
  * @param {Card[]} cards
  * @returns {Card[]}
  */
@@ -923,13 +864,23 @@ export function daySection(hass, place, day) {
   /** @param {string} domain @param {string} key */
   const entity = (domain, key) => place.entity(domain, key, day);
   const phenomena = place.entitiesOf("geo_location", day);
-  // The day after tomorrow has only the vigilance map drawn
-  const maps = ["criticality", "vigilance"]
-    .map((kind) => ({
-      preview: entity("image", `${kind}_map`),
-      drawn: entity("image", `${kind}_drawn_map`),
-    }))
-    .filter((map) => imagesOf(map).length);
+  // The day after tomorrow has a vigilance map only when it is drawn
+  const maps = /** @type {DayMap[]} */ (
+    ["criticality", "vigilance"].flatMap((kind) => {
+      const drawn = entity("image", `${kind}_drawn_map`);
+      if (drawn) {
+        return [{ entity: drawn, drawn: true }];
+      }
+      const preview = entity("image", `${kind}_map`);
+      return preview ? [{ entity: preview, drawn: false }] : [];
+    })
+  );
+  const mapEntities = maps.map((map) => map.entity);
+  // Drawn too, below the maps, each under its own
+  const legends = ["criticality", "vigilance"].flatMap((kind) => {
+    const legend = entity("image", `${kind}_legend`);
+    return legend ? [mapPicture(hass, { entity: legend, drawn: true })] : [];
+  });
   const afterMaps = [
     ...RISK_SENSORS.flatMap((key) =>
       coloredTile(hass, entity("sensor", `${key}_level`), ALERT_COLORS, {
@@ -958,8 +909,9 @@ export function daySection(hass, place, day) {
       ...coloredTile(hass, entity("sensor", "criticality"), CRITICALITY_COLORS, {
         grid_options: { columns: 12 },
       }),
-      ...maps.flatMap((map) => mapPictures(hass, map)),
-      ...stackedBesideOneMap(maps, afterMaps),
+      ...maps.map((map) => mapPicture(hass, map)),
+      ...stackedBesideOneMap(mapEntities, afterMaps),
+      ...legends,
       ...(phenomena.length
         ? [
             {
@@ -970,7 +922,7 @@ export function daySection(hass, place, day) {
             },
           ]
         : []),
-      ...inGridUnlessOneMap(maps, afterMaps),
+      ...inGridUnlessOneMap(mapEntities, afterMaps),
     ],
   };
 }
@@ -1005,9 +957,9 @@ export function shownWithData(section) {
  * Return the sections of a place, with its last day below the place when they
  * do not fit in a row.
  *
- * The last day, the day after tomorrow, has a single map, the vigilance map
- * drawn: in its own section, it would stand alone in a second row, below the
- * tallest of the other days. In a
+ * The last day, the day after tomorrow, has at most a single map, the
+ * vigilance map drawn: in its own section, it would stand alone in a second
+ * row, below the tallest of the other days. In a
  * wide window it follows the place, in its section; in a narrower one, where
  * the sections may stand in a single column, it keeps its own section, after
  * the other days.

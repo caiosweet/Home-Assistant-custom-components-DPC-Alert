@@ -11,10 +11,10 @@ import {
   cardModel,
   checkConfig,
   cleanConfig,
+  drawnMapStyle,
   editorData,
   editorSchema,
   headingOptions,
-  legendUrl,
   mapLayout,
   placeLayout,
   placeOf,
@@ -352,14 +352,35 @@ const MAPS = statesOf({
   "image.dpc_milano_tomorrow_vigilance_map": "unknown",
 });
 
-/** The legend of the previews of a bulletin, as the map card shows it. */
-const legend = (map, language = "en") => ({
-  card: { type: "picture", image: legendUrl(map, language), tap_action: { action: "none" } },
-  column: "all",
-});
+/** The attributes of the maps of Roma, which it draws: framed on its zone, with the legend. */
+const DRAWN = { frame: "zone", legend: true, access_token: "token" };
+
+/** Roma, which draws its maps, with the levels of each day. */
+const DRAWN_MAPS = {
+  ...statesOf({
+    "sensor.dpc_roma_today_alert": "yellow",
+    "sensor.dpc_roma_today_precipitation": "light",
+    "sensor.dpc_roma_tomorrow_precipitation": "none",
+    "sensor.dpc_roma_after_tomorrow_precipitation": "moderate",
+  }),
+  ...Object.fromEntries(
+    [
+      "image.dpc_roma_today_criticality_map",
+      "image.dpc_roma_today_vigilance_map",
+      "image.dpc_roma_tomorrow_vigilance_map",
+      "image.dpc_roma_after_tomorrow_vigilance_map",
+    ].map((entity_id) => [
+      entity_id,
+      { entity_id, state: "2026-11-16T14:00:00+00:00", attributes: DRAWN },
+    ]),
+  ),
+};
+
+/** Return the place Roma of a Home Assistant. */
+const roma = (hass) => placeOf(findPlaces(hass), { device_id: "roma" });
 
 describe("map card", () => {
-  it("shows the map of today, beside it the days with a map, the zone and the phenomena, and its legend", () => {
+  it("shows the map of today, beside it the days with a map, the zone and the phenomena", () => {
     const hass = withStates({}, MAPS);
     assert.deepEqual(mapLayout(hass, milano(hass), {}), [
       {
@@ -421,8 +442,6 @@ describe("map card", () => {
         },
         column: "end",
       },
-      // DPC draws none on its maps
-      legend("criticality"),
     ]);
   });
 
@@ -431,23 +450,17 @@ describe("map card", () => {
       {},
       { ...MAPS, ...statesOf({ "sensor.dpc_milano_today_nearby_phenomena": "0" }) },
     );
-    const phenomena = mapLayout(hass, milano(hass), {}).at(-2);
+    const phenomena = mapLayout(hass, milano(hass), {}).at(-1);
     assert.equal(phenomena?.card.entity, "sensor.dpc_milano_today_nearby_phenomena");
     assert.equal(phenomena?.card.color, "#90c985");
   });
 
   it("shows the map of the day selected", () => {
     const hass = withStates({}, MAPS);
-    const [, map, today, tomorrow, , phenomena, legendOfTomorrow] = mapLayout(
-      hass,
-      milano(hass),
-      {},
-      "tomorrow",
-    );
+    const [, map, today, tomorrow, , phenomena] = mapLayout(hass, milano(hass), {}, "tomorrow");
     assert.equal(map.card.entity, "image.dpc_milano_tomorrow_criticality_map");
     assert.deepEqual([today.selected, tomorrow.selected], [false, true]);
     assert.equal(phenomena.card.entity, "sensor.dpc_milano_tomorrow_nearby_phenomena");
-    assert.deepEqual(legendOfTomorrow, legend("criticality"));
   });
 
   it("shows the vigilance map, with the precipitation of the days that have one", () => {
@@ -466,33 +479,22 @@ describe("map card", () => {
         // The zone of the vigilance map
         ["sensor.dpc_milano_vigilance_zone", undefined],
         ["sensor.dpc_milano_today_nearby_phenomena", undefined],
-        // The legend of the vigilance map
-        [undefined, undefined],
       ],
     );
-    assert.deepEqual(blocks.at(-1), legend("vigilance"));
   });
 
-  it("shows the map the integration draws when DPC published none, without the legend", () => {
-    const hass = withStates(
-      { language: "it" },
-      {
-        ...MAPS,
-        // DPC published the map of tomorrow blank, and has none after tomorrow
-        "image.dpc_milano_tomorrow_vigilance_drawn_map": {
-          entity_id: "image.dpc_milano_tomorrow_vigilance_drawn_map",
-          state: "2026-11-16T13:00:00+00:00",
-        },
-        "image.dpc_milano_after_tomorrow_vigilance_drawn_map": {
-          entity_id: "image.dpc_milano_after_tomorrow_vigilance_drawn_map",
-          state: "2026-11-16T13:00:00+00:00",
-        },
-      },
-    );
-    const layout = mapLayout(hass, milano(hass), { map: "vigilance" }, "aftertomorrow");
+  it("shows the maps the integration draws, of each day, as the place shows them", () => {
+    const hass = withStates({}, DRAWN_MAPS);
+    const layout = mapLayout(hass, roma(hass), { map: "vigilance" }, "aftertomorrow");
     const [, map, ...blocks] = layout;
-    assert.equal(map.card.entity, "image.dpc_milano_after_tomorrow_vigilance_drawn_map");
-    // Each day with a map, the preview of DPC or the map drawn
+    assert.deepEqual(map.card, {
+      type: "picture-entity",
+      entity: "image.dpc_roma_after_tomorrow_vigilance_map",
+      show_name: false,
+      show_state: false,
+      // Whole, with its legend, as high as the list beside it
+      fit_mode: "contain",
+    });
     assert.deepEqual(
       blocks.filter(({ select }) => select).map(({ select, selected }) => [select, selected]),
       [
@@ -501,25 +503,77 @@ describe("map card", () => {
         ["aftertomorrow", true],
       ],
     );
-    // The map drawn has its own legend
-    assert.equal(layout.filter(({ card }) => card.type === "picture").length, 0);
-
-    // The preview of today, with the legend in the language of the user
-    const today = mapLayout(hass, milano(hass), { map: "vigilance" });
-    assert.equal(today[1].card.entity, "image.dpc_milano_today_vigilance_map");
-    assert.deepEqual(today.at(-1), legend("vigilance", "it"));
     // The criticality bulletin does not cover the day after tomorrow
     assert.equal(
-      mapLayout(hass, milano(hass), {}, "aftertomorrow")[1].card.entity,
-      "image.dpc_milano_today_criticality_map",
+      mapLayout(hass, roma(hass), {}, "aftertomorrow")[1].card.entity,
+      "image.dpc_roma_today_criticality_map",
     );
   });
 
-  it("finds the legends beside its module, with the same version", () => {
+  it("has the map drawn in its own frame and with its own legend", () => {
+    const hass = withStates({}, DRAWN_MAPS);
+    const [, map] = mapLayout(hass, roma(hass), { frame: "region", legend: false });
+    assert.deepEqual(map.card, {
+      type: "picture",
+      image:
+        "/api/dpc/drawn_map/image.dpc_roma_today_criticality_map?token=token&frame=region" +
+        "&legend=0&language=en&updated=2026-11-16T14%3A00%3A00%2B00%3A00",
+      tap_action: { action: "more-info", entity: "image.dpc_roma_today_criticality_map" },
+    });
+    // As the place shows it, the map entity
+    const [, same] = mapLayout(hass, roma(hass), { frame: "zone", legend: true });
+    assert.equal(same.card.type, "picture-entity");
+  });
+
+  it("has the legend of the map drawn in the language of the user", () => {
+    const hass = withStates({ language: "it" }, DRAWN_MAPS);
+    const [, map] = mapLayout(hass, roma(hass), {});
+    assert.equal(map.card.type, "picture");
+    const query = new URL(map.card.image, "http://ha.local").searchParams;
+    assert.deepEqual(Object.fromEntries(query), {
+      token: "token",
+      frame: "zone",
+      legend: "1",
+      language: "it",
+      updated: "2026-11-16T14:00:00+00:00",
+    });
+    // Without its legend, the map has nothing to translate
+    const [, withoutLegend] = mapLayout(hass, roma(hass), { legend: false });
     assert.equal(
-      legendUrl("vigilance", "pt-BR", "http://ha.local:8123/dpc/frontend/2026.12.3/dpc-card.js"),
-      "/dpc/legend/2026.12.3/vigilance/pt-BR.svg",
+      new URL(withoutLegend.card.image, "http://ha.local").searchParams.get("legend"),
+      "0",
     );
+    const noLegend = {
+      ...DRAWN_MAPS,
+      "image.dpc_roma_today_criticality_map": {
+        ...DRAWN_MAPS["image.dpc_roma_today_criticality_map"],
+        attributes: { ...DRAWN, legend: false },
+      },
+    };
+    const other = withStates({ language: "it" }, noLegend);
+    assert.equal(mapLayout(other, roma(other), {})[1].card.type, "picture-entity");
+  });
+
+  it("shows the previews of DPC as they are, whatever the frame and the legend", () => {
+    const hass = withStates({}, MAPS);
+    const [, map] = mapLayout(hass, milano(hass), { frame: "region", legend: false });
+    assert.equal(map.card.type, "picture-entity");
+    assert.equal(drawnMapStyle(hass, milano(hass), "criticality"), undefined);
+  });
+
+  it("shows the map entity without its access token", () => {
+    const hass = withStates(
+      {},
+      {
+        ...DRAWN_MAPS,
+        "image.dpc_roma_today_criticality_map": {
+          ...DRAWN_MAPS["image.dpc_roma_today_criticality_map"],
+          attributes: { frame: "zone", legend: true },
+        },
+      },
+    );
+    const [, map] = mapLayout(hass, roma(hass), { frame: "italy" });
+    assert.equal(map.card.type, "picture-entity");
   });
 
   it("shows a single day as a tile like the others, which shows its details", () => {
@@ -545,8 +599,7 @@ describe("map card", () => {
     });
     assert.equal(layout[1].rows, 2);
     assert.deepEqual(
-      // Without the legend, under them
-      layout.slice(2, -1).map(({ card }) => card.entity),
+      layout.slice(2).map(({ card }) => card.entity),
       ["sensor.dpc_milano_today_alert", "sensor.dpc_milano_tomorrow_alert"],
     );
   });
@@ -621,7 +674,7 @@ describe("map card", () => {
     });
     assert.equal(map.rows, 1);
     assert.deepEqual(
-      blocks.slice(0, -1).map(({ card }) => card.entity),
+      blocks.map(({ card }) => card.entity),
       ["sensor.dpc_milano_today_alert"],
     );
   });
@@ -742,7 +795,6 @@ describe("options of the cards", () => {
         "sensor.dpc_milano_tomorrow_alert",
         "sensor.dpc_milano_alert_zone",
         "sensor.dpc_milano_tomorrow_nearby_phenomena",
-        "picture",
       ],
     );
 
@@ -781,6 +833,12 @@ describe("options of the cards", () => {
     assert.throws(() => checkConfig({ days: "today" }), /days must be a list/);
     assert.throws(() => checkConfig({ items: ["link"] }), /items must be a list of: alert_zone/);
     assert.throws(() => checkConfig({ columns: 3 }), /columns must be 1 or 2/);
+    checkConfig({ frame: "province", legend: false });
+    assert.throws(
+      () => checkConfig({ frame: "world" }),
+      /frame must be one of: italy, region, province, zone/,
+    );
+    assert.throws(() => checkConfig({ legend: "yes" }), /legend must be true or false/);
   });
 });
 
@@ -915,6 +973,50 @@ describe("visual editor", () => {
       value: "criticality",
       label: "Mapa de criticidade",
     });
+  });
+
+  it("chooses the frame and the legend of the maps a place draws", () => {
+    const hass = {
+      ...withStates({ language: "pt-BR" }, DRAWN_MAPS),
+      localize: localizeWith({
+        ...texts,
+        "component.dpc.entity.image.criticality_drawn_map.state_attributes.frame.name": "Área",
+        "component.dpc.entity.image.criticality_drawn_map.state_attributes.frame.state.zone":
+          "Zona do boletim",
+        "component.dpc.entity.image.criticality_drawn_map.state_attributes.legend.name":
+          "Legenda no mapa",
+      }),
+    };
+    const places = findPlaces(hass);
+    const style = drawnMapStyle(hass, roma(hass), "criticality");
+    assert.deepEqual(style, { frame: "zone", legend: true });
+    const fields = editorSchema("dpc-map-card", hass, places, { device_id: "roma" }, style);
+    assert.deepEqual(
+      fields.map(({ name, label }) => [name, label]),
+      [
+        ["device_id", "Lugar"],
+        ["map", "Mapas"],
+        ["frame", "Área"],
+        ["legend", "Legenda no mapa"],
+        ["heading", "Cabeçalho"],
+        ["details", "Detalhes"],
+        ["days", "Dias"],
+      ],
+    );
+    // Without a text, the key of the frame
+    assert.deepEqual(fields[2].selector.select.options.slice(-2), [
+      { value: "province", label: "province" },
+      { value: "zone", label: "Zona do boletim" },
+    ]);
+    assert.deepEqual(fields[3].selector, { boolean: {} });
+    // Starting from how the place shows them, and kept only when they differ
+    const data = editorData("dpc-map-card", places, { device_id: "roma" }, style);
+    assert.deepEqual([data.frame, data.legend], ["zone", true]);
+    assert.deepEqual(cleanConfig("dpc-map-card", data, style), { device_id: "roma" });
+    assert.deepEqual(
+      cleanConfig("dpc-map-card", { ...data, frame: "italy", legend: false }, style),
+      { device_id: "roma", frame: "italy", legend: false },
+    );
   });
 
   it("keeps a place that is gone, by its ID", () => {

@@ -23,6 +23,7 @@ from pytest_homeassistant_custom_component.test_util.aiohttp import (
 
 from custom_components.dpc.const import (
     CONF_DAYS,
+    CONF_MAP_SOURCE,
     CONF_MUNICIPALITY,
     CONF_WARNING_LEVEL,
     DOMAIN,
@@ -49,8 +50,8 @@ async def test_setup_and_unload(
     """Test that the entry sets up its entities, then unloads.
 
     With the three days: 6 binary sensors, 2 phenomena near Rome in the
-    bulletin, 9 maps (the 4 previews of DPC and the 5 drawn), and 24 sensors:
-    8 of the place and 16 of the days.
+    bulletin, 5 maps drawn (the criticality maps of two days, the vigilance
+    maps of three), and 24 sensors: 8 of the place and 16 of the days.
     """
     entry = init_integration
     assert entry.state is ConfigEntryState.LOADED
@@ -60,7 +61,7 @@ async def test_setup_and_unload(
     assert platforms == (
         [Platform.BINARY_SENSOR] * 6
         + [Platform.GEO_LOCATION] * 2
-        + [Platform.IMAGE] * 9
+        + [Platform.IMAGE] * 5
         + [Platform.SENSOR] * 24
     )
 
@@ -162,7 +163,7 @@ async def test_setup_of_a_place_outside_the_alert_zones(hass: HomeAssistant) -> 
 
 @pytest.mark.usefixtures("mock_dpc")
 async def test_migrate_entry_from_version_1(hass: HomeAssistant) -> None:
-    """Test that a version 1 entry goes through every migration, to 2.2."""
+    """Test that a version 1 entry goes through every migration, to 2.3."""
     entry = MockConfigEntry(
         domain=DOMAIN,
         version=1,
@@ -175,11 +176,12 @@ async def test_migrate_entry_from_version_1(hass: HomeAssistant) -> None:
     await hass.async_block_till_done()
 
     assert entry.state is ConfigEntryState.LOADED
-    assert (entry.version, entry.minor_version) == (2, 2)
+    assert (entry.version, entry.minor_version) == (2, 3)
     assert entry.options == {
         CONF_MUNICIPALITY: "",
         CONF_DAYS: ["today", "tomorrow"],
         "geo_location": False,
+        CONF_MAP_SOURCE: "dpc",
     }
 
 
@@ -203,13 +205,46 @@ async def test_migrate_entry_to_the_days(hass: HomeAssistant) -> None:
     await hass.async_block_till_done()
 
     assert entry.state is ConfigEntryState.LOADED
-    assert (entry.version, entry.minor_version) == (2, 2)
+    assert (entry.version, entry.minor_version) == (2, 3)
     # The phenomena are off by default
     assert entry.options == {
         **options,
         CONF_DAYS: ["today", "tomorrow"],
         "geo_location": False,
+        CONF_MAP_SOURCE: "dpc",
     }
+
+
+@pytest.mark.usefixtures("mock_dpc")
+async def test_migrate_entry_to_the_map_source(hass: HomeAssistant) -> None:
+    """Test that a place added before the maps were drawn keeps the previews of DPC."""
+    options = {
+        CONF_MUNICIPALITY: "Roma",
+        CONF_DAYS: ["today", "tomorrow", "aftertomorrow"],
+        "geo_location": False,
+    }
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        version=2,
+        minor_version=2,
+        unique_id=UNIQUE_ID,
+        data={CONF_NAME: NAME, CONF_LATITUDE: LATITUDE, CONF_LONGITUDE: LONGITUDE},
+        options=options,
+    )
+
+    await setup_integration(hass, entry)
+
+    assert (entry.version, entry.minor_version) == (2, 3)
+    assert entry.options == {**options, CONF_MAP_SOURCE: "dpc"}
+    # The previews of today and tomorrow, as before
+    assert sorted(
+        state.entity_id for state in hass.states.async_all(Platform.IMAGE)
+    ) == [
+        "image.dpc_roma_today_criticality_map",
+        "image.dpc_roma_today_vigilance_map",
+        "image.dpc_roma_tomorrow_criticality_map",
+        "image.dpc_roma_tomorrow_vigilance_map",
+    ]
 
 
 @pytest.mark.usefixtures("mock_dpc")
@@ -429,16 +464,13 @@ async def test_devices_of_the_days(
         "sensor.dpc_today_nearby_phenomena",
         "image.dpc_today_criticality_map",
         "image.dpc_today_vigilance_map",
-        "image.dpc_today_criticality_drawn_map",
-        "image.dpc_today_vigilance_drawn_map",
         "geo_location.dpc_today_isolated_thunderstorms_sse",
     }
-    # Only the vigilance bulletin covers the day after tomorrow, which DPC
-    # publishes no map of: its map is drawn
+    # Only the vigilance bulletin covers the day after tomorrow, whose map is drawn
     assert entity_ids(after_tomorrow) == {
         "sensor.dpc_after_tomorrow_precipitation",
         "sensor.dpc_after_tomorrow_nearby_phenomena",
-        "image.dpc_after_tomorrow_vigilance_drawn_map",
+        "image.dpc_after_tomorrow_vigilance_map",
     }
 
 
@@ -576,8 +608,8 @@ async def test_places_with_the_same_name(
         }
         for entry in entries
     ]
-    # Today and tomorrow, the days of the places of 2026.11.0, without the
-    # phenomena, off by default
-    assert [len(ids) for ids in entity_ids] == [36, 36]
+    # Today and tomorrow, the days of the places of 2026.11.0, with the
+    # previews of DPC, without the phenomena, off by default
+    assert [len(ids) for ids in entity_ids] == [32, 32]
     assert not entity_ids[0] & entity_ids[1]
     assert "sensor.dpc_today_alert_2" in entity_ids[1]

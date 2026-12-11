@@ -46,14 +46,28 @@
                 "description": "Mund t'i ndryshosh më vonë te opsionet.",
                 "data": {
                     "days": "Ditët",
-                    "entities": "Entitetet",
-                    "map_frame": "Shtrirja e hartave të vizatuara",
-                    "map_radius": "Rrezja në hartat e vizatuara"
+                    "entities": "Entitetet"
                 },
                 "data_description": {
                     "days": "Çdo ditë e zgjedhur merr një pajisje me paralajmërimet, reshjet, hartat dhe fenomenet e saj.",
-                    "entities": "Heqja e shenjës nga një lloj i heq entitetet e tij nga vendi dhe nga çdo ditë.",
-                    "map_frame": "Hartat e vizatuara për vendin shfaqin Italinë, zonën e tij të paralajmërimit, ose provincën apo rajonin e tij me kufirin e tij.",
+                    "entities": "Heqja e shenjës nga një lloj i heq entitetet e tij nga vendi dhe nga çdo ditë."
+                }
+            },
+            "maps": {
+                "title": "Hartat",
+                "description": "Nga vijnë hartat e vendit dhe si vizatohen.",
+                "data": {
+                    "map_source": "Burimi",
+                    "map_frame": "Shtrirja e hartave të vizatuara",
+                    "map_legend": "Legjenda në hartë",
+                    "map_legend_entity": "Entiteti i legjendës",
+                    "map_radius": "Rrezja në hartat e vizatuara"
+                },
+                "data_description": {
+                    "map_source": "Hartat e DPC-së tregojnë Italinë, sot dhe nesër; hartat e vizatuara përqendrohen te vendi, në secilën nga ditët e tij.",
+                    "map_frame": "Hartat e vizatuara tregojnë Italinë, zonën e buletinit (zonën e paralajmërimit në hartat e kritikalitetit, zonën e vigjilencës në hartat e vigjilencës), ose provincën apo rajonin e vendit, me kufirin e tij.",
+                    "map_legend": "Hartat e vizatuara kanë legjendën poshtë tyre, vetëm me atë që tregojnë.",
+                    "map_legend_entity": "Legjenda e çdo harte të vizatuar është edhe një entitet më vete, për një kartë më vete.",
                     "map_radius": "Hartat e vigjilencës të vizatuara shfaqin rrethin e rrezes së fenomeneve."
                 }
             },
@@ -95,6 +109,7 @@
                 "menu_options": {
                     "place": "Komuna",
                     "display": "Çfarë të shfaqet",
+                    "maps": "Hartat",
                     "alerts": "Paralajmërimet"
                 }
             },
@@ -111,14 +126,27 @@
                 "title": "Çfarë të shfaqet",
                 "data": {
                     "days": "Ditët",
-                    "entities": "Entitetet",
-                    "map_frame": "Shtrirja e hartave të vizatuara",
-                    "map_radius": "Rrezja në hartat e vizatuara"
+                    "entities": "Entitetet"
                 },
                 "data_description": {
                     "days": "Çdo ditë e zgjedhur merr një pajisje me paralajmërimet, reshjet, hartat dhe fenomenet e saj.",
-                    "entities": "Heqja e shenjës nga një lloj i heq entitetet e tij nga vendi dhe nga çdo ditë.",
-                    "map_frame": "Hartat e vizatuara për vendin shfaqin Italinë, zonën e tij të paralajmërimit, ose provincën apo rajonin e tij me kufirin e tij.",
+                    "entities": "Heqja e shenjës nga një lloj i heq entitetet e tij nga vendi dhe nga çdo ditë."
+                }
+            },
+            "maps": {
+                "title": "Hartat",
+                "data": {
+                    "map_source": "Burimi",
+                    "map_frame": "Shtrirja e hartave të vizatuara",
+                    "map_legend": "Legjenda në hartë",
+                    "map_legend_entity": "Entiteti i legjendës",
+                    "map_radius": "Rrezja në hartat e vizatuara"
+                },
+                "data_description": {
+                    "map_source": "Hartat e DPC-së tregojnë Italinë, sot dhe nesër; hartat e vizatuara përqendrohen te vendi, në secilën nga ditët e tij.",
+                    "map_frame": "Hartat e vizatuara tregojnë Italinë, zonën e buletinit (zonën e paralajmërimit në hartat e kritikalitetit, zonën e vigjilencës në hartat e vigjilencës), ose provincën apo rajonin e vendit, me kufirin e tij.",
+                    "map_legend": "Hartat e vizatuara kanë legjendën poshtë tyre, vetëm me atë që tregojnë.",
+                    "map_legend_entity": "Legjenda e çdo harte të vizatuar është edhe një entitet më vete, për një kartë më vete.",
                     "map_radius": "Hartat e vigjilencës të vizatuara shfaqin rrethin e rrezes së fenomeneve."
                 }
             },
@@ -168,9 +196,15 @@
         "map_frame": {
             "options": {
                 "italy": "Italia",
-                "zone": "Zona e paralajmërimit",
+                "zone": "Zona e buletinit",
                 "province": "Provinca",
                 "region": "Rajoni"
+            }
+        },
+        "map_source": {
+            "options": {
+                "dpc": "Hartat e DPC-së",
+                "drawn": "Të vizatuara për vendin"
             }
         }
     },
@@ -351,6 +385,23 @@
                     }
                 }
             },
+            "criticality_drawn_map": {
+                "name": "Harta e kritikalitetit",
+                "state_attributes": {
+                    "frame": {
+                        "name": "Shtrirja e hartave të vizatuara",
+                        "state": {
+                            "italy": "Italia",
+                            "zone": "Zona e buletinit",
+                            "province": "Provinca",
+                            "region": "Rajoni"
+                        }
+                    },
+                    "legend": {
+                        "name": "Legjenda në hartë"
+                    }
+                }
+            },
             "vigilance_map": {
                 "name": "Harta e vigjilencës",
                 "state_attributes": {
@@ -359,11 +410,28 @@
                     }
                 }
             },
-            "criticality_drawn_map": {
-                "name": "Harta e kritikalitetit e vizatuar"
-            },
             "vigilance_drawn_map": {
-                "name": "Harta e vigjilencës e vizatuar"
+                "name": "Harta e vigjilencës",
+                "state_attributes": {
+                    "frame": {
+                        "name": "Shtrirja e hartave të vizatuara",
+                        "state": {
+                            "italy": "Italia",
+                            "zone": "Zona e buletinit",
+                            "province": "Provinca",
+                            "region": "Rajoni"
+                        }
+                    },
+                    "legend": {
+                        "name": "Legjenda në hartë"
+                    }
+                }
+            },
+            "criticality_legend": {
+                "name": "Legjenda e hartës së kritikalitetit"
+            },
+            "vigilance_legend": {
+                "name": "Legjenda e hartës së vigjilencës"
             }
         },
         "geo_location": {

@@ -48,7 +48,7 @@ async def test_diagnostics(
     devices = diagnostics["devices"]
     assert len(devices) == 4
     assert all(device["device"]["identifiers"] == REDACTED for device in devices)
-    assert sum(len(device["entities"]) for device in devices) == 41
+    assert sum(len(device["entities"]) for device in devices) == 37
 
 
 async def test_diagnostics_hide_where_the_place_is(
@@ -108,7 +108,7 @@ async def test_diagnostics_hide_where_the_place_is(
         entity
         for device in diagnostics["devices"]
         for entity in device["entities"]
-        if entity["entry"]["entity_id"] == "image.dpc_today_vigilance_drawn_map"
+        if entity["entry"]["entity_id"] == "image.dpc_today_vigilance_map"
     )
     assert drawn["state"]["attributes"]["access_token"] == REDACTED
     assert drawn["state"]["attributes"]["entity_picture"] == REDACTED

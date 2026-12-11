@@ -104,10 +104,16 @@
                 "default": "mdi:map-legend"
             },
             "criticality_drawn_map": {
-                "default": "mdi:map-marker-radius"
+                "default": "mdi:map-marker-alert"
             },
             "vigilance_drawn_map": {
-                "default": "mdi:map-search"
+                "default": "mdi:map-legend"
+            },
+            "criticality_legend": {
+                "default": "mdi:format-list-bulleted-square"
+            },
+            "vigilance_legend": {
+                "default": "mdi:format-list-bulleted-square"
             }
         },
         "geo_location": {

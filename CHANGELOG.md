@@ -22,24 +22,37 @@ that followed them.
 
 ### Added
 
-- **Maps drawn for each place**: the criticality map of today and tomorrow and
-  the vigilance map of the three days, drawn from the bulletins for the place,
-  with its marker and a legend in the language of Home Assistant, such as
-  `image.dpc_torino_today_criticality_drawn_map`. They show even when DPC
-  publishes its maps blank, and the day after tomorrow, which DPC publishes no
-  map of. They come with the maps, under **What to show**, which has two new
-  options: **Area of the drawn maps**, the region of the place by default, or
-  Italy, its alert zone or its province; and **Radius on the drawn maps**, the
-  circle of the radius of the phenomena on the vigilance maps, off by default.
-- The DPC Alert dashboard and the maps card show the map drawn for the place
-  while DPC publishes its map blank, and the vigilance map of the day after
-  tomorrow. The maps card shows all three days by default.
-- The maps card shows the legend of the maps of DPC below them, in the
-  language of the user.
+- **Maps drawn for each place**, as the source of its maps: the criticality
+  map of today and tomorrow and the vigilance map of the three days, drawn
+  from the bulletins around the place, with its marker. They show even when
+  DPC publishes its maps blank, and the day after tomorrow, which DPC has no
+  map of. A new **Maps** step of the setup and of the options chooses:
+  - **Source**: the maps of DPC, or drawn for the place, the default of the
+    places added from now on;
+  - **Area of the drawn maps**: the zone of the bulletin by default (the
+    alert zone on the criticality maps, the vigilance zone on the vigilance
+    maps), or Italy, the province or the region of the place;
+  - **Legend on the map**, on by default, with only what the map shows, in
+    the language of Home Assistant;
+  - **Legend entity**: the legend of each drawn map as an entity of its own
+    too, such as `image.dpc_torino_today_criticality_legend`, off by default;
+  - **Radius on the drawn maps**: the circle of the radius of the phenomena
+    on the vigilance maps, off by default.
+
+  A drawn map is the same entity as the map of DPC, such as
+  `image.dpc_torino_today_criticality_map`: changing the source keeps its ID.
+  Places added before keep the maps of DPC: choose **Drawn for the place** in
+  their options to draw them.
+- The maps card can frame a drawn map otherwise than the place, and show it
+  with or without its legend (`frame`, `legend`); it draws the legend in the
+  language of the user. The DPC Alert dashboard shows the drawn maps whole,
+  without a name over their legend, and the legend entities below them.
 
 ### Changed
 
-- Requires aiodpc 0.11.0.
+- Requires aiodpc 0.12.0.
+- The maps card shows all three days by default: the day after tomorrow has a
+  vigilance map when it is drawn.
 - The diagnostics leave out the address and the token of the maps, as the
   maps drawn for a place show where it is.
 

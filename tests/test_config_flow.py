@@ -35,10 +35,14 @@ from custom_components.dpc.config_flow import CONF_ENTITIES
 from custom_components.dpc.const import (
     CONF_DAYS,
     CONF_MAP_FRAME,
+    CONF_MAP_LEGEND,
+    CONF_MAP_LEGEND_ENTITY,
     CONF_MAP_RADIUS,
+    CONF_MAP_SOURCE,
     CONF_MUNICIPALITY,
     CONF_WARNING_LEVEL,
     DOMAIN,
+    MapSource,
     shows_entities,
 )
 
@@ -67,7 +71,11 @@ NEW_PLACE_OPTIONS = {
     "sensor": True,
     "image": True,
     "geo_location": False,
-    CONF_MAP_FRAME: "region",
+    # Drawn, on the zone of each bulletin, with their legend
+    CONF_MAP_SOURCE: "drawn",
+    CONF_MAP_FRAME: "zone",
+    CONF_MAP_LEGEND: True,
+    CONF_MAP_LEGEND_ENTITY: False,
     CONF_MAP_RADIUS: False,
     CONF_WARNING_LEVEL: 2,
     CONF_RADIUS: 50.0,
@@ -123,8 +131,11 @@ def place_entry(
 
 
 async def with_defaults(flow: Any, result: FlowResult) -> FlowResult:
-    """Go through the steps of what to show and of the alerts, keeping their defaults."""
+    """Go through the steps of what to show, of the maps and of the alerts,
+    keeping their defaults."""
     assert result["step_id"] == "display"
+    result = await flow.async_configure(result["flow_id"], {})
+    assert result["step_id"] == "maps"
     result = await flow.async_configure(result["flow_id"], {})
     assert result["step_id"] == "alerts"
     return await flow.async_configure(result["flow_id"], {})
@@ -187,6 +198,43 @@ async def test_map_flow(hass: HomeAssistant, mock_setup_entry: AsyncMock) -> Non
         result["flow_id"], {CONF_DAYS: ["today"], CONF_ENTITIES: NEW_PLACE_ENTITIES}
     )
 
+    # The maps: drawn for the place, on the zone of each bulletin, with their legend
+    assert result["step_id"] == "maps"
+    assert result["last_step"] is False
+    assert selector_config(result, CONF_MAP_SOURCE) == {
+        "options": ["dpc", "drawn"],
+        "multiple": False,
+        "translation_key": "map_source",
+        "mode": "list",
+        "custom_value": False,
+        "sort": False,
+    }
+    assert selector_config(result, CONF_MAP_FRAME) == {
+        "options": ["italy", "zone", "province", "region"],
+        "multiple": False,
+        "translation_key": "map_frame",
+        "mode": "dropdown",
+        "custom_value": False,
+        "sort": False,
+    }
+    assert {
+        field: schema_key(result, field).default()
+        for field in (
+            CONF_MAP_SOURCE,
+            CONF_MAP_FRAME,
+            CONF_MAP_LEGEND,
+            CONF_MAP_LEGEND_ENTITY,
+            CONF_MAP_RADIUS,
+        )
+    } == {
+        CONF_MAP_SOURCE: "drawn",
+        CONF_MAP_FRAME: "zone",
+        CONF_MAP_LEGEND: True,
+        CONF_MAP_LEGEND_ENTITY: False,
+        CONF_MAP_RADIUS: False,
+    }
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
+
     # The alerts, the last step: the warning level among the alerts, named as
     # they are
     assert result["step_id"] == "alerts"
@@ -208,7 +256,7 @@ async def test_map_flow(hass: HomeAssistant, mock_setup_entry: AsyncMock) -> Non
     # A new place shows today; the options add the other days
     assert result["options"] == {CONF_MUNICIPALITY: "Roma", **NEW_PLACE_OPTIONS}
     assert result["result"].unique_id == UNIQUE_ID
-    assert (result["result"].version, result["result"].minor_version) == (2, 2)
+    assert (result["result"].version, result["result"].minor_version) == (2, 3)
     assert len(mock_setup_entry.mock_calls) == 1
 
 
@@ -428,7 +476,7 @@ async def test_options_menu(
 
     assert result["type"] is FlowResultType.MENU
     assert result["step_id"] == "init"
-    assert result["menu_options"] == ["place", "display", "alerts"]
+    assert result["menu_options"] == ["place", "display", "maps", "alerts"]
 
 
 async def test_options_municipality(
@@ -483,24 +531,11 @@ async def test_options_what_to_show(
         "aftertomorrow",
     ]
     assert schema_key(result, CONF_ENTITIES).default() == ALL_ENTITIES
-    # The drawn maps show the region of the place, without the radius
-    assert selector_config(result, CONF_MAP_FRAME) == {
-        "options": ["italy", "zone", "province", "region"],
-        "multiple": False,
-        "translation_key": "map_frame",
-        "mode": "dropdown",
-        "custom_value": False,
-        "sort": False,
-    }
-    assert schema_key(result, CONF_MAP_FRAME).default() == "region"
-    assert schema_key(result, CONF_MAP_RADIUS).default() is False
     result = await hass.config_entries.options.async_configure(
         result["flow_id"],
         {
             CONF_DAYS: ["today", "aftertomorrow"],
             CONF_ENTITIES: ["geo_location", "image", "sensor"],
-            CONF_MAP_FRAME: "zone",
-            CONF_MAP_RADIUS: True,
         },
     )
 
@@ -513,9 +548,113 @@ async def test_options_what_to_show(
         "sensor": True,
         "image": True,
         "geo_location": True,
-        CONF_MAP_FRAME: "zone",
+    }
+
+
+async def test_options_maps(
+    hass: HomeAssistant, mock_config_entry: MockConfigEntry
+) -> None:
+    """Test the source of the maps and how they are drawn, saved on their own."""
+    mock_config_entry.add_to_hass(hass)
+    others = dict(mock_config_entry.options)
+
+    result = await open_options(hass, mock_config_entry, "maps")
+
+    # Starting from those of the place: drawn, as it is of this version
+    assert result["step_id"] == "maps"
+    assert result["last_step"] is True
+    assert schema_key(result, CONF_MAP_SOURCE).default() == "drawn"
+    assert schema_key(result, CONF_MAP_FRAME).default() == "zone"
+    maps = {
+        CONF_MAP_SOURCE: "dpc",
+        CONF_MAP_FRAME: "region",
+        CONF_MAP_LEGEND: False,
+        CONF_MAP_LEGEND_ENTITY: True,
         CONF_MAP_RADIUS: True,
     }
+    result = await hass.config_entries.options.async_configure(result["flow_id"], maps)
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert mock_config_entry.options == {**others, **maps}
+
+    # Shown again with the options saved
+    result = await open_options(hass, mock_config_entry, "maps")
+    assert {key: schema_key(result, key).default() for key in maps} == maps
+
+
+async def test_flow_skips_the_maps_without_them(
+    hass: HomeAssistant, mock_setup_entry: AsyncMock
+) -> None:
+    """Test that a place without maps is not asked how to show them."""
+    result = await to_municipality(hass)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_MUNICIPALITY: "Roma"}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_DAYS: ["today"], CONF_ENTITIES: ["sensor"]}
+    )
+    assert result["step_id"] == "alerts"
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert CONF_MAP_SOURCE not in result["options"]
+
+
+async def test_maps_ask_for_something_to_show(
+    hass: HomeAssistant, mock_setup_entry: AsyncMock
+) -> None:
+    """Test that the maps of DPC alone do not show the day after tomorrow."""
+    result = await to_municipality(hass)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_MUNICIPALITY: "Roma"}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_DAYS: ["aftertomorrow"], CONF_ENTITIES: ["image"]}
+    )
+    assert result["step_id"] == "maps"
+
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_MAP_SOURCE: "dpc"}
+    )
+
+    assert result["step_id"] == "maps"
+    assert result["errors"] == {"base": "nothing_shown"}
+    # What was chosen is kept
+    assert schema_key(result, CONF_MAP_SOURCE).default() == "dpc"
+
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_MAP_SOURCE: "drawn"}
+    )
+
+    assert result["step_id"] == "alerts"
+
+
+@pytest.mark.parametrize(
+    "entry_options",
+    [
+        {
+            CONF_DAYS: ["aftertomorrow"],
+            "binary_sensor": False,
+            "sensor": False,
+            "geo_location": False,
+        }
+    ],
+)
+async def test_options_maps_ask_for_something_to_show(
+    hass: HomeAssistant, mock_config_entry: MockConfigEntry
+) -> None:
+    """Test that the options keep the maps of a place that shows only them."""
+    mock_config_entry.add_to_hass(hass)
+    options = dict(mock_config_entry.options)
+    result = await open_options(hass, mock_config_entry, "maps")
+
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {CONF_MAP_SOURCE: "dpc"}
+    )
+
+    assert result["step_id"] == "maps"
+    assert result["errors"] == {"base": "nothing_shown"}
+    assert mock_config_entry.options == options
 
 
 async def test_flow_asks_for_something_to_show(
@@ -579,21 +718,26 @@ async def test_options_ask_for_something_to_show(
 
 
 @pytest.mark.parametrize(
-    ("days", "platforms", "shown"),
+    ("days", "platforms", "source", "shown"),
     [
-        ([], [], False),
-        ([], ["binary_sensor", "geo_location", "image"], False),
-        ([], ["sensor"], True),
-        (["today"], [], False),
-        (["today"], ["binary_sensor"], True),
-        (["aftertomorrow"], ["binary_sensor"], False),
-        (["aftertomorrow"], ["image"], True),
-        (["aftertomorrow"], ["geo_location"], True),
+        ([], [], MapSource.DRAWN, False),
+        ([], ["binary_sensor", "geo_location", "image"], MapSource.DRAWN, False),
+        ([], ["sensor"], MapSource.DRAWN, True),
+        (["today"], [], MapSource.DRAWN, False),
+        (["today"], ["binary_sensor"], MapSource.DRAWN, True),
+        (["aftertomorrow"], ["binary_sensor"], MapSource.DRAWN, False),
+        (["aftertomorrow"], ["image"], MapSource.DRAWN, True),
+        # DPC publishes no map of the day after tomorrow
+        (["aftertomorrow"], ["image"], MapSource.DPC, False),
+        (["today"], ["image"], MapSource.DPC, True),
+        (["aftertomorrow"], ["geo_location"], MapSource.DPC, True),
     ],
 )
-def test_shows_entities(days: list[str], platforms: list[str], shown: bool) -> None:
-    """Test which days and kinds of entities give a place entities."""
-    assert shows_entities(days, platforms) is shown
+def test_shows_entities(
+    days: list[str], platforms: list[str], source: MapSource, shown: bool
+) -> None:
+    """Test which days, kinds of entities and maps give a place entities."""
+    assert shows_entities(days, platforms, source) is shown
 
 
 async def test_options_alerts(

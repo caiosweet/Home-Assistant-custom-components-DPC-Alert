@@ -46,14 +46,28 @@
                 "description": "Sie können es später in den Optionen ändern.",
                 "data": {
                     "days": "Tage",
-                    "entities": "Entitäten",
-                    "map_frame": "Ausschnitt der gezeichneten Karten",
-                    "map_radius": "Radius auf den gezeichneten Karten"
+                    "entities": "Entitäten"
                 },
                 "data_description": {
                     "days": "Jeder gewählte Tag erhält ein Gerät mit seinen Warnungen, Niederschlägen, Karten und Phänomenen.",
-                    "entities": "Wird eine Art abgewählt, werden ihre Entitäten vom Ort und von jedem Tag entfernt.",
-                    "map_frame": "Die für den Ort gezeichneten Karten zeigen Italien, sein Warngebiet oder seine Provinz oder Region mit ihrer Grenze.",
+                    "entities": "Wird eine Art abgewählt, werden ihre Entitäten vom Ort und von jedem Tag entfernt."
+                }
+            },
+            "maps": {
+                "title": "Karten",
+                "description": "Woher die Karten des Ortes kommen und wie sie gezeichnet werden.",
+                "data": {
+                    "map_source": "Quelle",
+                    "map_frame": "Ausschnitt der gezeichneten Karten",
+                    "map_legend": "Legende auf der Karte",
+                    "map_legend_entity": "Entität der Legende",
+                    "map_radius": "Radius auf den gezeichneten Karten"
+                },
+                "data_description": {
+                    "map_source": "Die Karten des DPC zeigen Italien, heute und morgen; die gezeichneten Karten zeigen den Ort, an jedem seiner Tage.",
+                    "map_frame": "Die gezeichneten Karten zeigen Italien, das Gebiet des Bulletins (das Warngebiet auf den Gefährdungskarten, das Vorhersagegebiet auf den Wetterlagekarten) oder die Provinz oder Region des Ortes, mit ihrer Grenze.",
+                    "map_legend": "Die gezeichneten Karten haben ihre Legende darunter, nur mit dem, was sie zeigen.",
+                    "map_legend_entity": "Die Legende jeder gezeichneten Karte ist auch eine eigene Entität, für eine eigene Karte im Dashboard.",
                     "map_radius": "Die gezeichneten Wetterlagekarten zeigen den Kreis des Radius der Phänomene."
                 }
             },
@@ -95,6 +109,7 @@
                 "menu_options": {
                     "place": "Gemeinde",
                     "display": "Was anzeigen",
+                    "maps": "Karten",
                     "alerts": "Warnungen"
                 }
             },
@@ -111,14 +126,27 @@
                 "title": "Was anzeigen",
                 "data": {
                     "days": "Tage",
-                    "entities": "Entitäten",
-                    "map_frame": "Ausschnitt der gezeichneten Karten",
-                    "map_radius": "Radius auf den gezeichneten Karten"
+                    "entities": "Entitäten"
                 },
                 "data_description": {
                     "days": "Jeder gewählte Tag erhält ein Gerät mit seinen Warnungen, Niederschlägen, Karten und Phänomenen.",
-                    "entities": "Wird eine Art abgewählt, werden ihre Entitäten vom Ort und von jedem Tag entfernt.",
-                    "map_frame": "Die für den Ort gezeichneten Karten zeigen Italien, sein Warngebiet oder seine Provinz oder Region mit ihrer Grenze.",
+                    "entities": "Wird eine Art abgewählt, werden ihre Entitäten vom Ort und von jedem Tag entfernt."
+                }
+            },
+            "maps": {
+                "title": "Karten",
+                "data": {
+                    "map_source": "Quelle",
+                    "map_frame": "Ausschnitt der gezeichneten Karten",
+                    "map_legend": "Legende auf der Karte",
+                    "map_legend_entity": "Entität der Legende",
+                    "map_radius": "Radius auf den gezeichneten Karten"
+                },
+                "data_description": {
+                    "map_source": "Die Karten des DPC zeigen Italien, heute und morgen; die gezeichneten Karten zeigen den Ort, an jedem seiner Tage.",
+                    "map_frame": "Die gezeichneten Karten zeigen Italien, das Gebiet des Bulletins (das Warngebiet auf den Gefährdungskarten, das Vorhersagegebiet auf den Wetterlagekarten) oder die Provinz oder Region des Ortes, mit ihrer Grenze.",
+                    "map_legend": "Die gezeichneten Karten haben ihre Legende darunter, nur mit dem, was sie zeigen.",
+                    "map_legend_entity": "Die Legende jeder gezeichneten Karte ist auch eine eigene Entität, für eine eigene Karte im Dashboard.",
                     "map_radius": "Die gezeichneten Wetterlagekarten zeigen den Kreis des Radius der Phänomene."
                 }
             },
@@ -168,9 +196,15 @@
         "map_frame": {
             "options": {
                 "italy": "Italien",
-                "zone": "Warngebiet",
+                "zone": "Gebiet des Bulletins",
                 "province": "Provinz",
                 "region": "Region"
+            }
+        },
+        "map_source": {
+            "options": {
+                "dpc": "Karten des DPC",
+                "drawn": "Für den Ort gezeichnet"
             }
         }
     },
@@ -351,6 +385,23 @@
                     }
                 }
             },
+            "criticality_drawn_map": {
+                "name": "Gefährdungskarte",
+                "state_attributes": {
+                    "frame": {
+                        "name": "Ausschnitt der gezeichneten Karten",
+                        "state": {
+                            "italy": "Italien",
+                            "zone": "Gebiet des Bulletins",
+                            "province": "Provinz",
+                            "region": "Region"
+                        }
+                    },
+                    "legend": {
+                        "name": "Legende auf der Karte"
+                    }
+                }
+            },
             "vigilance_map": {
                 "name": "Wetterlagekarte",
                 "state_attributes": {
@@ -359,11 +410,28 @@
                     }
                 }
             },
-            "criticality_drawn_map": {
-                "name": "Gezeichnete Gefährdungskarte"
-            },
             "vigilance_drawn_map": {
-                "name": "Gezeichnete Wetterlagekarte"
+                "name": "Wetterlagekarte",
+                "state_attributes": {
+                    "frame": {
+                        "name": "Ausschnitt der gezeichneten Karten",
+                        "state": {
+                            "italy": "Italien",
+                            "zone": "Gebiet des Bulletins",
+                            "province": "Provinz",
+                            "region": "Region"
+                        }
+                    },
+                    "legend": {
+                        "name": "Legende auf der Karte"
+                    }
+                }
+            },
+            "criticality_legend": {
+                "name": "Legende der Gefährdungskarte"
+            },
+            "vigilance_legend": {
+                "name": "Legende der Wetterlagekarte"
             }
         },
         "geo_location": {

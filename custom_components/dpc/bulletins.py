@@ -1,25 +1,33 @@
-"""The latest DPC bulletins of every place, downloaded once for all of them."""
+"""The latest DPC bulletins of every place, downloaded once for all of them.
+
+The bulletins are read at every place when DPC publishes them, and kept as
+their sketches (``aiodpc.sketches``), about 2 MB each rather than 20, to draw
+the maps of the places and of the map cards when asked.
+"""
 
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass
 import datetime as dt
 import math
 import time
+from typing import Any
 
 from aiodpc import (
     BulletinKind,
     CriticalityBulletin,
     CriticalityMap,
+    CriticalitySketch,
     DpcClient,
     DpcLocationError,
-    Language,
     Location,
+    MapDrawing,
     MapFrame,
     VigilanceBulletin,
     VigilanceMap,
+    VigilanceSketch,
 )
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_LATITUDE, CONF_LONGITUDE, CONF_RADIUS, Platform
@@ -29,17 +37,60 @@ from homeassistant.util.hass_dict import HassKey
 
 from .const import (
     CONF_MAP_FRAME,
+    CONF_MAP_LEGEND,
+    CONF_MAP_LEGEND_ENTITY,
     CONF_MAP_RADIUS,
     CONF_MUNICIPALITY,
     DEFAULT_MAP_FRAME,
+    DEFAULT_MAP_LEGEND,
+    DEFAULT_MAP_LEGEND_ENTITY,
     DEFAULT_MAP_RADIUS,
     DEFAULT_RADIUS,
     DOMAIN,
+    DRAWINGS_KEPT,
     LATEST_ID_CHECK_INTERVAL,
     LOGGER,
     PREVIEWS_KEPT,
+    MapSource,
+    map_source,
     platform_shown,
 )
+
+
+@dataclass(frozen=True, slots=True)
+class MapStyle:
+    """How the maps of a place are shown, as its options choose."""
+
+    source: MapSource = MapSource.DPC
+    """Where its maps come from; drawn, the rest says how."""
+    frame: MapFrame = DEFAULT_MAP_FRAME
+    legend: bool = DEFAULT_MAP_LEGEND
+    """Whether a drawn map has its legend below it."""
+    legend_entity: bool = DEFAULT_MAP_LEGEND_ENTITY
+    """Whether the legend of a drawn map is an entity of its own too."""
+    radius: bool = DEFAULT_MAP_RADIUS
+    """Whether a drawn vigilance map shows the radius of the phenomena."""
+
+    @classmethod
+    def of(cls, options: Mapping[str, Any]) -> MapStyle:
+        """Return the maps of a place, by its options."""
+        return cls(
+            source=map_source(options)
+            if platform_shown(options, Platform.IMAGE)
+            # A place without maps has none to draw
+            else MapSource.DPC,
+            frame=MapFrame(options.get(CONF_MAP_FRAME, DEFAULT_MAP_FRAME)),
+            legend=options.get(CONF_MAP_LEGEND, DEFAULT_MAP_LEGEND),
+            legend_entity=options.get(
+                CONF_MAP_LEGEND_ENTITY, DEFAULT_MAP_LEGEND_ENTITY
+            ),
+            radius=options.get(CONF_MAP_RADIUS, DEFAULT_MAP_RADIUS),
+        )
+
+    @property
+    def drawn(self) -> bool:
+        """Return whether the maps are drawn for the place."""
+        return self.source is MapSource.DRAWN
 
 
 @dataclass(frozen=True, slots=True)
@@ -48,20 +99,11 @@ class Place:
 
     location: Location
     phenomena_within_km: float
-    draws_maps: bool = False
-    """Whether the place shows maps, which are then drawn for it."""
-    map_frame: MapFrame = DEFAULT_MAP_FRAME
-    map_radius: bool = DEFAULT_MAP_RADIUS
-    """Whether its vigilance maps show the circle of ``phenomena_within_km``."""
-    language: Language = Language.ENGLISH
-    """The language of the legends of its maps."""
+    maps: MapStyle = MapStyle()
 
     @classmethod
-    def of(cls, entry: ConfigEntry, language: str) -> Place:
-        """Return the place of a config entry, its maps in a language of Home Assistant.
-
-        A language aiodpc does not speak gives legends in English.
-        """
+    def of(cls, entry: ConfigEntry) -> Place:
+        """Return the place of a config entry."""
         return cls(
             location=Location(
                 entry.data[CONF_LATITUDE],
@@ -71,18 +113,27 @@ class Place:
             phenomena_within_km=max(
                 float(entry.options.get(CONF_RADIUS, DEFAULT_RADIUS)), 0.0
             ),
-            draws_maps=platform_shown(entry.options, Platform.IMAGE),
-            map_frame=MapFrame(entry.options.get(CONF_MAP_FRAME, DEFAULT_MAP_FRAME)),
-            map_radius=entry.options.get(CONF_MAP_RADIUS, DEFAULT_MAP_RADIUS),
-            language=Language.of(language) or Language.ENGLISH,
+            maps=MapStyle.of(entry.options),
         )
 
     @property
     def radius_km(self) -> float | None:
-        """Return the radius its vigilance maps draw, if any."""
-        if self.map_radius and self.phenomena_within_km > 0:
+        """Return the radius its drawn vigilance maps show, if any."""
+        if self.maps.radius and self.phenomena_within_km > 0:
             return self.phenomena_within_km
         return None
+
+
+@dataclass(frozen=True, slots=True)
+class DrawnMap:
+    """What a drawn map shows: the day of a bulletin, framed around a place."""
+
+    kind: BulletinKind
+    day: dt.date
+    location: Location
+    frame: MapFrame
+    radius_km: float | None = None
+    """The radius of the phenomena, on a vigilance map."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -106,11 +157,18 @@ class DpcBulletins:
 
     def __init__(self, hass: HomeAssistant, client: DpcClient) -> None:
         """Initialize the bulletins, downloaded with the client."""
+        self._hass = hass
         self._client = client
         self._places: dict[str, Place] = {}
         self._previews: dict[str, _Preview] = {}
         self._previews_lock = asyncio.Lock()
-        self._criticality = _SharedBulletin[CriticalityMap, CriticalityBulletin](
+        self._drawings: dict[tuple[str, DrawnMap], MapDrawing | None] = {}
+        """The maps drawn last, by bulletin, the most recent last."""
+        self._drawing: dict[tuple[str, DrawnMap], asyncio.Task[MapDrawing | None]] = {}
+        """The maps being drawn, which other requests of them wait for."""
+        self._criticality = _SharedBulletin[
+            CriticalityMap, CriticalityBulletin, CriticalitySketch
+        ](
             hass,
             client,
             BulletinKind.CRITICALITY,
@@ -119,14 +177,11 @@ class DpcBulletins:
                 bulletin_id=bulletin_id
             ),
             read=lambda criticality, place: criticality.at(place.location),
-            draw=lambda criticality, place, day: criticality.draw(
-                day,
-                location=place.location,
-                frame=place.map_frame,
-                legend=place.language,
-            ),
+            sketch=lambda criticality: criticality.sketch(),
         )
-        self._vigilance = _SharedBulletin[VigilanceMap, VigilanceBulletin](
+        self._vigilance = _SharedBulletin[
+            VigilanceMap, VigilanceBulletin, VigilanceSketch
+        ](
             hass,
             client,
             BulletinKind.VIGILANCE,
@@ -137,13 +192,7 @@ class DpcBulletins:
             read=lambda vigilance, place: vigilance.at(
                 place.location, phenomena_within_km=place.phenomena_within_km
             ),
-            draw=lambda vigilance, place, day: vigilance.draw(
-                day,
-                location=place.location,
-                frame=place.map_frame,
-                radius_km=place.radius_km,
-                legend=place.language,
-            ),
+            sketch=lambda vigilance: vigilance.sketch(),
         )
 
     def add_place(self, entry_id: str, place: Place) -> None:
@@ -171,16 +220,66 @@ class DpcBulletins:
         """
         return await self._vigilance.reading(entry_id)
 
-    def drawn_map(self, kind: BulletinKind, entry_id: str, day: dt.date) -> str | None:
-        """Return the map of a day drawn for the place of an entry, as SVG.
+    def sketch_id(self, kind: BulletinKind) -> str | None:
+        """Return the ID of the bulletin the maps of a kind are drawn from.
 
-        None when the latest bulletin read there does not cover the day, or
-        the place does not show maps.
+        None until a place that draws maps reads one.
         """
-        bulletin = (
-            self._criticality if kind is BulletinKind.CRITICALITY else self._vigilance
-        )
-        return bulletin.drawn_map(entry_id, day)
+        sketch = self._shared(kind).sketch
+        return sketch.id if sketch is not None else None
+
+    async def drawing(self, drawn: DrawnMap) -> MapDrawing | None:
+        """Return a map drawn from the latest bulletin of its kind.
+
+        Drawn in an executor, once for the places and the cards that ask for
+        it at the same time, and kept with the last ones drawn. None when the
+        bulletin does not cover the day, no place draws maps, or the frame
+        does not hold the place, such as the province of a place at sea.
+        """
+        sketch = self._shared(drawn.kind).sketch
+        if sketch is None:
+            return None
+        key = (sketch.id, drawn)
+        if key in self._drawings:
+            # The most recent last: the oldest are forgotten first
+            self._drawings[key] = self._drawings.pop(key)
+            return self._drawings[key]
+        if (pending := self._drawing.get(key)) is None:
+            pending = self._hass.async_create_background_task(
+                self._draw_and_keep(key, sketch, drawn), f"{DOMAIN} {drawn.kind} map"
+            )
+            # Started eagerly, it may be drawn already
+            if not pending.done():
+                self._drawing[key] = pending
+        # A request cancelled, such as by a new bulletin, leaves the others the map
+        return await asyncio.shield(pending)
+
+    async def _draw_and_keep(
+        self,
+        key: tuple[str, DrawnMap],
+        sketch: CriticalitySketch | VigilanceSketch,
+        drawn: DrawnMap,
+    ) -> MapDrawing | None:
+        """Draw a map in an executor, and keep it with the last ones drawn."""
+        try:
+            drawing = await self._hass.async_add_executor_job(_draw, sketch, drawn)
+        finally:
+            self._drawing.pop(key, None)
+        self._drawings[key] = drawing
+        while len(self._drawings) > DRAWINGS_KEPT:
+            del self._drawings[next(iter(self._drawings))]
+        return drawing
+
+    def _shared(
+        self, kind: BulletinKind
+    ) -> (
+        _SharedBulletin[CriticalityMap, CriticalityBulletin, CriticalitySketch]
+        | _SharedBulletin[VigilanceMap, VigilanceBulletin, VigilanceSketch]
+    ):
+        """Return the latest bulletin of a kind."""
+        if kind is BulletinKind.CRITICALITY:
+            return self._criticality
+        return self._vigilance
 
     async def preview(self, url: str) -> bytes | None:
         """Return the map at the address of the preview of a day; None while blank.
@@ -220,12 +319,34 @@ def async_get_bulletins(hass: HomeAssistant) -> DpcBulletins:
     return bulletins
 
 
-class _SharedBulletin[MapT, BulletinT: (CriticalityBulletin, VigilanceBulletin)]:
+def _draw(
+    sketch: CriticalitySketch | VigilanceSketch, drawn: DrawnMap
+) -> MapDrawing | None:
+    """Draw a map from the sketch of a bulletin; run in an executor."""
+    try:
+        if isinstance(sketch, CriticalitySketch):
+            return sketch.drawing(drawn.day, location=drawn.location, frame=drawn.frame)
+        return sketch.drawing(
+            drawn.day,
+            location=drawn.location,
+            frame=drawn.frame,
+            radius_km=drawn.radius_km,
+        )
+    except DpcLocationError as err:
+        LOGGER.debug("No %s map of %s: %s", drawn.kind, drawn.location, err)
+        return None
+
+
+class _SharedBulletin[
+    MapT: (CriticalityMap, VigilanceMap),
+    BulletinT: (CriticalityBulletin, VigilanceBulletin),
+    SketchT: (CriticalitySketch, VigilanceSketch),
+]:
     """The latest bulletin of a kind, read at every place.
 
-    Each day of it is drawn too, for the places that show maps: drawing needs
-    the whole bulletin, which is not kept (about 20 MB a day), while a drawn
-    map is about 100 kB.
+    Its sketch is kept too while a place draws maps: drawing needs the
+    shapes of the zones of the bulletin, about 2 MB, while the bulletin, which
+    is not kept, takes about 20 MB.
     """
 
     def __init__(
@@ -237,32 +358,27 @@ class _SharedBulletin[MapT, BulletinT: (CriticalityBulletin, VigilanceBulletin)]
         *,
         get_map: Callable[[str], Awaitable[MapT]],
         read: Callable[[MapT, Place], BulletinT],
-        draw: Callable[[MapT, Place, dt.date], str | None],
+        sketch: Callable[[MapT], SketchT],
     ) -> None:
         self._hass = hass
         self._client = client
         self._kind = kind
         self._places = places
-        self._get_map = get_map
+        self._get_map: Callable[[str], Awaitable[MapT]] = get_map
         self._read: Callable[[MapT, Place], BulletinT] = read
-        self._draw: Callable[[MapT, Place, dt.date], str | None] = draw
+        self._sketch: Callable[[MapT], SketchT] = sketch
         self._lock = asyncio.Lock()
         self._latest_id: str | None = None
         self._checked_at = -math.inf
         self._bulletin_id: str | None = None
         """ID of the bulletin of the readings."""
         self._readings: dict[str, BulletinT | DpcLocationError] = {}
-        self._drawings: dict[str, dict[dt.date, str]] = {}
-        """The maps of each day drawn for each place, of the same bulletin."""
+        self.sketch: SketchT | None = None
+        """The sketch of the bulletin of the readings, while a place draws maps."""
 
     def forget(self, entry_id: str) -> None:
-        """Forget the reading of a place, and its maps."""
+        """Forget the reading of a place."""
         self._readings.pop(entry_id, None)
-        self._drawings.pop(entry_id, None)
-
-    def drawn_map(self, entry_id: str, day: dt.date) -> str | None:
-        """Return the map of a day drawn for a place, None without one."""
-        return self._drawings.get(entry_id, {}).get(day)
 
     async def reading(self, entry_id: str) -> BulletinT:
         """Return the latest bulletin at the place of an entry.
@@ -306,48 +422,29 @@ class _SharedBulletin[MapT, BulletinT: (CriticalityBulletin, VigilanceBulletin)]
             for entry_id, place in self._places.items()
             if is_new or entry_id not in self._readings
         }
-        readings, drawings = await self._hass.async_add_executor_job(
-            self._read_places, bulletin_map, places
+        # A place that draws maps needs the sketch of the bulletin it reads
+        sketches = any(place.maps.drawn for place in self._places.values()) and (
+            is_new or self.sketch is None
+        )
+        readings, sketch = await self._hass.async_add_executor_job(
+            self._read_places, bulletin_map, places, sketches
         )
         if is_new:
             self._readings = readings
-            self._drawings = drawings
             self._bulletin_id = bulletin_id
+            self.sketch = sketch
         else:
             self._readings |= readings
-            self._drawings |= drawings
+            self.sketch = sketch or self.sketch
 
     def _read_places(
-        self, bulletin_map: MapT, places: dict[str, Place]
-    ) -> tuple[dict[str, BulletinT | DpcLocationError], dict[str, dict[dt.date, str]]]:
-        """Read a bulletin at each place, and draw its days; run in an executor."""
+        self, bulletin_map: MapT, places: dict[str, Place], sketch: bool
+    ) -> tuple[dict[str, BulletinT | DpcLocationError], SketchT | None]:
+        """Read a bulletin at each place, and sketch it; run in an executor."""
         readings: dict[str, BulletinT | DpcLocationError] = {}
-        drawings: dict[str, dict[dt.date, str]] = {}
         for entry_id, place in places.items():
             try:
-                reading = readings[entry_id] = self._read(bulletin_map, place)
+                readings[entry_id] = self._read(bulletin_map, place)
             except DpcLocationError as err:
                 readings[entry_id] = err
-                continue
-            if place.draws_maps:
-                drawings[entry_id] = self._draw_days(bulletin_map, place, reading)
-        return readings, drawings
-
-    def _draw_days(
-        self, bulletin_map: MapT, place: Place, reading: BulletinT
-    ) -> dict[dt.date, str]:
-        """Draw each day of a bulletin for a place.
-
-        A frame the place is not in, such as the province of a place at sea,
-        draws nothing: its maps stay unavailable.
-        """
-        drawings: dict[dt.date, str] = {}
-        for day in reading.days:
-            try:
-                drawn = self._draw(bulletin_map, place, day.date)
-            except DpcLocationError as err:
-                LOGGER.debug("No %s map of %s: %s", self._kind, place.location, err)
-                return {}
-            if drawn is not None:
-                drawings[day.date] = drawn
-        return drawings
+        return readings, self._sketch(bulletin_map) if sketch else None

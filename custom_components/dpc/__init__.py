@@ -19,12 +19,14 @@ from homeassistant.helpers.typing import ConfigType
 from .bulletins import Place, async_get_bulletins
 from .const import (
     CONF_DAYS,
+    CONF_MAP_SOURCE,
     CONF_MUNICIPALITY,
     DAYS_BEFORE_THE_OPTION,
     DOMAIN,
     LOGGER,
     PLATFORMS,
     STARTUP_MESSAGE,
+    MapSource,
     PlaceDay,
     platform_shown,
 )
@@ -52,7 +54,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: DpcConfigEntry) -> bool:
     """
     # The places share the downloads: a bulletin is the same file for all of them
     bulletins = async_get_bulletins(hass)
-    bulletins.add_place(entry.entry_id, Place.of(entry, hass.config.language))
+    bulletins.add_place(entry.entry_id, Place.of(entry))
     entry.async_on_unload(partial(bulletins.remove_place, entry.entry_id))
 
     coordinator = DpcDataUpdateCoordinator(hass, entry, bulletins)
@@ -131,4 +133,11 @@ async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             ),
         )
         hass.config_entries.async_update_entry(entry, options=options, minor_version=2)
+    if entry.version == 2 and entry.minor_version < 3:
+        # The places added before the maps were drawn keep the previews of DPC
+        hass.config_entries.async_update_entry(
+            entry,
+            options={**entry.options, CONF_MAP_SOURCE: MapSource.DPC},
+            minor_version=3,
+        )
     return True

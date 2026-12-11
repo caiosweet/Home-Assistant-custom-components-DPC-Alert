@@ -4,7 +4,7 @@ mypy==2.4.1
 # Linting and formatting: each version of ruff checks its own default rules
 ruff==0.17.6
 # Requirements of the integration (manifest.json), not installed by the test harness
-aiodpc==0.11.0
+aiodpc==0.12.0
 # The frontend of the Home Assistant of the tests (its frontend/manifest.json), for
 # the visual tests of the dashboard and the cards
 home-assistant-frontend==20260930.5

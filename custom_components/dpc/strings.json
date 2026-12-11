@@ -46,14 +46,28 @@
                 "description": "You can change them later in the options.",
                 "data": {
                     "days": "Days",
-                    "entities": "Entities",
-                    "map_frame": "Area of the drawn maps",
-                    "map_radius": "Radius on the drawn maps"
+                    "entities": "Entities"
                 },
                 "data_description": {
                     "days": "Each chosen day gets a device with its alerts, precipitation, maps and phenomena.",
-                    "entities": "Unchecking a kind removes its entities from the place and from every day.",
-                    "map_frame": "The maps drawn for the place show Italy, its alert zone, or its province or region with its border.",
+                    "entities": "Unchecking a kind removes its entities from the place and from every day."
+                }
+            },
+            "maps": {
+                "title": "Maps",
+                "description": "Where the maps of the place come from, and how they are drawn.",
+                "data": {
+                    "map_source": "Source",
+                    "map_frame": "Area of the drawn maps",
+                    "map_legend": "Legend on the map",
+                    "map_legend_entity": "Legend entity",
+                    "map_radius": "Radius on the drawn maps"
+                },
+                "data_description": {
+                    "map_source": "The DPC maps show Italy, today and tomorrow; the drawn maps are framed around the place, on each of its days.",
+                    "map_frame": "The drawn maps show Italy, the zone of the bulletin (the alert zone on the criticality maps, the vigilance zone on the vigilance maps), or the province or region of the place, with its border.",
+                    "map_legend": "The drawn maps have their legend below them, with only what they show.",
+                    "map_legend_entity": "The legend of each drawn map is an entity of its own too, for a card of its own.",
                     "map_radius": "The drawn vigilance maps show the circle of the radius of the phenomena."
                 }
             },
@@ -95,6 +109,7 @@
                 "menu_options": {
                     "place": "Municipality",
                     "display": "What to show",
+                    "maps": "Maps",
                     "alerts": "Alerts"
                 }
             },
@@ -111,14 +126,27 @@
                 "title": "What to show",
                 "data": {
                     "days": "Days",
-                    "entities": "Entities",
-                    "map_frame": "Area of the drawn maps",
-                    "map_radius": "Radius on the drawn maps"
+                    "entities": "Entities"
                 },
                 "data_description": {
                     "days": "Each chosen day gets a device with its alerts, precipitation, maps and phenomena.",
-                    "entities": "Unchecking a kind removes its entities from the place and from every day.",
-                    "map_frame": "The maps drawn for the place show Italy, its alert zone, or its province or region with its border.",
+                    "entities": "Unchecking a kind removes its entities from the place and from every day."
+                }
+            },
+            "maps": {
+                "title": "Maps",
+                "data": {
+                    "map_source": "Source",
+                    "map_frame": "Area of the drawn maps",
+                    "map_legend": "Legend on the map",
+                    "map_legend_entity": "Legend entity",
+                    "map_radius": "Radius on the drawn maps"
+                },
+                "data_description": {
+                    "map_source": "The DPC maps show Italy, today and tomorrow; the drawn maps are framed around the place, on each of its days.",
+                    "map_frame": "The drawn maps show Italy, the zone of the bulletin (the alert zone on the criticality maps, the vigilance zone on the vigilance maps), or the province or region of the place, with its border.",
+                    "map_legend": "The drawn maps have their legend below them, with only what they show.",
+                    "map_legend_entity": "The legend of each drawn map is an entity of its own too, for a card of its own.",
                     "map_radius": "The drawn vigilance maps show the circle of the radius of the phenomena."
                 }
             },
@@ -168,9 +196,15 @@
         "map_frame": {
             "options": {
                 "italy": "Italy",
-                "zone": "Alert zone",
+                "zone": "Bulletin zone",
                 "province": "Province",
                 "region": "Region"
+            }
+        },
+        "map_source": {
+            "options": {
+                "dpc": "DPC maps",
+                "drawn": "Drawn for the place"
             }
         }
     },
@@ -351,6 +385,23 @@
                     }
                 }
             },
+            "criticality_drawn_map": {
+                "name": "Criticality map",
+                "state_attributes": {
+                    "frame": {
+                        "name": "Area of the drawn maps",
+                        "state": {
+                            "italy": "Italy",
+                            "zone": "Bulletin zone",
+                            "province": "Province",
+                            "region": "Region"
+                        }
+                    },
+                    "legend": {
+                        "name": "Legend on the map"
+                    }
+                }
+            },
             "vigilance_map": {
                 "name": "Vigilance map",
                 "state_attributes": {
@@ -359,11 +410,28 @@
                     }
                 }
             },
-            "criticality_drawn_map": {
-                "name": "Drawn criticality map"
-            },
             "vigilance_drawn_map": {
-                "name": "Drawn vigilance map"
+                "name": "Vigilance map",
+                "state_attributes": {
+                    "frame": {
+                        "name": "Area of the drawn maps",
+                        "state": {
+                            "italy": "Italy",
+                            "zone": "Bulletin zone",
+                            "province": "Province",
+                            "region": "Region"
+                        }
+                    },
+                    "legend": {
+                        "name": "Legend on the map"
+                    }
+                }
+            },
+            "criticality_legend": {
+                "name": "Criticality map legend"
+            },
+            "vigilance_legend": {
+                "name": "Vigilance map legend"
             }
         },
         "geo_location": {

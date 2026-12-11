@@ -23,14 +23,23 @@ export function placeDevices(id, name) {
   ]);
 }
 
-/** Return the registry entries of the entities of a DPC place and of its days. */
-export function placeEntities(device, prefix, phenomena = []) {
-  const entity = (domain, key, day = null) => ({
+/**
+ * Return the registry entries of the entities of a DPC place and of its days,
+ * with the previews of DPC, or the maps the integration draws for each day and
+ * their legends.
+ */
+export function placeEntities(device, prefix, phenomena = [], { drawn = false } = {}) {
+  const entity = (domain, key, day = null, translationKey = key) => ({
     entity_id: day ? `${domain}.${prefix}_${DAYS[day].id}_${key}` : `${domain}.${prefix}_${key}`,
     platform: "dpc",
     device_id: day ? `${device}-${day}` : device,
-    translation_key: key,
+    translation_key: translationKey,
   });
+  // A drawn map has the entity ID of the preview, and a translation key of its own
+  const map = (kind, day) =>
+    drawn
+      ? entity("image", `${kind}_map`, day, `${kind}_drawn_map`)
+      : entity("image", `${kind}_map`, day);
   return [
     ...[
       "highest_alert",
@@ -49,26 +58,39 @@ export function placeEntities(device, prefix, phenomena = []) {
         entity("binary_sensor", key, day),
         entity("sensor", `${key}_level`, day),
       ]),
-      entity("image", "criticality_map", day),
-      entity("image", "vigilance_map", day),
-      entity("image", "criticality_drawn_map", day),
+      map("criticality", day),
+      ...(drawn ? [entity("image", "criticality_legend", day)] : []),
+      ...(drawn ? [] : [map("vigilance", day)]),
     ]),
     ...Object.keys(DAYS).flatMap((day) => [
       entity("sensor", "precipitation", day),
       entity("sensor", "nearby_phenomena", day),
-      entity("image", "vigilance_drawn_map", day),
+      ...(drawn ? [map("vigilance", day), entity("image", "vigilance_legend", day)] : []),
     ]),
     ...phenomena.map(([category, day]) => entity("geo_location", category, day)),
   ];
 }
 
-/** Return a Home Assistant with the places Roma (with 2 phenomena) and Milano. */
-export function homeAssistant({ version = "2026.11.0", language = "en", entities = [] } = {}) {
+/**
+ * Return a Home Assistant with the places Roma (with 2 phenomena, its maps
+ * drawn with their legends) and Milano (with the previews of DPC).
+ */
+export function homeAssistant({
+  version = "2026.11.0",
+  language = "en",
+  serverLanguage = "en",
+  entities = [],
+} = {}) {
   const all = [
-    ...placeEntities("roma", "dpc_roma", [
-      ["isolated_thunderstorms_sse", "today"],
-      ["moderate_sea_sw", "tomorrow"],
-    ]),
+    ...placeEntities(
+      "roma",
+      "dpc_roma",
+      [
+        ["isolated_thunderstorms_sse", "today"],
+        ["moderate_sea_sw", "tomorrow"],
+      ],
+      { drawn: true },
+    ),
     ...placeEntities("milano", "dpc_milano"),
     // Another integration on the same device is not shown
     { entity_id: "sensor.other", platform: "other", device_id: "roma" },
@@ -77,7 +99,7 @@ export function homeAssistant({ version = "2026.11.0", language = "en", entities
   const milano = placeDevices("milano", "Milano");
   milano.milano.name_by_user = null;
   return {
-    config: { version },
+    config: { version, language: serverLanguage },
     locale: { language },
     devices: { ...placeDevices("roma", "Roma"), ...milano },
     entities: Object.fromEntries(all.map((entry) => [entry.entity_id, entry])),
