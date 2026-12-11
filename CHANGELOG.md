@@ -8,6 +8,8 @@ that followed them.
 
 ## [Unreleased]
 
+## [2026.12.5] - 2026-12-11
+
 ### Changed
 
 - Requires aiodpc 0.12.3.
@@ -706,7 +708,8 @@ YAML for a municipality given by its ISTAT code, for the thunderstorm,
 hydraulic and hydrogeological risks of today and tomorrow, at or above a
 chosen alert level.
 
-[Unreleased]: https://github.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/compare/v2026.12.4...HEAD
+[Unreleased]: https://github.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/compare/v2026.12.5...HEAD
+[2026.12.5]: https://github.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/compare/v2026.12.4...v2026.12.5
 [2026.12.4]: https://github.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/compare/v2026.12.3...v2026.12.4
 [2026.12.3]: https://github.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/compare/v2026.12.2...v2026.12.3
 [2026.12.2]: https://github.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/compare/v2026.12.1...v2026.12.2
