@@ -146,21 +146,47 @@ const WIDE_DAY_COLUMN_SPAN = 2;
 const SECTION_GRID_COLUMNS = 12;
 
 /**
- * The shape of the map of the phenomena of a day across two columns of the
- * view: twice as wide as high, about the 4 rows (4 × 56 px + 3 × 8 px) the
- * map card takes in a section, on a column of the view of 450 to 500 px. In a
- * stack or a conditional card no grid gives it its height, and the map is
- * square without it.
- */
-const PHENOMENA_MAP_ASPECT_RATIO = "2:1";
-
-/**
  * The narrowest column of a sections view, and the room between its columns
  * and at its sides, in pixels: the defaults of Home Assistant
  * (`--ha-view-sections-column-min-width` and `--ha-view-sections-column-gap`).
  */
 const SECTION_MIN_WIDTH = 320;
 const SECTION_GAP = 32;
+
+/**
+ * The widest column of a sections view, in pixels: the default of Home
+ * Assistant (`--ha-view-sections-column-max-width`), which the columns reach
+ * on a 4K screen.
+ */
+const SECTION_MAX_WIDTH = 500;
+
+/**
+ * The height of a row of the grid of a section and the room between its
+ * cards, in pixels: the defaults of Home Assistant (`--row-height` and
+ * `--row-gap`, hui-grid-section.ts).
+ */
+const GRID_ROW_HEIGHT = 56;
+const GRID_GAP = 8;
+
+/** The rows the map card takes in a section by default (hui-map-card.ts). */
+const MAP_ROWS = 4;
+
+/** The height of a map in a section, in pixels: its rows and the room between them. */
+const MAP_HEIGHT = MAP_ROWS * GRID_ROW_HEIGHT + (MAP_ROWS - 1) * GRID_GAP;
+
+/**
+ * The width of a column of the wide day, in pixels, on columns of the view at
+ * their widest: half of its section, less the room between its cards.
+ */
+const WIDE_DAY_HALF_WIDTH = (WIDE_DAY_COLUMN_SPAN * SECTION_MAX_WIDTH + SECTION_GAP - GRID_GAP) / 2;
+
+/**
+ * The shape of the map of the phenomena of the wide day, "512:248": as tall
+ * as the map of a day in one column of the view, on columns at their widest.
+ * In a stack or a conditional card no grid gives it its height, and the map
+ * is square without it.
+ */
+const PHENOMENA_MAP_ASPECT_RATIO = `${WIDE_DAY_HALF_WIDTH}:${MAP_HEIGHT}`;
 
 /**
  * The narrowest window in which the sections of a place stand in a row, in
@@ -178,6 +204,9 @@ const NARROW_WINDOW = { condition: "screen", media_query: `(width < ${ROW_MIN_WI
  * (home-assistant-main.ts): open, collapsed to its icons, hidden.
  */
 const SIDEBAR_WIDTHS = { docked: 256, auto: 56, always_hidden: 0 };
+
+/** The bulletins that have a map, by the key of their images. */
+const BULLETIN_KINDS = ["criticality", "vigilance"];
 
 /** The diagnostic sensors of a place, by translation key. */
 const BULLETIN_SENSORS = [
@@ -740,36 +769,6 @@ function mapPicture(hass, { entity, drawn }) {
 }
 
 /**
- * Return the condition that is met while exactly one of the maps has data.
- *
- * @param {string[]} maps One or two image entities.
- */
-function oneMapShown(maps) {
-  return {
-    condition: "or",
-    conditions: maps.map((map) => ({
-      condition: "and",
-      conditions: maps.map((other) => (other === map ? withData(other) : withoutData(other))),
-    })),
-  };
-}
-
-/**
- * Return the condition that is met while none or all of the maps have data.
- *
- * @param {string[]} maps One or two image entities.
- */
-function notOneMapShown(maps) {
-  return {
-    condition: "or",
-    conditions: [
-      ...(maps.length > 1 ? [{ condition: "and", conditions: maps.map(withData) }] : []),
-      { condition: "and", conditions: maps.map(withoutData) },
-    ],
-  };
-}
-
-/**
  * Return the condition that is met while an entity has no data: unknown or unavailable.
  *
  * @param {string} entity
@@ -779,46 +778,46 @@ function withoutData(entity) {
 }
 
 /**
- * Return the cards that follow the maps of a day stacked, shown beside the
- * map while only one map shows; none without maps.
+ * Return the cards that follow the only map of a day stacked, shown beside
+ * the map while it shows; none without a map.
  *
  * A map is as tall as its picture, so it takes a single row of the section,
  * as tall as the map: a card beside it would take the rest of that row and
  * leave the others below the map. Stacked, they all go beside it.
  *
- * @param {string[]} maps The image entities of the maps of the day.
+ * @param {string | undefined} map The image entity of the map of the day.
  * @param {Card[]} cards
  * @returns {Card[]}
  */
-function stackedBesideOneMap(maps, cards) {
-  if (!maps.length || !cards.length) {
+function stackedBesideMap(map, cards) {
+  if (!map || !cards.length) {
     return [];
   }
   return [
     {
       type: "vertical-stack",
-      cards: cards.map(({ grid_options, ...card }) => card),
+      cards: cards.map(unsized),
       grid_options: { columns: 6 },
-      visibility: [oneMapShown(maps)],
+      visibility: [withData(map)],
     },
   ];
 }
 
 /**
- * Return the cards that follow the maps of a day, shown in the grid of the
- * section unless they are stacked beside the only map shown.
+ * Return the cards that follow the only map of a day, shown in the grid of
+ * the section unless they are stacked beside the map.
  *
- * @param {string[]} maps The image entities of the maps of the day.
+ * @param {string | undefined} map The image entity of the map of the day.
  * @param {Card[]} cards
  * @returns {Card[]}
  */
-function inGridUnlessOneMap(maps, cards) {
-  if (!maps.length) {
+function inGridUnlessMap(map, cards) {
+  if (!map) {
     return cards;
   }
   return cards.map((card) => ({
     ...card,
-    visibility: [...(card.visibility ?? []), notOneMapShown(maps)],
+    visibility: [...(card.visibility ?? []), withoutData(map)],
   }));
 }
 
@@ -881,26 +880,70 @@ export function placeSection(hass, place) {
 }
 
 /**
- * @typedef {object} BulletinMaps The pictures of a bulletin on a day.
- * @property {Card} [map] Its map.
- * @property {Card} [legend] The legend of its drawn map, when it is an entity.
- *
- * @typedef {object} DayCards The cards of a day, before a section lays them out.
- * @property {Card} heading The name of the day.
- * @property {Card[]} banners A banner for each risk on, in the color of its level.
- * @property {Card[]} riskTiles A tile of each risk without its level, on or off.
- * @property {Card[]} summary The alert and the criticality, as wide as the section.
- * @property {BulletinMaps[]} bulletins The maps of the bulletins, and their legends.
- * @property {Card | undefined} phenomena The map of the phenomena near the place.
- * @property {Card[]} tiles The level of each risk, the precipitation and the
- *   number of phenomena.
+ * @typedef {object} DayRisk The entities of a risk of a day, those enabled.
+ * @property {string | undefined} risk Its binary sensor.
+ * @property {string | undefined} level The sensor of its level.
  */
 
 /**
- * Return the cards of a day: the banners of its risks, its alert and
- * criticality, the maps of its bulletins, the phenomena near the place on a
- * map, then the level of each risk, the precipitation and the number of
- * phenomena.
+ * Return the cards of the risks of a day, to be shown two by two: each risk
+ * on with its banner beside its level, then the levels of the risks off, then
+ * the tiles of the risks without their level, on or off.
+ *
+ * A grid card leaves no room for a hidden card, so the cards that follow move
+ * back: each level is twice in the grid, beside its banner while its risk is
+ * on, after every pair while it is not. Each pair starts a row, whatever
+ * risks are on.
+ *
+ * @param {Hass} hass
+ * @param {DayRisk[]} risks
+ * @returns {Card[]}
+ */
+function riskCards(hass, risks) {
+  const withBanner = risks.filter(({ risk, level }) => risk && level);
+  /**
+   * The tiles of the level of a risk with a banner, shown while it is on, or off.
+   *
+   * @param {DayRisk} dayRisk
+   * @param {boolean} on
+   */
+  const levelWhile = ({ risk, level }, on) =>
+    coloredTile(hass, level, ALERT_COLORS).map((card) => ({
+      ...card,
+      visibility: [
+        ...card.visibility,
+        { condition: "state", entity: risk, ...(on ? { state: "on" } : { state_not: "on" }) },
+      ],
+    }));
+  return [
+    ...withBanner.flatMap((dayRisk) => [
+      ...riskBanners(hass, /** @type {string} */ (dayRisk.risk), dayRisk.level),
+      ...levelWhile(dayRisk, true),
+    ]),
+    ...risks.flatMap((dayRisk) =>
+      withBanner.includes(dayRisk)
+        ? levelWhile(dayRisk, false)
+        : coloredTile(hass, dayRisk.level, ALERT_COLORS),
+    ),
+    ...risks.flatMap(({ risk, level }) => (risk && !level ? riskBanners(hass, risk) : [])),
+  ];
+}
+
+/**
+ * @typedef {object} DayCards The cards of a day, before a section lays them out.
+ * @property {Card} heading The name of the day.
+ * @property {Card[]} summary The alert and the criticality.
+ * @property {Card[]} risks The risks, each banner beside its level (see riskCards).
+ * @property {Card[]} maps The maps of the bulletins.
+ * @property {Card[]} legends The legends of the maps drawn, when they are entities.
+ * @property {Card | undefined} phenomena The map of the phenomena near the place.
+ * @property {Card[]} tiles The precipitation and the number of phenomena.
+ */
+
+/**
+ * Return the cards of a day: its alert and criticality, its risks, the maps
+ * of its bulletins, the phenomena near the place on a map, the precipitation
+ * and the number of phenomena.
  *
  * @param {Hass} hass
  * @param {Place} place
@@ -910,15 +953,13 @@ export function placeSection(hass, place) {
 function dayCards(hass, place, day) {
   /** @param {string} domain @param {string} key */
   const entity = (domain, key) => place.entity(domain, key, day);
-  const risks = RISK_SENSORS.flatMap((key) => {
-    const risk = entity("binary_sensor", key);
-    return risk ? [{ risk, level: entity("sensor", `${key}_level`) }] : [];
-  });
+  const risks = RISK_SENSORS.map((key) => ({
+    risk: entity("binary_sensor", key),
+    level: entity("sensor", `${key}_level`),
+  }));
   const phenomena = place.entitiesOf("geo_location", day);
   return {
     heading: { type: "heading", heading: dayName(hass, place, day), icon: "mdi:calendar" },
-    banners: risks.flatMap(({ risk, level }) => (level ? riskBanners(hass, risk, level) : [])),
-    riskTiles: risks.flatMap(({ risk, level }) => (level ? [] : riskBanners(hass, risk))),
     summary: [
       ...coloredTile(hass, entity("sensor", "alert"), ALERT_COLORS, {
         state_content: ["state", "risks"],
@@ -928,25 +969,20 @@ function dayCards(hass, place, day) {
         grid_options: { columns: 12 },
       }),
     ],
-    bulletins: ["criticality", "vigilance"].flatMap((kind) => {
+    risks: riskCards(hass, risks),
+    maps: BULLETIN_KINDS.flatMap((kind) => {
       // The day after tomorrow has a vigilance map only when it is drawn
       const drawn = entity("image", `${kind}_drawn_map`);
-      const preview = entity("image", `${kind}_map`);
-      const legend = entity("image", `${kind}_legend`);
-      /** @type {DayMap | undefined} */
-      let map;
       if (drawn) {
-        map = { entity: drawn, drawn: true };
-      } else if (preview) {
-        map = { entity: preview, drawn: false };
+        return [mapPicture(hass, { entity: drawn, drawn: true })];
       }
-      /** @type {BulletinMaps} */
-      const pictures = {
-        ...(map ? { map: mapPicture(hass, map) } : {}),
-        // Drawn too, below its map
-        ...(legend ? { legend: mapPicture(hass, { entity: legend, drawn: true }) } : {}),
-      };
-      return pictures.map || pictures.legend ? [pictures] : [];
+      const preview = entity("image", `${kind}_map`);
+      return preview ? [mapPicture(hass, { entity: preview, drawn: false })] : [];
+    }),
+    // Drawn too, below the maps, each under its own
+    legends: BULLETIN_KINDS.flatMap((kind) => {
+      const legend = entity("image", `${kind}_legend`);
+      return legend ? [mapPicture(hass, { entity: legend, drawn: true })] : [];
     }),
     phenomena: phenomena.length
       ? {
@@ -957,11 +993,6 @@ function dayCards(hass, place, day) {
         }
       : undefined,
     tiles: [
-      ...RISK_SENSORS.flatMap((key) =>
-        coloredTile(hass, entity("sensor", `${key}_level`), ALERT_COLORS, {
-          grid_options: { columns: 4 },
-        }),
-      ),
       ...coloredTile(hass, entity("sensor", "precipitation"), PRECIPITATION_COLORS, {
         grid_options: { columns: 6 },
       }),
@@ -973,15 +1004,17 @@ function dayCards(hass, place, day) {
 }
 
 /**
- * Return the section of a day, in one column of the view: a banner for each
- * risk on, the alert and the criticality, the maps of the bulletins and the
- * phenomena near the place on a map, then the level of each risk, the
- * precipitation and the number of phenomena.
+ * Return the section of a day, in one column of the view.
  *
- * The maps come right after cards as wide as the section, so that the two maps
- * of the bulletins start a row together, rather than one of them filling the
- * room a smaller card left. While only one map shows, the cards that follow
- * the maps are stacked beside it.
+ * With the maps of both bulletins: the maps side by side, their legends
+ * below, and the phenomena near the place on a map, at the top; then, two by
+ * two, the alert and the criticality, the risks, each banner beside its
+ * level, the precipitation and the number of phenomena. A map without data
+ * is hidden, and the other takes the whole row.
+ *
+ * With a single map, such as the day after tomorrow, or none: the alert, the
+ * criticality and the risks two by two; the map beside the cards that follow
+ * it, stacked; and the map of the phenomena.
  *
  * @param {Hass} hass
  * @param {Place} place
@@ -989,25 +1022,30 @@ function dayCards(hass, place, day) {
  * @returns {Section}
  */
 export function daySection(hass, place, day) {
-  const { heading, banners, riskTiles, summary, bulletins, phenomena, tiles } = dayCards(
-    hass,
-    place,
-    day,
-  );
-  const maps = bulletins.flatMap(({ map }) => (map ? [map] : []));
-  const mapEntities = maps.map((map) => map.entity);
+  const { heading, summary, risks, maps, legends, phenomena, tiles } = dayCards(hass, place, day);
+  if (maps.length > 1) {
+    return {
+      type: "grid",
+      cards: [
+        heading,
+        ...sideBySide(maps),
+        ...sideBySide(legends),
+        ...(phenomena ? [phenomena] : []),
+        ...twoByTwo(summary, [...risks, ...tiles]),
+      ],
+    };
+  }
+  const map = maps[0]?.entity;
   return {
     type: "grid",
     cards: [
       heading,
-      ...banners,
-      ...riskTiles,
-      ...summary,
+      ...twoByTwo(summary, risks),
       ...maps,
-      ...stackedBesideOneMap(mapEntities, tiles),
-      ...bulletins.flatMap(({ legend }) => (legend ? [legend] : [])),
+      ...stackedBesideMap(map, tiles),
+      ...legends,
       ...(phenomena ? [phenomena] : []),
-      ...inGridUnlessOneMap(mapEntities, tiles),
+      ...inGridUnlessMap(map, tiles),
     ],
   };
 }
@@ -1024,6 +1062,29 @@ function unsized({ grid_options, ...card }) {
 }
 
 /**
+ * Return groups of cards two by two, as wide as each other, across a column
+ * of the view, each group starting a row; none without cards.
+ *
+ * Each group is a grid card, in a stack: in the section, the grid would grow
+ * them to the height of the cards beside it, such as the maps of a day across
+ * two columns. A group starts a row whatever cards of the others are hidden.
+ *
+ * @param {...Card[]} groups
+ * @returns {Card[]}
+ */
+function twoByTwo(...groups) {
+  const grids = groups
+    .filter((cards) => cards.length)
+    .map((cards) => ({ type: "grid", columns: 2, square: false, cards: cards.map(unsized) }));
+  if (!grids.length) {
+    return [];
+  }
+  return [
+    { type: "vertical-stack", cards: grids, grid_options: { columns: SECTION_GRID_COLUMNS } },
+  ];
+}
+
+/**
  * Return a card that Home Assistant builds only while the conditions of a
  * screen hold, in a conditional card. Hidden by its visibility, or by that of
  * its section, a card is built all the same: a map would draw its map.
@@ -1037,15 +1098,35 @@ function builtOnlyOn(screen, card) {
 }
 
 /**
- * Return the section of a day across two columns of the view: its name, then
- * in the first column its banners, alert and criticality, and its tiles two by
- * two; in the second, the maps of its bulletins side by side, each above its
- * legend, and the map of the phenomena. None without maps, which would leave
- * the second column empty.
+ * Return pictures side by side, in a horizontal stack; none without pictures.
  *
- * In a stack the cards take its width, one below the other: in a grid card,
- * the tiles stand two by two, as in a column of the view. A map of a bulletin
- * without data is hidden, and the other takes the whole column.
+ * The stack makes each as tall as the tallest, as a row of a section does: a
+ * map shows whole in it, its paper around it. A picture without data is
+ * hidden, and the other takes the whole row.
+ *
+ * @param {Card[]} pictures
+ * @returns {Card[]}
+ */
+function sideBySide(pictures) {
+  if (!pictures.length) {
+    return [];
+  }
+  return [
+    {
+      type: "horizontal-stack",
+      cards: pictures.map(unsized),
+      grid_options: { columns: SECTION_GRID_COLUMNS },
+    },
+  ];
+}
+
+/**
+ * Return the section of a day across two columns of the view: its name, then
+ * in the first column the maps of its bulletins side by side, their legends
+ * below, and the map of the phenomena; in the second, its alert and its
+ * criticality, then its risks and its other tiles, two by two, all as wide as
+ * each other.
+ * None without maps, which would leave the first column empty.
  *
  * @param {Hass} hass
  * @param {Place} place
@@ -1055,16 +1136,10 @@ function builtOnlyOn(screen, card) {
  * @returns {Section | undefined}
  */
 export function wideDaySection(hass, place, day, screen) {
-  const { heading, banners, riskTiles, summary, bulletins, phenomena, tiles } = dayCards(
-    hass,
-    place,
-    day,
-  );
-  if (!bulletins.length && !phenomena) {
+  const { heading, summary, risks, maps, legends, phenomena, tiles } = dayCards(hass, place, day);
+  if (!maps.length && !legends.length && !phenomena) {
     return undefined;
   }
-  const twoByTwo = [...riskTiles, ...tiles].map(unsized);
-  const column = { columns: SECTION_GRID_COLUMNS };
   return {
     type: "grid",
     column_span: WIDE_DAY_COLUMN_SPAN,
@@ -1073,37 +1148,8 @@ export function wideDaySection(hass, place, day, screen) {
       {
         type: "vertical-stack",
         cards: [
-          ...[...banners, ...summary].map(unsized),
-          ...(twoByTwo.length
-            ? [{ type: "grid", columns: 2, square: false, cards: twoByTwo }]
-            : []),
-        ],
-        grid_options: column,
-      },
-      {
-        type: "vertical-stack",
-        cards: [
-          ...(bulletins.length
-            ? [
-                {
-                  type: "horizontal-stack",
-                  cards: bulletins.map(({ map, legend }) => {
-                    const pictures = [map, legend].flatMap((card) => (card ? [unsized(card)] : []));
-                    return {
-                      type: "vertical-stack",
-                      cards: pictures,
-                      // Hidden whole, so that the map beside it takes the column
-                      visibility: [
-                        {
-                          condition: "or",
-                          conditions: pictures.map(({ entity }) => withData(entity)),
-                        },
-                      ],
-                    };
-                  }),
-                },
-              ]
-            : []),
+          ...sideBySide(maps),
+          ...sideBySide(legends),
           ...(phenomena
             ? [
                 builtOnlyOn(screen, {
@@ -1113,10 +1159,27 @@ export function wideDaySection(hass, place, day, screen) {
               ]
             : []),
         ],
-        grid_options: column,
+        grid_options: { columns: SECTION_GRID_COLUMNS },
       },
+      ...twoByTwo(summary, [...risks, ...tiles]),
     ],
   };
+}
+
+/**
+ * Return the entities of a card, and of the cards in it: in a stack, a grid
+ * card or a conditional card, or on a map.
+ *
+ * @param {Card} card
+ * @returns {Array<string | undefined>}
+ */
+function entitiesOf(card) {
+  return [
+    card.entity,
+    ...(card.entities ?? []).map((/** @type {Card} */ item) => item.entity),
+    ...(card.cards ?? []).flatMap(entitiesOf),
+    ...(card.card ? entitiesOf(card.card) : []),
+  ];
 }
 
 /**
@@ -1131,14 +1194,9 @@ export function wideDaySection(hass, place, day, screen) {
  * @returns {Section}
  */
 export function shownWithData(section) {
-  const entities = [
-    ...new Set(
-      section.cards.flatMap((card) => [
-        card.entity,
-        ...(card.entities ?? []).map((/** @type {Card} */ item) => item.entity),
-      ]),
-    ),
-  ].filter((entity) => entity !== undefined);
+  const entities = [...new Set(section.cards.flatMap(entitiesOf))].filter(
+    (entity) => entity !== undefined,
+  );
   if (!entities.length) {
     return section;
   }

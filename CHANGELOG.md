@@ -8,6 +8,24 @@ that followed them.
 
 ## [Unreleased]
 
+### Changed
+
+- In the DPC Alert dashboard, a day with the maps of both bulletins shows
+  them first: the maps side by side, their legends and the map of the
+  phenomena, then its other cards. On a very wide screen, today shows its
+  maps in its first column and its other cards in the second.
+- Every card of a day but its maps is as wide as the others, two by two, on
+  every screen: the alert and the criticality first, then the banner of each
+  risk on beside the level of the risk, then the levels of the risks off,
+  the precipitation and the number of phenomena.
+
+### Fixed
+
+- On a very wide screen, the two maps of today in the DPC Alert dashboard
+  are as tall as each other, each shown whole, as on narrower screens, with
+  their legends below them; the map of the phenomena of today is as tall as
+  that of tomorrow.
+
 ## [2026.12.8] - 2026-12-11
 
 ### Changed
