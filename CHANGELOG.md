@@ -8,6 +8,8 @@ that followed them.
 
 ## [Unreleased]
 
+## [2026.12.13] - 2026-12-12
+
 ### Added
 
 - Visual tests for the dashboard layout across desktop and tablet screen sizes.
@@ -797,7 +799,8 @@ YAML for a municipality given by its ISTAT code, for the thunderstorm,
 hydraulic and hydrogeological risks of today and tomorrow, at or above a
 chosen alert level.
 
-[Unreleased]: https://github.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/compare/v2026.12.12...HEAD
+[Unreleased]: https://github.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/compare/v2026.12.13...HEAD
+[2026.12.13]: https://github.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/compare/v2026.12.12...v2026.12.13
 [2026.12.12]: https://github.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/compare/v2026.12.11...v2026.12.12
 [2026.12.11]: https://github.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/compare/v2026.12.10...v2026.12.11
 [2026.12.10]: https://github.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/compare/v2026.12.9...v2026.12.10
