@@ -492,7 +492,7 @@ describe("map card", () => {
       entity: "image.dpc_roma_after_tomorrow_vigilance_map",
       show_name: false,
       show_state: false,
-      // Whole, with its legend, as high as the list beside it
+      // Whole, with its legend
       fit_mode: "contain",
     });
     assert.deepEqual(
@@ -508,6 +508,24 @@ describe("map card", () => {
       mapLayout(hass, roma(hass), {}, "aftertomorrow")[1].card.entity,
       "image.dpc_roma_today_criticality_map",
     );
+  });
+
+  it("shows a map with its legend as wide as the card, with the list below", () => {
+    const hass = withStates({}, DRAWN_MAPS);
+    const [, map, ...list] = mapLayout(hass, roma(hass), {});
+    // Wide enough for its legend to be read, the list below in two columns
+    assert.equal(map.column, "all");
+    assert.equal(map.rows, undefined);
+    assert.deepEqual(
+      list.map(({ column }) => column),
+      list.map((_, index) => (index % 2 ? "end" : "start")),
+    );
+    assert.ok(list.length > 2);
+    // Without its legend, beside the list, as high as it
+    const [, beside, ...besideList] = mapLayout(hass, roma(hass), { legend: false });
+    assert.equal(beside.column, "start");
+    assert.equal(beside.rows, besideList.length);
+    assert.ok(besideList.every(({ column }) => column === "end"));
   });
 
   it("has the map drawn in its own frame and with its own legend", () => {

@@ -45,12 +45,14 @@ that followed them.
   their options to draw them.
 - The maps card can frame a drawn map otherwise than the place, and show it
   with or without its legend (`frame`, `legend`); it draws the legend in the
-  language of the user. The DPC Alert dashboard shows the drawn maps whole,
-  without a name over their legend, and the legend entities below them.
+  language of the user. A map with its legend takes the whole width of the
+  card, with the list of the days below it, so that the legend can be read.
+  The DPC Alert dashboard shows the drawn maps whole and as wide as their
+  day, without a name over their legend, each followed by its legend entity.
 
 ### Changed
 
-- Requires aiodpc 0.12.0.
+- Requires aiodpc 0.12.1.
 - The maps card shows all three days by default: the day after tomorrow has a
   vigilance map when it is drawn.
 - The diagnostics leave out the address and the token of the maps, as the

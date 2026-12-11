@@ -486,6 +486,19 @@ export function drawnMapStyle(hass, place, map) {
 }
 
 /**
+ * Return whether the picture of a map has its legend below it: a map the
+ * integration draws, with the legend of the card or else of the place.
+ *
+ * @param {CardHass} hass
+ * @param {string} entity An image entity.
+ * @param {CardConfig} config
+ */
+export function hasLegend(hass, entity, config) {
+  const attributes = hass.states[entity]?.attributes ?? {};
+  return attributes.frame !== undefined && (config.legend ?? Boolean(attributes.legend));
+}
+
+/**
  * Return the picture of the map of a day.
  *
  * A drawn map in the frame and with the legend of the card, when they are not
@@ -505,7 +518,7 @@ export function mapPicture(hass, entity, config) {
   if (attributes.frame === undefined) {
     return { type: "picture-entity", entity, show_name: false, show_state: false };
   }
-  // As high as the list beside it, the map is shown whole, with its legend
+  // Whole, with its legend, as high as the list beside it or as wide as the card
   /** @type {Card} */
   const picture = {
     type: "picture-entity",
@@ -612,6 +625,9 @@ function mapList(hass, place, config, days, { shown, switches, column }) {
  * the map shown stands out. A single day is a tile like the others, which
  * shows its details.
  *
+ * A map with its legend takes the whole width, so that the legend can be
+ * read, and the list goes below it, in two columns.
+ *
  * Without a map, the list takes the whole card, with the days that have data:
  * DPC often publishes the maps blank, and has none of tomorrow from midnight
  * until its next bulletin.
@@ -639,12 +655,27 @@ export function mapLayout(hass, place, config, selected) {
       }),
     ];
   }
+  const entity = /** @type {string} */ (mapOf(hass, place, kind, shown));
+  if (hasLegend(hass, entity, config)) {
+    const below = mapList(hass, place, config, days, {
+      shown,
+      switches: days.length > 1,
+      column: "start",
+    });
+    layout.push(
+      { card: mapPicture(hass, entity, config), column: "all" },
+      ...below.map((placed, index) => ({
+        ...placed,
+        column: /** @type {Column} */ (index % 2 ? "end" : "start"),
+      })),
+    );
+    return layout;
+  }
   const beside = mapList(hass, place, config, days, {
     shown,
     switches: days.length > 1,
     column: "end",
   });
-  const entity = /** @type {string} */ (mapOf(hass, place, kind, shown));
   layout.push(
     {
       card: mapPicture(hass, entity, config),

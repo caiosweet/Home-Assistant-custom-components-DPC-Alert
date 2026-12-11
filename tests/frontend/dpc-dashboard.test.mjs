@@ -381,19 +381,23 @@ describe("view of a place", () => {
       section.cards
         .filter((card) => card.type === "picture-entity")
         .map((card) => [card.entity, card.visibility]);
-    // Each map, then the legends below, while they have data
+    // Each map followed by its legend, while they have data
     assert.deepEqual(picturesOf(today), [
       ["image.dpc_roma_today_criticality_map", [withData("image.dpc_roma_today_criticality_map")]],
-      ["image.dpc_roma_today_vigilance_map", [withData("image.dpc_roma_today_vigilance_map")]],
       [
         "image.dpc_roma_today_criticality_legend",
         [withData("image.dpc_roma_today_criticality_legend")],
       ],
+      ["image.dpc_roma_today_vigilance_map", [withData("image.dpc_roma_today_vigilance_map")]],
       [
         "image.dpc_roma_today_vigilance_legend",
         [withData("image.dpc_roma_today_vigilance_legend")],
       ],
     ]);
+    // Drawn, as wide as the section, so that their legends can be read
+    for (const card of today.cards.filter((card) => card.type === "picture-entity")) {
+      assert.deepEqual(card.grid_options, { columns: 12 });
+    }
     // Only the vigilance bulletin covers the day after tomorrow
     assert.deepEqual(picturesOf(afterTomorrow), [
       [
@@ -418,6 +422,8 @@ describe("view of a place", () => {
     const milano = generateView({ device_id: "milano" }, homeAssistant());
     const [preview] = cardsFor(milano, "image.dpc_milano_today_criticality_map");
     assert.equal(preview.show_name, undefined);
+    // Side by side
+    assert.deepEqual(preview.grid_options, { columns: 6 });
     assert.deepEqual(picturesOf(milano.sections[3]), []);
     assert.deepEqual(picturesOf(milano.sections[1]), [
       [
@@ -552,16 +558,18 @@ describe("view of a place", () => {
   });
 
   it("shows the maps of a day right after the cards as wide as the section", () => {
-    const view = generateView({ device_id: "roma" }, homeAssistant());
-    const today = view.sections[1];
-    const order = [...new Set(today.cards.map((card) => card.entity ?? card.type))];
+    /** @param {string} place */
+    const orderOf = (place) => {
+      const today = generateView({ device_id: place }, homeAssistant()).sections[1];
+      const order = [...new Set(today.cards.map((card) => card.entity ?? card.type))];
+      return order.slice(order.indexOf(`sensor.dpc_${place}_today_criticality`) + 1);
+    };
 
-    assert.deepEqual(order.slice(order.indexOf("sensor.dpc_roma_today_criticality")), [
-      "sensor.dpc_roma_today_criticality",
+    // The maps drawn, each followed by its legend, then the phenomena and the levels
+    assert.deepEqual(orderOf("roma"), [
       "image.dpc_roma_today_criticality_map",
-      "image.dpc_roma_today_vigilance_map",
-      "vertical-stack",
       "image.dpc_roma_today_criticality_legend",
+      "image.dpc_roma_today_vigilance_map",
       "image.dpc_roma_today_vigilance_legend",
       "map",
       "sensor.dpc_roma_today_hydraulic_risk_level",
@@ -570,11 +578,22 @@ describe("view of a place", () => {
       "sensor.dpc_roma_today_precipitation",
       "sensor.dpc_roma_today_nearby_phenomena",
     ]);
+    // The previews of DPC side by side, with the levels stacked beside the only one shown
+    assert.deepEqual(orderOf("milano"), [
+      "image.dpc_milano_today_criticality_map",
+      "image.dpc_milano_today_vigilance_map",
+      "vertical-stack",
+      "sensor.dpc_milano_today_hydraulic_risk_level",
+      "sensor.dpc_milano_today_thunderstorm_risk_level",
+      "sensor.dpc_milano_today_hydrogeological_risk_level",
+      "sensor.dpc_milano_today_precipitation",
+      "sensor.dpc_milano_today_nearby_phenomena",
+    ]);
   });
 
-  it("stacks the cards after the maps beside the only map shown", () => {
-    const view = generateView({ device_id: "roma" }, homeAssistant());
-    const [, today, , afterTomorrow] = view.sections;
+  it("stacks the cards after the previews beside the only one shown", () => {
+    const view = generateView({ device_id: "milano" }, homeAssistant());
+    const [, today] = view.sections;
     const withData = (entity) => ({
       condition: "state",
       entity,
@@ -585,12 +604,10 @@ describe("view of a place", () => {
       entity,
       state: ["unknown", "unavailable"],
     });
-    const shown = (kind) => withData(`image.dpc_roma_today_${kind}_map`);
-    const hidden = (kind) => withoutData(`image.dpc_roma_today_${kind}_map`);
+    const shown = (kind) => withData(`image.dpc_milano_today_${kind}_map`);
+    const hidden = (kind) => withoutData(`image.dpc_milano_today_${kind}_map`);
     const [stack] = today.cards.filter((card) => card.type === "vertical-stack");
-    const inGrid = today.cards.slice(
-      today.cards.indexOf(today.cards.find((c) => c.type === "map")) + 1,
-    );
+    const inGrid = today.cards.slice(today.cards.indexOf(stack) + 1);
 
     // A map takes a single row as tall as its picture: the stack goes beside it
     assert.deepEqual(stack.grid_options, { columns: 6 });
@@ -606,11 +623,11 @@ describe("view of a place", () => {
     assert.deepEqual(
       [...new Set(stack.cards.map((card) => card.entity))],
       [
-        "sensor.dpc_roma_today_hydraulic_risk_level",
-        "sensor.dpc_roma_today_thunderstorm_risk_level",
-        "sensor.dpc_roma_today_hydrogeological_risk_level",
-        "sensor.dpc_roma_today_precipitation",
-        "sensor.dpc_roma_today_nearby_phenomena",
+        "sensor.dpc_milano_today_hydraulic_risk_level",
+        "sensor.dpc_milano_today_thunderstorm_risk_level",
+        "sensor.dpc_milano_today_hydrogeological_risk_level",
+        "sensor.dpc_milano_today_precipitation",
+        "sensor.dpc_milano_today_nearby_phenomena",
       ],
     );
     // In the stack, the cards keep their colors and take its whole width
@@ -632,20 +649,21 @@ describe("view of a place", () => {
         ],
       });
     }
-    // The day after tomorrow has a single map, the vigilance map drawn
-    const drawn = "image.dpc_roma_after_tomorrow_vigilance_map";
-    const [single] = afterTomorrow.cards.filter((card) => card.type === "vertical-stack");
-    assert.deepEqual(single.visibility, [
-      { condition: "or", conditions: [{ condition: "and", conditions: [withData(drawn)] }] },
-    ]);
+    // The maps drawn take the whole width: nothing goes beside them
+    const roma = generateView({ device_id: "roma" }, homeAssistant());
+    assert.equal(cardsOf(roma).filter((card) => card.type === "vertical-stack").length, 0);
+    // nor do the cards that follow them depend on them
+    for (const card of cardsFor(roma, "sensor.dpc_roma_today_precipitation")) {
+      assert.ok(!JSON.stringify(card.visibility).includes("image."));
+    }
   });
 
-  it("stacks the cards beside the map of a day with only one", () => {
+  it("stacks the cards beside the preview of a day with only one", () => {
     const hass = homeAssistant();
-    delete hass.entities["image.dpc_roma_today_vigilance_map"];
-    const view = generateView({ device_id: "roma" }, hass);
+    delete hass.entities["image.dpc_milano_today_vigilance_map"];
+    const view = generateView({ device_id: "milano" }, hass);
     const [, today] = view.sections;
-    const criticality = "image.dpc_roma_today_criticality_map";
+    const criticality = "image.dpc_milano_today_criticality_map";
     const noData = ["unknown", "unavailable"];
 
     const [stack] = today.cards.filter((card) => card.type === "vertical-stack");
@@ -660,7 +678,7 @@ describe("view of a place", () => {
         ],
       },
     ]);
-    assert.deepEqual(cardsFor(view, "sensor.dpc_roma_today_nearby_phenomena")[0].visibility[1], {
+    assert.deepEqual(cardsFor(view, "sensor.dpc_milano_today_nearby_phenomena")[0].visibility[1], {
       condition: "or",
       conditions: [
         {

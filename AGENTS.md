@@ -173,6 +173,9 @@ Users' automations and dashboards depend on what the integration exposes.
   once for all places that show it, and keeps the last `DRAWINGS_KEPT`. The
   map card can ask for another frame or legend: `DpcDrawnMapView`
   (`DRAWN_MAP_URL`) draws it, authenticated like the image of the entity.
+  aiodpc draws the legend for a map shown at about half its width: the
+  dashboard and the map card show a drawn map with its legend as wide as
+  their section or card.
 
 ## Home Assistant conventions
 
@@ -250,6 +253,10 @@ Users' automations and dashboards depend on what the integration exposes.
   `DpcClient` methods.
 - Never depend on the clock: freeze it (`freezer`). Bulletin days end at
   midnight in Europe/Rome.
+- The zone of Roma in the fixtures and the zones around it have their real
+  shapes, simplified, from the bulletins of 10 December 2026, so that the maps
+  drawn in the visual tests look as users see them; the other zones are
+  rectangles.
 - The visual tests (`tests/visual/`, `pytest -m visual`, left out of the
   plain run) serve the frontend of the tests (`home-assistant-frontend`,
   pinned to the one of its `frontend/manifest.json`) to Chromium, in the dark
