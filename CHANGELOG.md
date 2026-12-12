@@ -8,6 +8,11 @@ that followed them.
 
 ## [Unreleased]
 
+### Changed
+
+- On a touch screen with three columns and no tomorrow, today spans two
+  columns and the day after tomorrow joins the place section ([ad86c3a]).
+
 ## [2026.12.13] - 2026-12-12
 
 ### Added
@@ -864,3 +869,4 @@ chosen alert level.
 [#87]: https://github.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/pull/87
 [#90]: https://github.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/pull/90
 [#95]: https://github.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/issues/95
+[ad86c3a]: https://github.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/commit/ad86c3a5fa563b287add4d9003239c31fa08a35b
