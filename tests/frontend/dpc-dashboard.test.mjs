@@ -589,6 +589,35 @@ describe("view of a place", () => {
     );
   });
 
+  it("shows today across two columns on touch when tomorrow is not shown", (t) => {
+    withPointer(t, true);
+    const hass = homeAssistant();
+    for (const [id, entry] of Object.entries(hass.entities)) {
+      if (entry.device_id === "roma-tomorrow") delete hass.entities[id];
+    }
+
+    const view = generateView({ device_id: "roma" }, hass);
+    const wideToday = view.sections.find((section) => section.column_span === 2);
+    const today = view.sections.find(
+      (section) => section.cards[0].heading === "Today" && !section.column_span,
+    );
+    const place = view.sections[0];
+    const afterTomorrowHeading = place.cards.find(
+      (card) => card.heading === "Day after tomorrow",
+    );
+
+    assert.equal(view.max_columns, 3);
+    assert.equal(wideToday.cards[0].heading, "Today");
+    assert.equal(wideToday.visibility.at(-1).media_query, "(width >= 1344px)");
+    assert.equal(today.visibility.at(-1).media_query, "(width < 1344px)");
+    assert.equal(afterTomorrowHeading.visibility.at(-1).media_query, "(width >= 1344px)");
+    assert.equal(
+      view.sections.find((section) => section.cards[0].heading === "Day after tomorrow")
+        .visibility.at(-1).media_query,
+      "(width < 1344px)",
+    );
+  });
+
   it("has four columns with a mouse", (t) => {
     withPointer(t, false);
 

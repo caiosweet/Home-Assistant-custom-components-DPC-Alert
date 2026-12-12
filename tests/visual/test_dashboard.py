@@ -12,7 +12,7 @@ from pytest_homeassistant_custom_component.test_util.aiohttp import (
     AiohttpClientMocker,
 )
 
-from custom_components.dpc.const import CONF_MUNICIPALITY
+from custom_components.dpc.const import CONF_DAYS, CONF_MUNICIPALITY
 from tests import setup_integration
 from tests.visual import IPAD_ZOOMED, LAPTOP, PHONE, UHD, differs, screenshot
 
@@ -65,3 +65,31 @@ async def test_place(
     )
 
     assert not [problem for problem in problems if problem]
+
+
+@pytest.mark.parametrize(
+    "entry_options",
+    [{CONF_MUNICIPALITY: "Roma", CONF_DAYS: ["today", "aftertomorrow"]}],
+)
+async def test_one_station_ipad(
+    hass: HomeAssistant,
+    frontend_url: str,
+    browser: Browser,
+    token: str,
+    mock_config_entry: MockConfigEntry,
+    mock_dpc: AiohttpClientMocker,
+) -> None:
+    """Roma without tomorrow, on an iPad Air zoomed out to 75%."""
+    await setup_integration(hass, mock_config_entry)
+
+    image = await screenshot(
+        browser,
+        frontend_url,
+        "/lovelace/roma",
+        token,
+        IPAD_ZOOMED,
+        stored={"dockedSidebar": "auto"},
+        touch=True,
+    )
+
+    assert differs("dashboard-one-station-ipad", image) is None

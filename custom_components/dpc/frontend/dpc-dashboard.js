@@ -1219,19 +1219,25 @@ export function shownWithData(section) {
  *
  * @param {Section[]} sections The section of the place, then those of its days,
  *   each shown while it has data.
+ * @param {{on: Card[], off: Card[]}} [screens] The screens on which the last
+ *   day joins the place, and the narrower screens where it stays separate.
  * @returns {Section[]}
  */
-export function lastDayBelowPlace(sections) {
-  if (sections.length <= ROW_SECTIONS) {
+export function lastDayBelowPlace(sections, screens) {
+  if (sections.length < 2 || (sections.length <= ROW_SECTIONS && !screens)) {
     return sections;
   }
   const [placeOnly, ...days] = sections;
   const lastDay = /** @type {Section} */ (days.pop());
   const [heading, ...cards] = lastDay.cards;
+  const { on, off } = screens ?? {
+    on: [WIDE_WINDOW],
+    off: [NARROW_WINDOW],
+  };
   /** @param {Card} card @param {Card[]} conditions */
   const inWideWindow = (card, conditions = []) => ({
     ...card,
-    visibility: [...conditions, ...(card.visibility ?? []), WIDE_WINDOW],
+    visibility: [...conditions, ...(card.visibility ?? []), ...on],
   });
   return [
     shownWithData({
@@ -1244,7 +1250,7 @@ export function lastDayBelowPlace(sections) {
       ],
     }),
     ...days,
-    { ...lastDay, visibility: [...(lastDay.visibility ?? []), NARROW_WINDOW] },
+    { ...lastDay, visibility: [...(lastDay.visibility ?? []), ...off] },
   ];
 }
 
@@ -1269,9 +1275,10 @@ function sidebarWidth(hass) {
  * plus a gap. From 1696 px with the sidebar open, 1496 px collapsed.
  *
  * @param {Hass} hass
+ * @param {number} [columns=MAX_COLUMNS]
  */
-export function wideScreen(hass) {
-  const width = MAX_COLUMNS * (SECTION_MIN_WIDTH + SECTION_GAP) + SECTION_GAP + sidebarWidth(hass);
+export function wideScreen(hass, columns = MAX_COLUMNS) {
+  const width = columns * (SECTION_MIN_WIDTH + SECTION_GAP) + SECTION_GAP + sidebarWidth(hass);
   return {
     on: [{ condition: "screen", media_query: `(width >= ${width}px)` }],
     off: [{ condition: "screen", media_query: `(width < ${width}px)` }],
@@ -1292,10 +1299,11 @@ export function wideScreen(hass) {
  * @param {Place} place
  * @param {string} day e.g. "today"
  * @param {Section} section The section of the day in one column, shown while it has data.
+ * @param {number} [columns=MAX_COLUMNS]
  * @returns {Section[]}
  */
-export function acrossTwoColumns(hass, place, day, section) {
-  const { on, off } = wideScreen(hass);
+export function acrossTwoColumns(hass, place, day, section, columns = MAX_COLUMNS) {
+  const { on, off } = wideScreen(hass, columns);
   const wide = wideDaySection(hass, place, day, on);
   if (!wide) {
     return [section];
@@ -1318,8 +1326,8 @@ export function onTouchScreen() {
 /**
  * Return the view of a place: the sections of the place and of its days that
  * have more than their heading, as when the place shows no sensors, each shown
- * while it has data; today across two columns on a wide screen, but on a touch
- * screen, which has three columns at most.
+ * while it has data; today across two columns on a wide screen, or on a touch
+ * screen with three columns when tomorrow is not shown.
  *
  * @param {Hass} hass
  * @param {Place} place
@@ -1331,13 +1339,31 @@ export function placeView(hass, place) {
     ...days.map((day) => daySection(hass, place, day)),
   ].map(shownWithData);
   const touch = onTouchScreen();
-  const wideDay = days[0] === WIDE_DAY && !touch ? sections[1] : undefined;
+  const wideToday =
+    days[0] === WIDE_DAY && (!touch || !days.includes("tomorrow")) ? sections[1] : undefined;
+  const wideColumns = touch ? TOUCH_MAX_COLUMNS : MAX_COLUMNS;
+  const shownSections = sections.filter((section) => section.cards.length > 1);
+  const wideTodaySections = wideToday
+    ? acrossTwoColumns(hass, place, WIDE_DAY, wideToday, wideColumns)
+    : undefined;
+  const placeAndLastDayAreShown =
+    shownSections[0] === sections[0] &&
+    shownSections.at(-1) === sections.at(-1) &&
+    days.includes("aftertomorrow");
+  const moveLastDayWithPlace =
+    wideTodaySections?.some((section) => section.column_span === WIDE_DAY_COLUMN_SPAN) &&
+    placeAndLastDayAreShown &&
+    shownSections.length <= ROW_SECTIONS
+      ? wideScreen(hass, wideColumns)
+      : undefined;
   return {
     type: "sections",
     max_columns: touch ? TOUCH_MAX_COLUMNS : MAX_COLUMNS,
-    sections: lastDayBelowPlace(sections.filter((section) => section.cards.length > 1)).flatMap(
+    sections: lastDayBelowPlace(shownSections, moveLastDayWithPlace).flatMap(
       (section) =>
-        section === wideDay ? acrossTwoColumns(hass, place, WIDE_DAY, section) : [section],
+        section === wideToday && wideTodaySections
+          ? wideTodaySections
+          : [section],
     ),
   };
 }

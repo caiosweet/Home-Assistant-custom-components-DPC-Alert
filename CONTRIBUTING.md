@@ -118,7 +118,9 @@ A change to the dashboard or the cards changes their screenshots
 `UPDATE_SCREENSHOTS=1 pytest -m visual`, look at each, and commit them with
 the change. `tests/visual/test_layouts.py` checks the columns of the dashboard
 on every screen of `tests/visual/devices.py`, with each state of the sidebar,
-with a mouse and on a touch screen.
+with a mouse and on a touch screen. Today spans two columns on a three-column
+touch screen when tomorrow is not shown, and the day after tomorrow joins the
+place section.
 
 Your editor follows `.editorconfig` for the rest: LF, UTF-8 and the
 indentation of each kind of file.

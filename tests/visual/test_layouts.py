@@ -5,8 +5,9 @@ the sections of a place must take every column the sections view of Home
 Assistant has there, up to four with a mouse and three on a touch screen (a
 tablet zoomed out, as wide as a laptop, too), without a hole and without a
 section wider than the view, and with today across two columns when the view
-has four, in one on a touch screen. The tiles, two by two in a column, may cut
-their names short, as Home Assistant does.
+has four, or on a three-column touch screen when tomorrow is not shown. The
+day after tomorrow joins the place section when today spans two. The tiles,
+two by two in a column, may cut their names short, as Home Assistant does.
 """
 
 from __future__ import annotations
@@ -21,8 +22,9 @@ from pytest_homeassistant_custom_component.test_util.aiohttp import (
     AiohttpClientMocker,
 )
 
+from custom_components.dpc.const import CONF_DAYS
 from tests import setup_integration
-from tests.visual import HEIGHT, opened
+from tests.visual import HEIGHT, IPAD_ZOOMED, opened
 from tests.visual.devices import screens
 from tests.visual.test_dashboard import ROMA
 
@@ -92,7 +94,9 @@ def available_columns(width: float, screen: int, most: int) -> int:
     return max(1, min(columns, most))
 
 
-def problems_of(layout: dict[str, Any], screen: int, touch: bool) -> list[str]:
+def problems_of(
+    layout: dict[str, Any], screen: int, touch: bool, has_tomorrow: bool = True
+) -> list[str]:
     """Return what is wrong with the layout of the sections at a screen width."""
     most = TOUCH_MAX_COLUMNS if touch else MAX_COLUMNS
     available = available_columns(layout["width"], screen, most)
@@ -103,9 +107,12 @@ def problems_of(layout: dict[str, Any], screen: int, touch: bool) -> list[str]:
     if any(span > available for span in spans):
         problems.append(f"sections of {spans} columns in {available}")
     wide_day = WIDE_DAY_COLUMN_SPAN in spans
-    if available == MAX_COLUMNS and not wide_day:
+    should_be_wide = (not touch and available == MAX_COLUMNS) or (
+        touch and not has_tomorrow and available == TOUCH_MAX_COLUMNS
+    )
+    if should_be_wide and not wide_day:
         problems.append(f"today in one of {available} columns")
-    if available < MAX_COLUMNS and wide_day:
+    if not should_be_wide and wide_day:
         problems.append(f"today across two of {available} columns")
     # The sections fill each row in turn: a section that does not fit leaves a
     # hole, and starts the next row
@@ -166,4 +173,36 @@ async def test_every_screen(
                 for problem in problems_of(layout, width, touch)
             ]
 
+    assert not problems, "\n".join(problems)
+
+
+@pytest.mark.parametrize(
+    "entry_options", [{**ROMA, CONF_DAYS: ["today", "aftertomorrow"]}]
+)
+@pytest.mark.parametrize("sidebar", SIDEBARS)
+async def test_touch_layout_without_tomorrow(
+    hass: HomeAssistant,
+    frontend_url: str,
+    browser: Browser,
+    token: str,
+    mock_config_entry: MockConfigEntry,
+    mock_dpc: AiohttpClientMocker,
+    sidebar: str,
+) -> None:
+    """Today spans two columns on an iPad when tomorrow is not shown."""
+    await setup_integration(hass, mock_config_entry)
+
+    async with opened(
+        browser,
+        frontend_url,
+        "/lovelace/roma",
+        token,
+        IPAD_ZOOMED,
+        stored={"dockedSidebar": sidebar},
+        touch=True,
+    ) as page:
+        assert await page.evaluate("matchMedia('(pointer: coarse)').matches")
+        layout = await measured(page, IPAD_ZOOMED)
+
+    problems = problems_of(layout, IPAD_ZOOMED, touch=True, has_tomorrow=False)
     assert not problems, "\n".join(problems)

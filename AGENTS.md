@@ -275,9 +275,10 @@ Users' automations and dashboards depend on what the integration exposes.
   and hidden, with a mouse and on a touch screen: the sections must take every
   column Home Assistant shows, up to four with a mouse and three on a touch
   screen, without a hole or a section wider than the view, with today across
-  two columns only when the view has four. The dashboard counts the columns as
-  Home Assistant does (`wideScreen`), beside the sidebar of the user
-  (`dockedSidebar`).
+  two columns when the view has four, or on a three-column touch screen when
+  tomorrow is not shown; when today spans two, the day after tomorrow joins
+  the place section. The dashboard counts the columns as Home Assistant does
+  (`wideScreen`), beside the sidebar of the user (`dockedSidebar`).
 
 ## aiodpc
 
