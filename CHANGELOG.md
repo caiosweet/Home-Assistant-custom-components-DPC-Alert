@@ -8,6 +8,8 @@ that followed them.
 
 ## [Unreleased]
 
+## [2026.12.14] - 2026-12-12
+
 ### Changed
 
 - On a touch screen with three columns and no tomorrow, today spans two
@@ -804,7 +806,8 @@ YAML for a municipality given by its ISTAT code, for the thunderstorm,
 hydraulic and hydrogeological risks of today and tomorrow, at or above a
 chosen alert level.
 
-[Unreleased]: https://github.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/compare/v2026.12.13...HEAD
+[Unreleased]: https://github.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/compare/v2026.12.14...HEAD
+[2026.12.14]: https://github.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/compare/v2026.12.13...v2026.12.14
 [2026.12.13]: https://github.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/compare/v2026.12.12...v2026.12.13
 [2026.12.12]: https://github.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/compare/v2026.12.11...v2026.12.12
 [2026.12.11]: https://github.com/caiosweet/Home-Assistant-custom-components-DPC-Alert/compare/v2026.12.10...v2026.12.11
